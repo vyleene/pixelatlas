@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #131720;
+    color: #e6ebf5;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.checker-stage {
+  background-image:
+    linear-gradient(45deg, #222838 25%, transparent 25%),
+    linear-gradient(-45deg, #222838 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222838 75%),
+    linear-gradient(-45deg, transparent 75%, #222838 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: #191e2b;
+}
+
+.grass-stage {
+  background-color: #64b53c;
+  background-image:
+    radial-gradient(#7fd44e 1px, transparent 1px),
+    radial-gradient(#488f28 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.sand-stage {
+  background-color: #e2c576;
+  background-image:
+    radial-gradient(#faeaaf 1px, transparent 1px),
+    radial-gradient(#cca95c 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.snow-stage {
+  background-color: #d8e8f7;
+  background-image:
+    radial-gradient(#ffffff 1px, transparent 1px),
+    radial-gradient(#aecbe3 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}

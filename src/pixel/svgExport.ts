@@ -629,93 +629,7 @@ function buildCategoryVariations(
     }
   }
 
-  if (assetName.startsWith('wildlife_bunny') || assetName.startsWith('animal_bunny')) {
-    const srcKeys = ['#f7f5fa', '#ded8e6', '#b8b0c4', '#f299ad', '#2a2530'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'bunny-white',
-          label: 'Snow White',
-          className: 'bunny-white',
-          previewHex: '#f7f5fa',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'bunny-wild',
-          label: 'Wild Brown',
-          className: 'bunny-wild',
-          previewHex: '#966440',
-          overrides: mk(['#ba8357', '#966440', '#6e462b', '#de9b8e', '#261a14']),
-        },
-        {
-          id: 'bunny-ginger',
-          label: 'Honey Ginger',
-          className: 'bunny-ginger',
-          previewHex: '#cf893e',
-          overrides: mk(['#f0b367', '#cf893e', '#9e5d24', '#f2a29d', '#2b1b12']),
-        },
-        {
-          id: 'bunny-charcoal',
-          label: 'Charcoal Slate',
-          className: 'bunny-charcoal',
-          previewHex: '#5d6475',
-          overrides: mk(['#868d9e', '#5d6475', '#3d424f', '#dba0ae', '#1c1e26']),
-        },
-      ];
-    }
-  }
 
-  if (assetName.startsWith('wildlife_butterfly')) {
-    const srcKeys = ['#ffbf47', '#f58220', '#d95e1a', '#fff7eb', '#1f1b24', '#1f161b'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'butterfly-monarch',
-          label: 'Monarch Orange',
-          className: 'butterfly-monarch',
-          previewHex: '#f58220',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'butterfly-morpho',
-          label: 'Blue Morpho',
-          className: 'butterfly-morpho',
-          previewHex: '#2b87eb',
-          overrides: mk(['#5ed0ff', '#2b87eb', '#1f5ec2', '#d6f6ff', '#182442', '#141c2e']),
-        },
-        {
-          id: 'butterfly-emerald',
-          label: 'Emerald Swallowtail',
-          className: 'butterfly-emerald',
-          previewHex: '#4ac449',
-          overrides: mk(['#94f26b', '#4ac449', '#258735', '#f5ffe8', '#17291c', '#101f14']),
-        },
-        {
-          id: 'butterfly-amethyst',
-          label: 'Amethyst Dusk',
-          className: 'butterfly-amethyst',
-          previewHex: '#b95ee6',
-          overrides: mk(['#f09eff', '#b95ee6', '#7e30b5', '#fff0ff', '#261733', '#1d1026']),
-        },
-      ];
-    }
-  }
 
   if (assetName.startsWith('veg_desert_')) {
     const cactusKeys = ['#8bcc6e', '#5ea358', '#3c7d46', '#275933'];
@@ -1371,8 +1285,18 @@ export function canvasToSvg(
     assetName.startsWith('animal_duck_white_') ||
     assetName.startsWith('animal_wolf_gray_') ||
     assetName.startsWith('animal_bear_brown_') ||
+    assetName.startsWith('animal_bear_polar_') ||
+    assetName.startsWith('animal_bear_black_') ||
     assetName.startsWith('animal_lion_savannah_') ||
+    assetName.startsWith('animal_gazelle_') ||
     assetName.startsWith('animal_camel_arabian_') ||
+    assetName.startsWith('animal_camel_bactrian_') ||
+    assetName.startsWith('animal_scorpion_') ||
+    assetName.startsWith('animal_penguin_') ||
+    assetName.startsWith('animal_fox_snow_') ||
+    assetName.startsWith('animal_fox_red_') ||
+    assetName.startsWith('animal_fox_fennec_') ||
+    assetName.startsWith('animal_butterfly_') ||
     assetName.startsWith('food_forage_');
 
   const hexToVar = new Map<string, { name: string; label: string }>();

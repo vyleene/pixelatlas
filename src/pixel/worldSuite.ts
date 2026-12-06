@@ -249,6 +249,25 @@ const WPAL = {
     pink: hex('#f299ad'),
     eye: hex('#1e1924'),
   },
+  bunnyMeadow: {
+    outline: hex('#261812'),
+    dark: hex('#6e4226'),
+    mid: hex('#9c633b'),
+    lit: hex('#bf8454'),
+    cream: hex('#f2e4c9'),
+    pink: hex('#e8968e'),
+    eye: hex('#1a110d'),
+  },
+  bunnySand: {
+    outline: hex('#2b2116'),
+    dark: hex('#a88459'),
+    mid: hex('#cfb082'),
+    lit: hex('#ebd4ad'),
+    cream: hex('#f7ead2'),
+    earTip: hex('#452c1e'),
+    pink: hex('#dfa08c'),
+    eye: hex('#1c140e'),
+  },
   deerStag: {
     outline: hex('#261812'),
     dark: hex('#733f1b'),
@@ -309,6 +328,24 @@ const WPAL = {
     muzzle: hex('#c78f6b'),
     darkFeature: hex('#1f1512'),
   },
+  bearPolar: {
+    outline: hex('#42526a'),
+    dark: hex('#8899b2'),
+    mid: hex('#e8e3d5'),
+    lit: hex('#faf6ec'),
+    muzzle: hex('#f4efe2'),
+    darkFeature: hex('#1e2430'),
+  },
+  bearBlack: {
+    outline: hex('#16161d'),
+    dark: hex('#2c2f3b'),
+    mid: hex('#434756'),
+    lit: hex('#646a7d'),
+    pawEdge: hex('#7d8396'),
+    muzzle: hex('#b88254'),
+    muzzleLit: hex('#cfa072'),
+    darkFeature: hex('#141216'),
+  },
   sheep: {
     outline: hex('#292529'),
     woolDark: hex('#aba398'),
@@ -320,13 +357,35 @@ const WPAL = {
     skinLit: hex('#595054'),
     eye: hex('#f2ede4'),
   },
-  monarch: {
+  monarchButterfly: {
     outline: hex('#1f161b'),
-    border: hex('#1f1b24'),
+    body: hex('#1f1b24'),
+    border: hex('#261b22'),
     wingDark: hex('#d95e1a'),
     wingMid: hex('#f58220'),
     wingLit: hex('#ffbf47'),
+    underside: hex('#e39c5b'),
     spot: hex('#fff7eb'),
+  },
+  blueButterfly: {
+    outline: hex('#141d2e'),
+    body: hex('#1b2436'),
+    border: hex('#1d355e'),
+    wingDark: hex('#1e69c4'),
+    wingMid: hex('#2f94f0'),
+    wingLit: hex('#7ce0ff'),
+    underside: hex('#9ea8b8'),
+    spot: hex('#7ce0ff'),
+  },
+  sulphurButterfly: {
+    outline: hex('#2b2114'),
+    body: hex('#3d2e1b'),
+    border: hex('#cf7e19'),
+    wingDark: hex('#e8c43a'),
+    wingMid: hex('#fae46b'),
+    wingLit: hex('#fff9b8'),
+    underside: hex('#dec568'),
+    spot: hex('#4a2c18'),
   },
   pig: {
     outline: hex('#2b191c'),
@@ -388,6 +447,17 @@ const WPAL = {
     hoof: hex('#3b2b1e'),
     eye: hex('#1c140d'),
   },
+  camelBactrian: {
+    outline: hex('#24170f'),
+    dark: hex('#704728'),
+    mid: hex('#9e683b'),
+    lit: hex('#c78c56'),
+    mane: hex('#693f22'),
+    maneDark: hex('#4f2f1a'),
+    tuft: hex('#59361d'),
+    hoof: hex('#362519'),
+    eye: hex('#1a110b'),
+  },
   scorpion: {
     outline: hex('#241510'),
     dark: hex('#6e3b1f'),
@@ -406,13 +476,34 @@ const WPAL = {
     beak: hex('#f09432'),
     eye: hex('#11141c'),
   },
-  arcticFox: {
-    outline: hex('#1d2430'),
-    dark: hex('#a3b3cc'),
-    mid: hex('#d6e1f0'),
-    lit: hex('#f5f9ff'),
-    nose: hex('#242936'),
-    eye: hex('#171c26'),
+  snowFox: {
+    outline: hex('#1d2638'),
+    paw: hex('#617494'),
+    dark: hex('#8ea4c4'),
+    mid: hex('#dce6f5'),
+    lit: hex('#f7faff'),
+    nose: hex('#1b202b'),
+    eye: hex('#121620'),
+  },
+  redFox: {
+    outline: hex('#21120e'),
+    sock: hex('#2b2428'),
+    dark: hex('#8c3318'),
+    mid: hex('#c74c23'),
+    lit: hex('#eb6c34'),
+    belly: hex('#f5ead6'),
+    nose: hex('#1a1214'),
+    eye: hex('#140e10'),
+  },
+  fennecFox: {
+    outline: hex('#2b1e16'),
+    paw: hex('#b38252'),
+    dark: hex('#c99863'),
+    mid: hex('#e8c28e'),
+    lit: hex('#f7dfb8'),
+    belly: hex('#fff5e1'),
+    nose: hex('#291c18'),
+    eye: hex('#1c1412'),
   },
 };
 
@@ -5777,6 +5868,1149 @@ function drawAnimalBunnyIdle(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
+// =============================================================================
+// MEADOW BUNNY (Warm brown, cream belly, pale tail)
+// =============================================================================
+
+function drawAnimalBunnyMeadowRoam(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnyMeadow;
+  const fg = new PixelGrid(16, 16);
+
+  const sub = frame % 8;
+  const secondHop = frame >= 8;
+
+  let jumpY = 0;
+  let rx = 2.9;
+  let ry = 2.3;
+  let headDx = 0;
+  let headDy = 0;
+  let backEarDx = 0;
+  let backEarDy = -5;
+  let frontEarDx = 0;
+  let frontEarDy = -5;
+  let airborne = false;
+  let pushing = false;
+
+  if (sub === 0) {
+    if (secondHop) headDy = 0.2;
+  } else if (sub === 1) {
+    jumpY = 0.6;
+    rx = 3.2;
+    ry = 1.9;
+    headDy = 0.6;
+    backEarDx = -0.5;
+    backEarDy = -4.2;
+    frontEarDy = -4.2;
+  } else if (sub === 2) {
+    jumpY = -0.9;
+    rx = 3.1;
+    ry = 2.1;
+    headDx = 0.5;
+    headDy = -0.2;
+    backEarDx = -1;
+    backEarDy = -4.2;
+    frontEarDx = -1;
+    frontEarDy = -4.2;
+    pushing = true;
+  } else if (sub === 3) {
+    jumpY = -2.0;
+    rx = 3.1;
+    ry = 2.0;
+    headDx = 0.6;
+    headDy = 0.2;
+    backEarDx = -1;
+    backEarDy = -4;
+    frontEarDx = -1;
+    frontEarDy = -4;
+    airborne = true;
+  } else if (sub === 4) {
+    jumpY = -1.1;
+    rx = 3.0;
+    ry = 2.1;
+    headDx = 0.4;
+    headDy = 0.2;
+    backEarDx = -0.5;
+    backEarDy = -4.3;
+    frontEarDx = -0.5;
+    frontEarDy = -4.3;
+    airborne = true;
+  } else if (sub === 5) {
+    jumpY = 0.7;
+    rx = 3.3;
+    ry = 1.8;
+    headDy = 0.5;
+    backEarDx = 0.6;
+    backEarDy = -4.2;
+    frontEarDx = 0.5;
+    frontEarDy = -4.2;
+  } else if (sub === 6) {
+    jumpY = 0;
+    rx = 2.9;
+    ry = 2.3;
+    backEarDx = secondHop ? 0 : 0.4;
+    backEarDy = -4.7;
+    frontEarDy = -4.8;
+  } else {
+    backEarDx = secondHop ? 0 : 1;
+    backEarDy = -5;
+    frontEarDy = -5;
+  }
+
+  const by = 10 + jumpY;
+  const tailX = airborne || pushing ? 3.2 : 4;
+  // Pale tail
+  fg.ellipse(tailX, by + 0.5, 1.2, 1.2, pal.cream);
+
+  // Warm brown torso + cream belly underside/chest
+  fg.ellipse(7.5, by, rx, ry, pal.mid);
+  fg.ellipse(7.2, by - 0.5, rx * 0.75, ry * 0.65, pal.lit);
+  fg.line(Math.round(7), Math.round(by + ry - 0.7), Math.round(9.2), Math.round(by + ry - 0.7), pal.cream);
+  fg.set(Math.round(9.4), Math.round(by + 0.2), pal.cream);
+  fg.set(6, by + 1.4, pal.dark);
+
+  if (airborne) {
+    fg.set(4, by + 2, pal.dark);
+    fg.set(5, by + 2, pal.mid);
+    fg.set(10, by + 2, pal.cream);
+  } else if (pushing) {
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 11, pal.mid);
+    fg.set(10, 10, pal.cream);
+  } else {
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+  }
+
+  const hx = 10 + headDx;
+  const hy = by - 2.6 + headDy;
+  fg.ellipse(hx, hy, 2.1, 1.9, pal.lit);
+  fg.set(hx - 1, hy + 1, pal.mid);
+  fg.set(Math.round(hx + 0.5), Math.round(hy + 1.2), pal.cream);
+
+  drawBunnyEars(fg, pal, hx, hy, backEarDx, backEarDy, frontEarDx, frontEarDy);
+
+  fg.set(hx + 1, hy - 0.5, pal.eye);
+  const noseDy = secondHop && sub === 7 ? -0.5 : 0.5;
+  fg.set(hx + 2, hy + noseDy, pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnyMeadowGraze(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnyMeadow;
+  const fg = new PixelGrid(16, 16);
+
+  let hx = 10;
+  let hy = 7.4;
+  let by = 10;
+  let rx = 2.9;
+  let ry = 2.3;
+  let earAngle = 0;
+  let chew = false;
+  let blink = false;
+  let noseSniff = 0;
+
+  if (frame === 0) {
+    hx = 10;
+    hy = 7.4;
+  } else if (frame === 1) {
+    hx = 10.4;
+    hy = 8.4;
+    by = 10.2;
+    earAngle = 0.6;
+  } else if (frame === 2) {
+    hx = 10.8;
+    hy = 9.7;
+    by = 10.4;
+    rx = 3.0;
+    ry = 2.1;
+    earAngle = 1.2;
+  } else if (frame === 3) {
+    hx = 11.1;
+    hy = 10.6;
+    by = 10.5;
+    rx = 3.1;
+    ry = 2.0;
+    earAngle = 1.5;
+  } else if (frame === 4) {
+    hx = 11.0;
+    hy = 10.0;
+    by = 10.4;
+    rx = 3.0;
+    ry = 2.1;
+    earAngle = 1.2;
+  } else if (frame === 5) {
+    hx = 11.2;
+    hy = 10.7;
+    by = 10.5;
+    rx = 3.1;
+    ry = 2.0;
+    earAngle = 1.5;
+  } else if (frame === 6) {
+    hx = 10.7;
+    hy = 9.3;
+    by = 10.3;
+    rx = 3.0;
+    ry = 2.2;
+    earAngle = 0.8;
+    chew = true;
+  } else if (frame === 7) {
+    hx = 10.6;
+    hy = 9.0;
+    by = 10.2;
+    earAngle = 0.6;
+  } else if (frame === 8) {
+    hx = 10.6;
+    hy = 9.2;
+    by = 10.2;
+    earAngle = 0.6;
+    chew = true;
+    blink = true;
+  } else if (frame === 9) {
+    hx = 11.1;
+    hy = 10.5;
+    by = 10.5;
+    rx = 3.1;
+    ry = 2.0;
+    earAngle = 1.4;
+  } else if (frame === 10) {
+    hx = 10.7;
+    hy = 9.4;
+    by = 10.3;
+    earAngle = 0.8;
+    chew = true;
+  } else if (frame === 11) {
+    hx = 10.4;
+    hy = 8.8;
+    by = 10.2;
+    earAngle = 0.4;
+  } else if (frame === 12) {
+    hx = 10.1;
+    hy = 8.0;
+    by = 10.1;
+    earAngle = 0.2;
+    chew = true;
+  } else if (frame === 13) {
+    hx = 10;
+    hy = 7.4;
+    noseSniff = -1;
+  } else if (frame === 14) {
+    hx = 10;
+    hy = 7.4;
+    earAngle = -0.5;
+  } else {
+    hx = 10;
+    hy = 7.6;
+    earAngle = 0.2;
+  }
+
+  fg.ellipse(4, by + 0.5, 1.2, 1.2, pal.cream);
+  fg.ellipse(7.5, by, rx, ry, pal.mid);
+  fg.ellipse(7.2, by - 0.6, rx * 0.75, ry * 0.65, pal.lit);
+  fg.line(7, Math.round(by + ry - 0.7), 9, Math.round(by + ry - 0.7), pal.cream);
+  fg.set(6, by + 1.5, pal.dark);
+
+  fg.set(6, 12, pal.dark);
+  fg.set(7, 12, pal.mid);
+  fg.set(10, 12, pal.cream);
+
+  fg.ellipse(hx, hy, 1.9, 1.7, pal.lit);
+  fg.set(hx - 1, hy + 1, chew ? pal.cream : pal.mid);
+
+  const bDx = earAngle > 0 ? Math.round(earAngle * 0.4) : earAngle < 0 ? 1 : 0;
+  const fDx = earAngle > 0 ? Math.round(earAngle * 0.6) : 0;
+  const eDy = -5 + Math.round(earAngle * 0.9);
+  drawBunnyEars(fg, pal, hx, hy, bDx, eDy, fDx, eDy);
+
+  if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+  const noseX = Math.min(13, Math.round(hx + 2));
+  const noseY = Math.min(12, Math.round(hy + 0.5 + noseSniff + (chew ? 0.5 : 0)));
+  fg.set(noseX, noseY, pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnyMeadowRest(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnyMeadow;
+  const fg = new PixelGrid(16, 16);
+
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.2;
+  else if (frame >= 5 && frame <= 8) breath = 0.35;
+  else if (frame >= 9 && frame <= 11) breath = 0.2;
+  else if (frame === 15) breath = 0.1;
+
+  const blink = frame === 6 || frame === 7 || frame === 14;
+  const earRelax = frame === 5 || frame === 6 || frame === 13 || frame === 15 ? 0.9 : 0;
+
+  const by = 10.8;
+  fg.ellipse(4, 11, 1.1, 1.0, pal.cream);
+
+  fg.ellipse(7.5, by, 3.2, 1.7 + breath, pal.mid);
+  fg.ellipse(7.3, by - 0.5 - breath * 0.4, 2.4, 1.1 + breath * 0.5, pal.lit);
+  fg.set(6, 12, pal.dark);
+  fg.set(7, 12, pal.cream);
+  fg.set(8, 12, pal.cream);
+  fg.set(9, 12, pal.cream);
+  fg.set(10, 12, pal.cream);
+
+  const hx = 10.1;
+  const hy = 9.0 + (breath > 0.25 ? -0.15 : 0);
+  fg.ellipse(hx, hy, 2.0, 1.7, pal.lit);
+  fg.set(hx - 1, hy + 1, pal.mid);
+  fg.set(Math.round(hx + 0.5), Math.round(hy + 1.2), pal.cream);
+
+  drawBunnyEars(
+    fg,
+    pal,
+    hx - 0.4,
+    hy - 0.2,
+    -2.6,
+    -2.4 + earRelax,
+    -2.2,
+    -2.1 + earRelax,
+    false
+  );
+  fg.set(Math.round(hx - 2), Math.round(hy - 1.5 + earRelax), pal.pink);
+
+  if (!blink) {
+    fg.set(Math.round(hx + 1), Math.round(hy - 0.4), pal.eye);
+  }
+  fg.set(Math.round(hx + 2), Math.round(hy + 0.5), pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnyMeadowFlee(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnyMeadow;
+  const fg = new PixelGrid(16, 16);
+
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  if (sub === 0) {
+    const by = 10.8;
+    fg.ellipse(4, by + 0.4, 1.2, 1.1, pal.cream);
+    fg.ellipse(7.5, by, 3.0, 1.8, pal.mid);
+    fg.ellipse(7.3, by - 0.4, 2.2, 1.1, pal.lit);
+    fg.line(7, 12, 9, 12, pal.cream);
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+
+    const hx = 10.4;
+    const hy = 8.4;
+    fg.ellipse(hx, hy, 2.0, 1.8, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -3, -2.5, -2.5, -2.2);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  } else if (sub === 1) {
+    const by = 9.2;
+    fg.ellipse(3.6, by + 0.4, 1.2, 1.1, pal.cream);
+    fg.ellipse(7.4, by, 3.2, 1.8, pal.mid);
+    fg.ellipse(7.4, by - 0.4, 2.3, 1.1, pal.lit);
+    fg.line(6, Math.round(by + 1.4), 9, Math.round(by + 1.2), pal.cream);
+    fg.set(4, 12, pal.dark);
+    fg.set(5, 11, pal.mid);
+    fg.set(11, 10, pal.cream);
+
+    const hx = 10.9;
+    const hy = 6.7;
+    fg.ellipse(hx, hy, 2.0, 1.7, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -3.2, -2.2, -2.8, -2.0);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 2) {
+    const by = 7.6;
+    fg.ellipse(3.0, by + 0.2, 1.1, 1.1, pal.cream);
+    fg.ellipse(7.3, by, 3.4, 1.6, pal.mid);
+    fg.ellipse(7.3, by - 0.4, 2.5, 1.0, pal.lit);
+    fg.line(6, Math.round(by + 1.2), 9, Math.round(by + 1.0), pal.cream);
+    fg.set(3, 10, pal.dark);
+    fg.set(4, 9, pal.mid);
+    fg.set(11, 9, pal.cream);
+
+    const hx = 11.1;
+    const hy = 5.6;
+    fg.ellipse(hx, hy, 2.0, 1.7, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -3.5, -2.0, -3.0, -1.8);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 3) {
+    const by = 7.0;
+    fg.ellipse(2.4, by + 0.2, 1.1, 1.0, pal.cream);
+    fg.ellipse(7.2, by, 3.6, 1.5, pal.mid);
+    fg.ellipse(7.3, by - 0.4, 2.7, 0.9, pal.lit);
+    fg.line(6, Math.round(by + 1.0), 10, Math.round(by + 1.0), pal.cream);
+    fg.set(2, 9, pal.dark);
+    fg.set(3, 9, pal.mid);
+    fg.set(11, 8, pal.cream);
+    fg.set(12, 8, pal.cream);
+
+    const hx = 11.2;
+    const hy = 5.3;
+    fg.ellipse(hx, hy, 1.9, 1.6, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -3.6, second ? -1.6 : -2.0, -3.1, -1.5);
+    fg.set(hx + 1, hy - 0.3, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 4) {
+    const by = 8.2;
+    fg.ellipse(3.3, by + 0.4, 1.1, 1.1, pal.cream);
+    fg.ellipse(7.2, by, 3.1, 1.8, pal.mid);
+    fg.ellipse(7.2, by - 0.4, 2.2, 1.1, pal.lit);
+    fg.line(6, Math.round(by + 1.3), 9, Math.round(by + 1.2), pal.cream);
+    fg.set(5, 10, pal.dark);
+    fg.set(6, 10, pal.mid);
+    fg.set(10, 10, pal.cream);
+    fg.set(11, 11, pal.cream);
+
+    const hx = 10.7;
+    const hy = 6.2;
+    fg.ellipse(hx, hy, 2.0, 1.7, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -3.2, -2.4, -2.7, -2.1);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 5) {
+    const by = 10.2;
+    fg.ellipse(4.2, by + 0.4, 1.2, 1.1, pal.cream);
+    fg.ellipse(7.5, by, 2.8, 2.1, pal.mid);
+    fg.ellipse(7.4, by - 0.4, 2.0, 1.3, pal.lit);
+    fg.line(7, 11, 9, 11, pal.cream);
+    fg.set(5, 11, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+    fg.set(11, 12, pal.cream);
+
+    const hx = 10.3;
+    const hy = 7.7;
+    fg.ellipse(hx, hy, 2.0, 1.8, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -2.6, -2.9, -2.1, -2.6);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 6) {
+    const by = 10.6;
+    fg.ellipse(4.5, by + 0.4, 1.2, 1.1, pal.cream);
+    fg.ellipse(7.6, by, 2.7, 2.1, pal.mid);
+    fg.ellipse(7.4, by - 0.5, 1.9, 1.3, pal.lit);
+    fg.set(8, 11, pal.cream);
+    fg.set(8, 12, pal.cream);
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(9, 12, pal.cream);
+
+    const hx = 10.1;
+    const hy = 8.0;
+    fg.ellipse(hx, hy, 2.0, 1.8, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -2.7, -2.8, -2.2, -2.5);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else {
+    const by = 10.9;
+    fg.ellipse(4.1, by + 0.4, 1.2, 1.1, pal.cream);
+    fg.ellipse(7.5, by, 2.9, 1.8, pal.mid);
+    fg.ellipse(7.3, by - 0.4, 2.1, 1.1, pal.lit);
+    fg.line(7, 12, 9, 12, pal.cream);
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+
+    const hx = 10.3;
+    const hy = 8.3;
+    fg.ellipse(hx, hy, 2.0, 1.8, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawBunnyEars(fg, pal, hx, hy, -2.9, -2.6, -2.4, -2.3);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  }
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnyMeadowIdle(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnyMeadow;
+  const fg = new PixelGrid(16, 16);
+
+  const isPeriscope = frame >= 5 && frame <= 9;
+  const isTransition = frame === 4 || frame === 10;
+
+  if (isPeriscope) {
+    const stretch = frame === 5 || frame === 9 ? 0.5 : 0;
+    const noseSniff = frame === 6 || frame === 8 ? -0.7 : 0;
+    const earFlick = frame === 6 || frame === 7 ? 1 : 0;
+    const blink = frame === 7;
+
+    fg.ellipse(5, 11.5, 1.1, 1.1, pal.cream);
+    fg.ellipse(7.5, 9.5 + stretch * 0.5, 2.2, 2.8, pal.mid);
+    fg.ellipse(7.5, 8.8 + stretch * 0.5, 1.4, 1.6, pal.lit);
+    // Distinct cream chest/belly on upright periscope
+    fg.ellipse(8.7, 9.6 + stretch * 0.5, 0.9, 1.8, pal.cream);
+    fg.set(6, 11, pal.dark);
+
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(9, 12, pal.cream);
+    fg.set(9.5, 9 + stretch, pal.cream);
+
+    const hx = 9;
+    const hy = 6 + stretch + (noseSniff < 0 ? -0.3 : 0);
+    fg.ellipse(hx, hy, 2.0, 1.9, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawBunnyEars(fg, pal, hx, hy, earFlick, -4, 0, -4);
+
+    if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5 + noseSniff, pal.pink);
+  } else if (isTransition) {
+    const by = 9.5;
+    fg.ellipse(4.5, 11, 1.1, 1.1, pal.cream);
+    fg.ellipse(7.5, by, 2.6, 2.5, pal.mid);
+    fg.ellipse(7.3, by - 0.5, 1.7, 1.5, pal.lit);
+    fg.ellipse(8.8, by + 0.4, 1.0, 1.3, pal.cream);
+    fg.set(6, 11.4, pal.dark);
+
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+    fg.set(9.5, 10, pal.cream);
+
+    const hx = 9.5;
+    const hy = 6.7;
+    fg.ellipse(hx, hy, 2.1, 1.9, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawBunnyEars(fg, pal, hx, hy, 0, -4.5, 0, -4.5);
+    fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  } else {
+    const breath = frame === 11 || frame === 15 ? 0.45 : 0;
+    const earFlick = frame === 2 || frame === 3 || frame === 14 ? 1 : 0;
+    const noseSniff = frame === 1 || frame === 3 || frame === 13 ? -0.8 : 0;
+    const blink = frame === 12;
+
+    const by = 10;
+    fg.ellipse(4, by + 0.5, 1.2, 1.2, pal.cream);
+    fg.ellipse(7.5, by, 2.9, 2.3 + breath, pal.mid);
+    fg.ellipse(7.0, by - 0.6, 2.0, 1.3, pal.lit);
+    // Cream chest and lower belly
+    fg.set(8, 11, pal.cream);
+    fg.set(9, 10, pal.cream);
+    fg.set(9, 11, pal.cream);
+    fg.set(6, by + 1.5, pal.dark);
+
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.cream);
+
+    const hx = 10;
+    const hy = by - 2.6 + (noseSniff < 0 ? -0.3 : 0);
+    fg.ellipse(hx, hy, 2.2, 2.0, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawBunnyEars(fg, pal, hx, hy, earFlick, -5, 0, -5);
+
+    if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5 + noseSniff, pal.pink);
+  }
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// SAND BUNNY (Sandy beige, slim silhouette, longer ears with darker ear tips)
+// =============================================================================
+
+function drawSandBunnyEars(
+  fg: PixelGrid,
+  pal: typeof WPAL.bunnySand,
+  hx: number,
+  hy: number,
+  backDx: number,
+  backDy: number,
+  frontDx: number,
+  frontDy: number,
+  showPink = true
+) {
+  const bx = Math.max(1, Math.min(14, Math.round(hx - 1 + backDx)));
+  const by = Math.max(1, Math.round(hy + backDy));
+  fg.line(Math.round(hx - 1), Math.round(hy - 1), bx, by, pal.mid);
+  if (showPink) {
+    fg.set(
+      Math.round((hx - 1 + bx) / 2),
+      Math.max(1, Math.round((hy - 1 + by) / 2)),
+      pal.pink
+    );
+  }
+  // Darker ear tip
+  fg.set(bx, by, pal.earTip);
+
+  const fx = Math.max(1, Math.min(14, Math.round(hx + frontDx)));
+  const fy = Math.max(1, Math.round(hy + frontDy));
+  fg.line(Math.round(hx), Math.round(hy - 1), fx, fy, pal.lit);
+  if (showPink) {
+    fg.set(
+      Math.round((hx + fx) / 2),
+      Math.max(1, Math.round((hy - 1 + fy) / 2)),
+      pal.pink
+    );
+  }
+  // Darker ear tip
+  fg.set(fx, fy, pal.earTip);
+}
+
+function drawAnimalBunnySandRoam(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnySand;
+  const fg = new PixelGrid(16, 16);
+
+  const sub = frame % 8;
+  const secondHop = frame >= 8;
+
+  let jumpY = 0;
+  let rx = 2.7;
+  let ry = 1.8;
+  let headDx = 0;
+  let headDy = 0;
+  let backEarDx = -0.3;
+  let backEarDy = -6.5;
+  let frontEarDx = 0;
+  let frontEarDy = -6.5;
+  let airborne = false;
+  let pushing = false;
+
+  if (sub === 0) {
+    if (secondHop) headDy = 0.2;
+  } else if (sub === 1) {
+    jumpY = 0.5;
+    rx = 3.0;
+    ry = 1.6;
+    headDy = 0.5;
+    backEarDx = -0.8;
+    backEarDy = -5.6;
+    frontEarDy = -5.6;
+  } else if (sub === 2) {
+    jumpY = -0.9;
+    rx = 3.0;
+    ry = 1.7;
+    headDx = 0.5;
+    headDy = -0.2;
+    backEarDx = -1.4;
+    backEarDy = -5.5;
+    frontEarDx = -1.2;
+    frontEarDy = -5.5;
+    pushing = true;
+  } else if (sub === 3) {
+    jumpY = -2.0;
+    rx = 3.1;
+    ry = 1.6;
+    headDx = 0.6;
+    headDy = 0.2;
+    backEarDx = -1.6;
+    backEarDy = -5.0;
+    frontEarDx = -1.3;
+    frontEarDy = -5.0;
+    airborne = true;
+  } else if (sub === 4) {
+    jumpY = -1.1;
+    rx = 2.9;
+    ry = 1.7;
+    headDx = 0.4;
+    headDy = 0.2;
+    backEarDx = -0.8;
+    backEarDy = -5.4;
+    frontEarDx = -0.6;
+    frontEarDy = -5.4;
+    airborne = true;
+  } else if (sub === 5) {
+    jumpY = 0.6;
+    rx = 3.1;
+    ry = 1.5;
+    headDy = 0.5;
+    backEarDx = 0.5;
+    backEarDy = -5.6;
+    frontEarDx = 0.5;
+    frontEarDy = -5.6;
+  } else if (sub === 6) {
+    jumpY = 0;
+    rx = 2.7;
+    ry = 1.8;
+    backEarDx = secondHop ? -0.2 : 0.3;
+    backEarDy = -6.2;
+    frontEarDy = -6.2;
+  } else {
+    backEarDx = secondHop ? -0.2 : 0.8;
+    backEarDy = -6.5;
+    frontEarDy = -6.5;
+  }
+
+  // Slimmer body & compact tail anchored at ground y=12
+  const by = 10.3 + jumpY;
+  const tailX = airborne || pushing ? 3.4 : 4.2;
+  fg.ellipse(tailX, by + 0.2, 0.9, 0.9, pal.cream);
+
+  fg.ellipse(7.5, by, rx, ry, pal.mid);
+  fg.ellipse(7.3, by - 0.4, rx * 0.72, ry * 0.6, pal.lit);
+  fg.set(8, Math.round(by + 1.0), pal.cream);
+  fg.set(6, by + 1.1, pal.dark);
+
+  if (airborne) {
+    fg.set(4, by + 1.8, pal.dark);
+    fg.set(5, by + 1.8, pal.mid);
+    fg.set(10, by + 1.8, pal.lit);
+  } else if (pushing) {
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 11, pal.mid);
+    fg.set(10, 10, pal.lit);
+  } else {
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+  }
+
+  const hx = 10 + headDx;
+  const hy = by - 2.6 + headDy;
+  fg.ellipse(hx, hy, 1.9, 1.6, pal.lit);
+  fg.set(hx - 1, hy + 1, pal.mid);
+
+  drawSandBunnyEars(fg, pal, hx, hy, backEarDx, backEarDy, frontEarDx, frontEarDy);
+
+  fg.set(hx + 1, hy - 0.5, pal.eye);
+  const noseDy = secondHop && sub === 7 ? -0.5 : 0.5;
+  fg.set(Math.min(13, Math.round(hx + 2)), Math.round(hy + noseDy), pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnySandGraze(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnySand;
+  const fg = new PixelGrid(16, 16);
+
+  let hx = 10;
+  let hy = 7.7;
+  let by = 10.3;
+  let rx = 2.7;
+  let ry = 1.8;
+  let earAngle = 0;
+  let chew = false;
+  let blink = false;
+  let noseSniff = 0;
+
+  if (frame === 0) {
+    hx = 10;
+    hy = 7.7;
+  } else if (frame === 1) {
+    hx = 10.4;
+    hy = 8.6;
+    by = 10.4;
+    earAngle = 0.6;
+  } else if (frame === 2) {
+    hx = 10.8;
+    hy = 9.8;
+    by = 10.5;
+    rx = 2.8;
+    ry = 1.7;
+    earAngle = 1.2;
+  } else if (frame === 3) {
+    hx = 11.1;
+    hy = 10.7;
+    by = 10.6;
+    rx = 2.9;
+    ry = 1.6;
+    earAngle = 1.5;
+  } else if (frame === 4) {
+    hx = 11.0;
+    hy = 10.1;
+    by = 10.5;
+    rx = 2.8;
+    ry = 1.7;
+    earAngle = 1.2;
+  } else if (frame === 5) {
+    hx = 11.2;
+    hy = 10.8;
+    by = 10.6;
+    rx = 2.9;
+    ry = 1.6;
+    earAngle = 1.5;
+  } else if (frame === 6) {
+    hx = 10.7;
+    hy = 9.5;
+    by = 10.4;
+    rx = 2.8;
+    ry = 1.7;
+    earAngle = 0.8;
+    chew = true;
+  } else if (frame === 7) {
+    hx = 10.6;
+    hy = 9.2;
+    by = 10.4;
+    earAngle = 0.6;
+  } else if (frame === 8) {
+    hx = 10.6;
+    hy = 9.4;
+    by = 10.4;
+    earAngle = 0.6;
+    chew = true;
+    blink = true;
+  } else if (frame === 9) {
+    hx = 11.1;
+    hy = 10.6;
+    by = 10.6;
+    rx = 2.9;
+    ry = 1.6;
+    earAngle = 1.4;
+  } else if (frame === 10) {
+    hx = 10.7;
+    hy = 9.6;
+    by = 10.4;
+    earAngle = 0.8;
+    chew = true;
+  } else if (frame === 11) {
+    hx = 10.4;
+    hy = 9.0;
+    by = 10.4;
+    earAngle = 0.4;
+  } else if (frame === 12) {
+    hx = 10.1;
+    hy = 8.2;
+    by = 10.3;
+    earAngle = 0.2;
+    chew = true;
+  } else if (frame === 13) {
+    hx = 10;
+    hy = 7.7;
+    noseSniff = -1;
+  } else if (frame === 14) {
+    hx = 10;
+    hy = 7.7;
+    earAngle = -0.5;
+  } else {
+    hx = 10;
+    hy = 7.9;
+    earAngle = 0.2;
+  }
+
+  fg.ellipse(4.2, by + 0.2, 0.9, 0.9, pal.cream);
+  fg.ellipse(7.5, by, rx, ry, pal.mid);
+  fg.ellipse(7.3, by - 0.5, rx * 0.72, ry * 0.6, pal.lit);
+  fg.set(8, Math.round(by + 1.0), pal.cream);
+  fg.set(6, by + 1.2, pal.dark);
+
+  // Planted feet at y=12
+  fg.set(6, 12, pal.dark);
+  fg.set(7, 12, pal.mid);
+  fg.set(10, 12, pal.lit);
+
+  fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+  fg.set(hx - 1, hy + 1, chew ? pal.cream : pal.mid);
+
+  const bDx = earAngle > 0 ? Math.round(earAngle * 0.4) : earAngle < 0 ? 1 : -0.3;
+  const fDx = earAngle > 0 ? Math.round(earAngle * 0.6) : 0;
+  const eDy = -6.5 + Math.round(earAngle * 0.9);
+  drawSandBunnyEars(fg, pal, hx, hy, bDx, eDy, fDx, eDy);
+
+  if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+  const noseX = Math.min(13, Math.round(hx + 2));
+  const noseY = Math.min(12, Math.round(hy + 0.5 + noseSniff + (chew ? 0.5 : 0)));
+  fg.set(noseX, noseY, pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnySandRest(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnySand;
+  const fg = new PixelGrid(16, 16);
+
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.18;
+  else if (frame >= 5 && frame <= 8) breath = 0.3;
+  else if (frame >= 9 && frame <= 11) breath = 0.18;
+  else if (frame === 15) breath = 0.1;
+
+  const blink = frame === 6 || frame === 7 || frame === 14;
+  const earRelax = frame === 5 || frame === 6 || frame === 13 || frame === 15 ? 0.9 : 0;
+
+  const by = 11.0;
+  fg.ellipse(4.2, 11.1, 0.9, 0.8, pal.cream);
+
+  // Slimmer low loaf resting on ground y=12
+  fg.ellipse(7.5, by, 3.0, 1.4 + breath, pal.mid);
+  fg.ellipse(7.3, by - 0.4 - breath * 0.4, 2.2, 0.9 + breath * 0.4, pal.lit);
+  fg.set(6, 12, pal.dark);
+  fg.set(7, 12, pal.mid);
+  fg.set(9, 12, pal.cream);
+  fg.set(10, 12, pal.lit);
+
+  const hx = 10.1;
+  const hy = 9.3 + (breath > 0.22 ? -0.15 : 0);
+  fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+  fg.set(hx - 1, hy + 1, pal.mid);
+
+  // Longer swept-back ears with dark tips laid along slim shoulders
+  drawSandBunnyEars(
+    fg,
+    pal,
+    hx - 0.4,
+    hy - 0.2,
+    -3.3,
+    -2.7 + earRelax,
+    -2.9,
+    -2.3 + earRelax,
+    false
+  );
+  fg.set(Math.round(hx - 2.3), Math.round(hy - 1.7 + earRelax), pal.pink);
+
+  if (!blink) {
+    fg.set(Math.round(hx + 1), Math.round(hy - 0.4), pal.eye);
+  }
+  fg.set(Math.round(hx + 2), Math.round(hy + 0.5), pal.pink);
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnySandFlee(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnySand;
+  const fg = new PixelGrid(16, 16);
+
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  if (sub === 0) {
+    const by = 10.9;
+    fg.ellipse(4.2, by + 0.2, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, by, 2.8, 1.5, pal.mid);
+    fg.ellipse(7.3, by - 0.3, 2.0, 0.9, pal.lit);
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+
+    const hx = 10.4;
+    const hy = 8.7;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.7, -2.7, -3.1, -2.4);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  } else if (sub === 1) {
+    const by = 9.2;
+    fg.ellipse(3.7, by + 0.3, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.4, by, 3.1, 1.5, pal.mid);
+    fg.ellipse(7.4, by - 0.3, 2.2, 0.9, pal.lit);
+    fg.set(4, 12, pal.dark);
+    fg.set(5, 11, pal.mid);
+    fg.set(11, 10, pal.lit);
+
+    const hx = 10.9;
+    const hy = 6.9;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.9, -2.4, -3.4, -2.1);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 2) {
+    const by = 7.6;
+    fg.ellipse(3.1, by + 0.2, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.3, by, 3.3, 1.3, pal.mid);
+    fg.ellipse(7.3, by - 0.3, 2.4, 0.8, pal.lit);
+    fg.set(3, 10, pal.dark);
+    fg.set(4, 9, pal.mid);
+    fg.set(11, 9, pal.lit);
+
+    const hx = 11.1;
+    const hy = 5.8;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -4.1, -2.2, -3.5, -1.9);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 3) {
+    const by = 7.0;
+    fg.ellipse(2.5, by + 0.2, 0.9, 0.8, pal.cream);
+    fg.ellipse(7.2, by, 3.5, 1.2, pal.mid);
+    fg.ellipse(7.3, by - 0.3, 2.6, 0.8, pal.lit);
+    fg.set(2, 9, pal.dark);
+    fg.set(3, 9, pal.mid);
+    fg.set(11, 8, pal.lit);
+    fg.set(12, 8, pal.lit);
+
+    const hx = 11.2;
+    const hy = 5.5;
+    fg.ellipse(hx, hy, 1.8, 1.4, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -4.2, second ? -1.8 : -2.2, -3.6, -1.7);
+    fg.set(hx + 1, hy - 0.3, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 4) {
+    const by = 8.2;
+    fg.ellipse(3.4, by + 0.3, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.2, by, 3.0, 1.5, pal.mid);
+    fg.ellipse(7.2, by - 0.3, 2.1, 0.9, pal.lit);
+    fg.set(5, 10, pal.dark);
+    fg.set(6, 10, pal.mid);
+    fg.set(10, 10, pal.lit);
+    fg.set(11, 11, pal.lit);
+
+    const hx = 10.7;
+    const hy = 6.4;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.8, -2.5, -3.2, -2.2);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 5) {
+    const by = 10.3;
+    fg.ellipse(4.3, by + 0.3, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, by, 2.7, 1.7, pal.mid);
+    fg.ellipse(7.4, by - 0.3, 1.9, 1.1, pal.lit);
+    fg.set(5, 11, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+    fg.set(11, 12, pal.lit);
+
+    const hx = 10.3;
+    const hy = 8.0;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.3, -3.1, -2.7, -2.8);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else if (sub === 6) {
+    const by = 10.7;
+    fg.ellipse(4.6, by + 0.3, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.6, by, 2.6, 1.7, pal.mid);
+    fg.ellipse(7.4, by - 0.4, 1.8, 1.1, pal.lit);
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(9, 12, pal.lit);
+
+    const hx = 10.1;
+    const hy = 8.3;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.4, -3.0, -2.8, -2.7);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.4, pal.pink);
+  } else {
+    const by = 11.0;
+    fg.ellipse(4.2, by + 0.2, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, by, 2.8, 1.5, pal.mid);
+    fg.ellipse(7.3, by - 0.3, 2.0, 0.9, pal.lit);
+    fg.set(5, 12, pal.dark);
+    fg.set(6, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+
+    const hx = 10.3;
+    const hy = 8.6;
+    fg.ellipse(hx, hy, 1.8, 1.5, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+    drawSandBunnyEars(fg, pal, hx, hy, -3.6, -2.8, -3.0, -2.5);
+    fg.set(hx + 1, hy - 0.4, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  }
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBunnySandIdle(frame: number): HTMLCanvasElement {
+  const pal = WPAL.bunnySand;
+  const fg = new PixelGrid(16, 16);
+
+  const isPeriscope = frame >= 5 && frame <= 9;
+  const isTransition = frame === 4 || frame === 10;
+
+  if (isPeriscope) {
+    const stretch = frame === 5 || frame === 9 ? 0.5 : 0;
+    const noseSniff = frame === 6 || frame === 8 ? -0.7 : 0;
+    const earFlick = frame === 6 || frame === 7 ? 1 : 0;
+    const blink = frame === 7;
+
+    fg.ellipse(5, 11.5, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, 9.6 + stretch * 0.5, 1.9, 2.6, pal.mid);
+    fg.ellipse(7.7, 9.1 + stretch * 0.5, 1.3, 1.8, pal.lit);
+    fg.set(8.5, 10, pal.cream);
+    fg.set(6, 11, pal.dark);
+
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(9, 12, pal.lit);
+    fg.set(9.5, 9 + stretch, pal.lit);
+
+    const hx = 9;
+    const hy = 6.2 + stretch + (noseSniff < 0 ? -0.3 : 0);
+    fg.ellipse(hx, hy, 1.8, 1.6, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawSandBunnyEars(fg, pal, hx, hy, earFlick, -5.2, 0, -5.2);
+
+    if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5 + noseSniff, pal.pink);
+  } else if (isTransition) {
+    const by = 9.7;
+    fg.ellipse(4.6, 11.1, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, by, 2.3, 2.3, pal.mid);
+    fg.ellipse(7.5, by - 0.4, 1.6, 1.6, pal.lit);
+    fg.set(6, 11.4, pal.dark);
+
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+    fg.set(9.5, 10, pal.lit);
+
+    const hx = 9.5;
+    const hy = 7.0;
+    fg.ellipse(hx, hy, 1.9, 1.6, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawSandBunnyEars(fg, pal, hx, hy, -0.3, -6, 0, -6);
+    fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5, pal.pink);
+  } else {
+    const breath = frame === 11 || frame === 15 ? 0.45 : 0;
+    const earFlick = frame === 2 || frame === 3 || frame === 14 ? 1 : -0.3;
+    const noseSniff = frame === 1 || frame === 3 || frame === 13 ? -0.8 : 0;
+    const blink = frame === 12;
+
+    const by = 10.3;
+    fg.ellipse(4.2, by + 0.2, 0.9, 0.9, pal.cream);
+    fg.ellipse(7.5, by, 2.7, 1.8 + breath, pal.mid);
+    fg.ellipse(7.3, by - 0.4, 2.0, 1.2, pal.lit);
+    fg.set(8, 11, pal.cream);
+    fg.set(6, by + 1.2, pal.dark);
+
+    // Planted feet at ground y=12
+    fg.set(6, 12, pal.dark);
+    fg.set(7, 12, pal.mid);
+    fg.set(10, 12, pal.lit);
+
+    const hx = 10;
+    const hy = by - 2.6 + (noseSniff < 0 ? -0.3 : 0);
+    fg.ellipse(hx, hy, 1.9, 1.6, pal.lit);
+    fg.set(hx - 1, hy + 1, pal.mid);
+
+    drawSandBunnyEars(fg, pal, hx, hy, earFlick, -6.5, 0, -6.5);
+
+    if (!blink) fg.set(hx + 1, hy - 0.5, pal.eye);
+    fg.set(hx + 2, hy + 0.5 + noseSniff, pal.pink);
+  }
+
+  fg.outline(pal.outline);
+  return fg.toCanvas();
+}
+
 function drawStagHeadAndAntlers(
   fg: PixelGrid,
   p: typeof WPAL.deerStag,
@@ -9213,6 +10447,1442 @@ function drawAnimalBearBrownAttack(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
+// =============================================================================
+// POLAR BEAR (Long neck, narrower head, small ears, broad paws, long heavy body)
+// =============================================================================
+
+function drawPolarBearLeg(
+  fg: PixelGrid,
+  p: typeof WPAL.bearPolar,
+  hipX: number,
+  hipY: number,
+  footX: number,
+  footY: number,
+  far: boolean
+) {
+  const col = far ? p.dark : p.mid;
+  const x0 = Math.round(hipX);
+  const y0 = Math.round(hipY);
+  const fx = Math.round(footX);
+  const fy = Math.round(footY);
+
+  fg.line(x0, y0, fx, fy, col);
+  fg.line(x0 + 1, y0, fx + 1, fy, col);
+  if (!far) {
+    fg.set(x0, y0 + 1, p.lit);
+    fg.set(x0 + 1, y0 + 1, p.lit);
+  }
+
+  // Broad snowshoe polar bear paw
+  fg.set(fx, fy, col);
+  fg.set(fx + 1, fy, col);
+  fg.set(fx + 2, fy, far ? p.dark : p.lit);
+  if (!far) {
+    fg.set(fx - 1, fy, p.dark);
+    fg.set(fx + 1, fy - 1, p.lit);
+  }
+}
+
+function drawPolarBearBodyAndNeck(
+  fg: PixelGrid,
+  p: typeof WPAL.bearPolar,
+  bx: number,
+  by: number,
+  hx: number,
+  hy: number,
+  opts?: {
+    breath?: number;
+    rollDx?: number;
+    rollDy?: number;
+    stretch?: number;
+    low?: number;
+  }
+) {
+  const breath = opts?.breath ?? 0;
+  const rollDx = opts?.rollDx ?? 0;
+  const rollDy = opts?.rollDy ?? 0;
+  const stretch = opts?.stretch ?? 0;
+  const low = opts?.low ?? 0;
+
+  // Short tail
+  fg.set(Math.round(bx - 6.2 - stretch * 0.4), Math.round(by - 0.8 + low * 0.4), p.dark);
+  fg.set(Math.round(bx - 6.2 - stretch * 0.4), Math.round(by + 0.2 + low * 0.4), p.mid);
+
+  // Long heavy polar bear barrel (sleeker sloping back, no tall grizzly hump)
+  fg.ellipse(bx, by, 6.2 + stretch * 0.5, 3.1 + breath * 0.25 - low * 0.25, p.mid);
+  fg.ellipse(bx - 1.2 - stretch * 0.2, by - 1.5 - breath * 0.25, 3.8 + stretch * 0.3, 1.3, p.lit);
+
+  // Sloping front shoulder mass
+  fg.ellipse(
+    bx + 3.2 + rollDx + stretch * 0.3,
+    by - 1.1 + rollDy - breath * 0.3,
+    2.5,
+    2.0 + breath * 0.2,
+    p.mid
+  );
+  fg.ellipse(
+    bx + 3.0 + rollDx + stretch * 0.3,
+    by - 1.7 + rollDy - breath * 0.35,
+    1.9,
+    1.2,
+    p.lit
+  );
+
+  // Cool blue-gray underbelly shadow
+  fg.ellipse(bx, by + 2.1 + breath * 0.25 - low * 0.2, 4.9 + stretch * 0.3, 1.0, p.dark);
+
+  // Articulated long neck bridge connecting shoulders to narrower head
+  const neckStartX = Math.round(bx + 3.8 + stretch * 0.3);
+  const neckStartY = Math.round(by - 0.6);
+  const nx1 = Math.round(hx - 1.4);
+  const ny1 = Math.round(hy + 0.2);
+  fg.line(neckStartX, neckStartY - 1, nx1, ny1 - 1, p.lit);
+  fg.line(neckStartX, neckStartY, nx1, ny1, p.mid);
+  fg.line(neckStartX, neckStartY + 1, nx1, ny1 + 1, p.mid);
+  fg.line(neckStartX, neckStartY + 2, nx1, ny1 + 2, p.dark);
+}
+
+function drawPolarBearHead(
+  fg: PixelGrid,
+  p: typeof WPAL.bearPolar,
+  hx: number,
+  hy: number,
+  opts?: {
+    ear?: BearEarPose;
+    blink?: boolean;
+    biteOpen?: number;
+  }
+) {
+  const ear = opts?.ear ?? 'normal';
+  const blink = opts?.blink ?? false;
+  const biteOpen = opts?.biteOpen ?? 0;
+
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+
+  // Narrower, tapered polar bear skull & Roman-nosed snout
+  fg.ellipse(rx, ry, 2.2, 1.6, p.mid);
+  fg.set(rx - 1, ry - 1, p.lit);
+  fg.set(rx, ry - 1, p.lit);
+
+  // Extended tapered ivory muzzle + crisp dark nose
+  const snoutX = Math.min(22, rx + 3);
+  fg.set(rx + 2, ry, p.muzzle);
+  fg.set(rx + 2, ry + 1, p.muzzle);
+  fg.set(snoutX, ry, p.darkFeature);
+  if (biteOpen > 0) {
+    fg.set(rx + 2, ry + 2, p.outline);
+    fg.set(snoutX, ry + 2, p.muzzle);
+  } else {
+    fg.set(snoutX, ry + 1, p.muzzle);
+  }
+
+  // Dark eye
+  if (!blink) {
+    fg.set(rx + 1, ry - 1, p.darkFeature);
+  }
+
+  // Small rounded polar ears (lower/smaller than Black Bear)
+  if (ear === 'back') {
+    fg.set(rx - 2, ry - 2, p.dark);
+    fg.set(rx - 1, ry - 2, p.mid);
+  } else if (ear === 'forward') {
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+  } else if (ear === 'flick') {
+    fg.set(rx - 2, ry - 3, p.dark);
+    fg.set(rx - 1, ry - 2, p.lit);
+  } else {
+    fg.set(rx - 2, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+  }
+}
+
+function drawAnimalBearPolarIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.45;
+  else if (frame >= 5 && frame <= 8) breath = 0.9;
+  else if (frame >= 9 && frame <= 11) breath = 0.45;
+
+  const ear: BearEarPose = frame === 2 || frame === 3 || frame === 12 ? 'flick' : 'normal';
+  const blink = frame === 7 || frame === 15;
+  const by = 13.0 - (breath >= 0.8 ? 0.35 : 0);
+  const bx = 9.8;
+  const hx = 17.6;
+  const hy = by - 0.8;
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, 7, 20, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, 14, 20, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, { breath });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, 6, 20, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, 12, 20, false);
+
+  drawPolarBearHead(fg, p, hx, hy, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // Measured polar bear walk with longer strides & gentle shoulder roll
+  const stride = (frame / 16) * Math.PI * 2;
+  const shoulderRoll = Math.sin(stride * 2);
+  const bob = Math.round(Math.abs(Math.sin(stride)) * 0.7);
+  const by = 13.0 + bob * 0.5;
+  const bx = 9.8;
+
+  const stepPos = (hipX: number, phase: number) => {
+    const s = Math.sin(stride + phase);
+    const liftRaw = Math.cos(stride + phase);
+    return {
+      x: Math.round(hipX + s * 2.2),
+      y: Math.round(20 - (liftRaw > 0.2 ? (liftRaw - 0.2) * 1.7 : 0)),
+    };
+  };
+
+  const farRear = stepPos(7, 0);
+  const farFront = stepPos(14, Math.PI * 0.5);
+  const nearRear = stepPos(6, Math.PI);
+  const nearFront = stepPos(12, Math.PI * 1.5);
+
+  const hx = 17.6;
+  const hy = by - 0.8 + shoulderRoll * 0.3;
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, farRear.x, farRear.y, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, farFront.x, farFront.y, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, {
+    rollDx: shoulderRoll * 0.35,
+    rollDy: shoulderRoll * 0.25,
+  });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, nearRear.x, nearRear.y, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, nearFront.x, nearFront.y, false);
+
+  drawPolarBearHead(fg, p, hx, hy, {
+    ear: 'normal',
+    blink: frame === 11,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // Lower long neck & muzzle toward ground, take a bite, chew briefly, paws planted at y=20.
+  const bx = 9.8;
+  let by = 13.2;
+  let hx = 17.6;
+  let hy = 12.6;
+  let biteOpen = 0;
+  let blink = false;
+
+  if (frame === 0) {
+    hy = 12.6;
+  } else if (frame === 1) {
+    by = 13.5;
+    hx = 17.8;
+    hy = 14.5;
+  } else if (frame === 2) {
+    by = 13.8;
+    hx = 18.0;
+    hy = 16.4;
+  } else if (frame === 3 || frame === 4) {
+    by = 14.0;
+    hx = 18.2;
+    hy = frame === 3 ? 17.6 : 18.0;
+    biteOpen = frame === 3 ? 1 : 0;
+  } else if (frame === 5 || frame === 6) {
+    // Open muzzle to take decisive bite near ground
+    by = 14.0;
+    hx = 18.2;
+    hy = 18.2;
+    biteOpen = frame === 5 ? 1 : 0;
+  } else if (frame === 7) {
+    by = 13.9;
+    hx = 18.0;
+    hy = 16.6;
+  } else if (frame === 8 || frame === 10) {
+    // Chew beat 1 & 2
+    by = 13.6;
+    hx = 17.8;
+    hy = 14.8;
+    biteOpen = 1;
+  } else if (frame === 9 || frame === 11) {
+    by = 13.5;
+    hx = 17.8;
+    hy = 14.4;
+    blink = frame === 9;
+  } else if (frame === 12) {
+    by = 13.4;
+    hx = 17.7;
+    hy = 13.8;
+  } else if (frame === 13) {
+    by = 13.3;
+    hx = 17.6;
+    hy = 13.3;
+  } else if (frame === 14) {
+    by = 13.2;
+    hx = 17.6;
+    hy = 12.9;
+  } else {
+    by = 13.2;
+    hx = 17.6;
+    hy = 12.7;
+    blink = true;
+  }
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, 7, 20, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, 14, 20, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, {
+    low: frame >= 2 && frame <= 7 ? 0.45 : 0,
+  });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, 6, 20, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, 12, 20, false);
+
+  drawPolarBearHead(fg, p, hx, hy, {
+    ear: 'normal',
+    biteOpen,
+    blink,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // Settled low lying pose only: belly on ground, forepaws stretched forward at y=20,
+  // long neck lowered so chin rests near forepaws, subtle breathing.
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.3;
+  else if (frame >= 5 && frame <= 8) breath = 0.65;
+  else if (frame >= 9 && frame <= 11) breath = 0.3;
+  else if (frame === 15) breath = 0.15;
+
+  const blink = frame === 6 || frame === 7 || frame === 14 || frame === 15;
+  const chinSettle = frame >= 5 && frame <= 8 ? 0.25 : 0;
+
+  // Tail & tucked hind leg resting flat on ground y=20
+  fg.set(3, 18, p.dark);
+  fg.set(3, 19, p.mid);
+  fg.set(4, 18, p.mid);
+  fg.set(4, 19, p.dark);
+
+  // Far stretched forepaw on ground y=20
+  fg.line(13, 19, 18, 20, p.dark);
+  fg.set(19, 20, p.dark);
+
+  // Long low torso lying along ground
+  const by = 17.6 - breath * 0.2;
+  fg.ellipse(9.5, by, 6.2, 2.3 + breath * 0.4, p.mid);
+  fg.ellipse(8.8, by - 1.2 - breath * 0.35, 4.4, 1.1, p.lit);
+  fg.ellipse(9.5, 19.3, 5.2, 0.9, p.dark);
+
+  // Hind flank & tucked rear paw resting on ground y=20
+  fg.ellipse(6.5, 18.4, 2.4, 1.6, p.mid);
+  fg.line(6, 19, 9, 20, p.dark);
+  fg.set(10, 20, p.lit);
+
+  // Near broad foreleg & paw stretched ahead on ground y=20
+  fg.line(12, 18, 16, 20, p.mid);
+  fg.line(13, 18, 17, 20, p.lit);
+  fg.set(15, 20, p.mid);
+  fg.set(16, 20, p.mid);
+  fg.set(17, 20, p.lit);
+  fg.set(18, 20, p.lit);
+
+  // Lowered neck leading to head with chin near forepaws
+  const hx = 16.5;
+  const hy = 16.5 + chinSettle;
+  fg.line(13, Math.round(by - 1), hx - 1, Math.round(hy), p.lit);
+  fg.line(13, Math.round(by), hx - 1, Math.round(hy + 1), p.mid);
+
+  drawPolarBearHead(fg, p, hx, hy, {
+    ear: 'normal',
+    blink,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // Urgent retreat run: head held low on extended neck, small ears angled back, long fleeing bound
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  const bx = 9.8;
+  let by = 13.8;
+  let stretch = 0;
+  let low = 0.6;
+  let frX = 7;
+  let frY = 20;
+  let ffX = 14;
+  let ffY = 20;
+  let nrX = 6;
+  let nrY = 20;
+  let nfX = 13;
+  let nfY = 20;
+
+  if (sub === 0) {
+    by = 14.3;
+    low = 0.85;
+    frX = 9;
+    nrX = 8;
+    ffX = 13;
+    nfX = 12;
+  } else if (sub === 1) {
+    by = 13.2;
+    stretch = 0.5;
+    frX = 5;
+    nrX = 4;
+    ffX = 16;
+    ffY = 18;
+    nfX = 15;
+    nfY = 19;
+  } else if (sub === 2) {
+    by = 12.2;
+    stretch = 0.9;
+    frX = 4;
+    frY = 18;
+    nrX = 3;
+    nrY = 18;
+    ffX = 17;
+    ffY = 18;
+    nfX = 16;
+    nfY = 18;
+  } else if (sub === 3) {
+    by = 12.0;
+    stretch = 1.0;
+    frX = 3;
+    frY = 17;
+    nrX = 4;
+    nrY = 18;
+    ffX = 17;
+    ffY = 18;
+    nfX = 16;
+    nfY = 19;
+  } else if (sub === 4) {
+    by = 13.0;
+    stretch = 0.4;
+    frX = 5;
+    frY = 19;
+    nrX = 6;
+    nrY = 19;
+    ffX = 16;
+    ffY = 20;
+    nfX = 15;
+    nfY = 20;
+  } else if (sub === 5) {
+    by = 14.0;
+    low = 0.7;
+    frX = 8;
+    frY = 19;
+    nrX = 7;
+    nrY = 19;
+    ffX = 15;
+    ffY = 20;
+    nfX = 14;
+    nfY = 20;
+  } else if (sub === 6) {
+    by = 14.4;
+    low = 0.85;
+    frX = 10;
+    nrX = 9;
+    ffX = 13;
+    nfX = 12;
+  } else {
+    by = 14.4;
+    low = 0.75;
+    frX = 9;
+    nrX = 8;
+    ffX = 14;
+    ffY = 19;
+    nfX = 13;
+    nfY = 19;
+  }
+
+  const hx = 17.8;
+  const hy = by + 0.7;
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, frX, frY, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, ffX, ffY, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, { stretch, low });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, nrX, nrY, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, nfX, nfY, false);
+
+  drawPolarBearHead(fg, p, hx, hy, {
+    ear: 'back',
+    blink: second && sub === 3,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarCharge(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // Focused forward charge: long neck & narrower head aimed ahead, ears forward, powerful broad foreleg reach
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  const bxBase = 9.8;
+  let by = 13.0;
+  let stretch = 0;
+  let frX = 7;
+  let frY = 20;
+  let ffX = 14;
+  let ffY = 20;
+  let nrX = 6;
+  let nrY = 20;
+  let nfX = 13;
+  let nfY = 20;
+
+  if (sub === 0) {
+    by = 13.6;
+    frX = 9;
+    nrX = 8;
+    ffX = 13;
+    nfX = 12;
+  } else if (sub === 1) {
+    by = 12.6;
+    stretch = 0.5;
+    frX = 4;
+    nrX = 5;
+    ffX = 17;
+    ffY = 17;
+    nfX = 16;
+    nfY = 18;
+  } else if (sub === 2) {
+    by = 11.8;
+    stretch = 1.0;
+    frX = 3;
+    frY = 18;
+    nrX = 4;
+    nrY = 19;
+    ffX = 19;
+    ffY = 17;
+    nfX = 18;
+    nfY = 18;
+  } else if (sub === 3) {
+    by = 11.6;
+    stretch = 1.1;
+    frX = 3;
+    frY = 17;
+    nrX = 4;
+    nrY = 18;
+    ffX = 19;
+    ffY = 18;
+    nfX = 18;
+    nfY = 19;
+  } else if (sub === 4) {
+    by = 12.4;
+    stretch = 0.7;
+    frX = 5;
+    frY = 18;
+    nrX = 6;
+    nrY = 19;
+    ffX = 18;
+    ffY = 20;
+    nfX = 17;
+    nfY = 20;
+  } else if (sub === 5) {
+    by = 13.2;
+    stretch = 0.2;
+    frX = 7;
+    frY = 19;
+    nrX = 8;
+    nrY = 19;
+    ffX = 16;
+    ffY = 20;
+    nfX = 15;
+    nfY = 20;
+  } else if (sub === 6) {
+    by = 13.7;
+    frX = 10;
+    nrX = 9;
+    ffX = 13;
+    nfX = 12;
+  } else {
+    by = 13.6;
+    frX = 9;
+    nrX = 8;
+    ffX = 14;
+    ffY = 19;
+    nfX = 13;
+    nfY = 19;
+  }
+
+  const bx = bxBase + (stretch > 0.6 ? 0.3 : 0);
+  const hx = 17.9 + stretch * 0.2;
+  const hy = by - 0.9;
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, frX, frY, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, ffX, ffY, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, {
+    stretch,
+    rollDx: 0.35,
+    rollDy: second && sub === 2 ? -0.25 : 0,
+  });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, nrX, nrY, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, nfX, nfY, false);
+
+  drawPolarBearHead(fg, p, hx, hy, {
+    ear: 'forward',
+    blink: false,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearPolarAttack(frame: number): HTMLCanvasElement {
+  if (frame === 0 || frame === 15) return drawAnimalBearPolarIdle(0);
+
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearPolar;
+
+  // One-shot: frame 0 neutral idle -> weight back -> broad forepaw swipe -> recover to frame 0 neutral idle.
+  let bx = 9.8;
+  let by = 13.0;
+  let stretch = 0;
+  let farFrontX = 14;
+  let farFrontY = 20;
+  let nearFrontX = 12;
+  let nearFrontY = 20;
+  let rearFarX = 7;
+  let rearNearX = 6;
+  let hx = 17.6;
+  let hy = 12.2;
+  let ear: BearEarPose = 'normal';
+  let biteOpen = 0;
+
+  if (frame === 1) {
+    bx = 9.2;
+    by = 13.2;
+    hx = 17.0;
+    hy = 11.8;
+    ear = 'forward';
+  } else if (frame === 2 || frame === 3) {
+    bx = 8.6;
+    by = 12.7;
+    rearFarX = 7;
+    rearNearX = 6;
+    farFrontX = 13;
+    nearFrontX = 16;
+    nearFrontY = frame === 2 ? 17 : 15;
+    hx = 16.5;
+    hy = 10.8;
+    ear = 'forward';
+  } else if (frame === 4 || frame === 5) {
+    bx = 8.8;
+    by = 12.5;
+    rearFarX = 7;
+    rearNearX = 6;
+    farFrontX = 14;
+    nearFrontX = frame === 4 ? 16 : 17;
+    nearFrontY = 14;
+    hx = 16.8;
+    hy = 10.6;
+    ear = 'forward';
+    biteOpen = 1;
+  } else if (frame === 6) {
+    bx = 10.6;
+    by = 13.1;
+    stretch = 0.7;
+    farFrontX = 15;
+    nearFrontX = 20;
+    nearFrontY = 15;
+    hx = 18.2;
+    hy = 11.8;
+    ear = 'forward';
+    biteOpen = 1;
+  } else if (frame === 7) {
+    bx = 10.8;
+    by = 13.5;
+    stretch = 0.8;
+    farFrontX = 15;
+    nearFrontX = 19;
+    nearFrontY = 17;
+    hx = 18.4;
+    hy = 12.4;
+    ear = 'forward';
+  } else if (frame === 8 || frame === 9) {
+    bx = 10.6;
+    by = 13.6;
+    stretch = 0.4;
+    farFrontX = 15;
+    nearFrontX = frame === 8 ? 17 : 16;
+    nearFrontY = 20;
+    hx = 18.1;
+    hy = 12.6;
+    ear = 'forward';
+  } else if (frame === 10 || frame === 11) {
+    bx = 10.1;
+    by = 13.3;
+    farFrontX = 14;
+    nearFrontX = frame === 10 ? 14 : 13;
+    nearFrontY = frame === 10 ? 19 : 20;
+    hx = 17.8;
+    hy = 12.4;
+    ear = 'forward';
+  } else if (frame === 12 || frame === 13) {
+    bx = 9.9;
+    by = 13.1;
+    farFrontX = 14;
+    nearFrontX = 12;
+    hx = 17.7;
+    hy = 12.2;
+    ear = 'normal';
+  } else {
+    bx = 9.8;
+    by = 13.0;
+    farFrontX = 14;
+    nearFrontX = 12;
+    hx = 17.6;
+    hy = 12.2;
+    ear = 'normal';
+  }
+
+  drawPolarBearLeg(fg, p, bx - 2.6, by + 2, rearFarX, 20, true);
+  drawPolarBearLeg(fg, p, bx + 3.6, by + 2, farFrontX, farFrontY, true);
+
+  drawPolarBearBodyAndNeck(fg, p, bx, by, hx, hy, { stretch });
+
+  drawPolarBearLeg(fg, p, bx - 4.0, by + 2, rearNearX, 20, false);
+  drawPolarBearLeg(fg, p, bx + 2.2, by + 2, nearFrontX, nearFrontY, false);
+
+  drawPolarBearHead(fg, p, hx, hy, { ear, biteOpen });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// BLACK BEAR (Compact body, shorter neck, prominent rounded ears, warm brown muzzle)
+// =============================================================================
+
+function drawBlackBearLeg(
+  fg: PixelGrid,
+  p: typeof WPAL.bearBlack,
+  hipX: number,
+  hipY: number,
+  footX: number,
+  footY: number,
+  far: boolean
+) {
+  const col = far ? p.dark : p.mid;
+  const x0 = Math.round(hipX);
+  const y0 = Math.round(hipY);
+  const fx = Math.round(footX);
+  const fy = Math.round(footY);
+
+  fg.line(x0, y0, fx, fy, col);
+  fg.line(x0 + 1, y0, fx + 1, fy, col);
+  if (!far) {
+    fg.set(x0, y0 + 1, p.lit);
+    fg.set(x0 + 1, y0 + 1, p.lit);
+  }
+
+  // Readable paws against dark woodland terrain
+  fg.set(fx, fy, far ? p.mid : p.lit);
+  fg.set(fx + 1, fy, p.pawEdge);
+  if (!far) {
+    fg.set(fx + 2, fy, p.pawEdge);
+    fg.set(fx + 1, fy - 1, p.lit);
+  }
+}
+
+function drawBlackBearBody(
+  fg: PixelGrid,
+  p: typeof WPAL.bearBlack,
+  bx: number,
+  by: number,
+  opts?: {
+    breath?: number;
+    rollDx?: number;
+    rollDy?: number;
+    stretch?: number;
+    low?: number;
+  }
+) {
+  const breath = opts?.breath ?? 0;
+  const rollDx = opts?.rollDx ?? 0;
+  const rollDy = opts?.rollDy ?? 0;
+  const stretch = opts?.stretch ?? 0;
+  const low = opts?.low ?? 0;
+
+  // Short tail
+  fg.set(Math.round(bx - 5.2 - stretch * 0.35), Math.round(by - 0.8 + low * 0.4), p.dark);
+  fg.set(Math.round(bx - 5.2 - stretch * 0.35), Math.round(by + low * 0.4), p.mid);
+
+  // Compact barrel body with smooth curved back (no tall grizzly hump)
+  fg.ellipse(bx, by, 4.9 + stretch * 0.45, 3.1 + breath * 0.25 - low * 0.25, p.mid);
+  fg.ellipse(
+    bx + 1.0 + rollDx + stretch * 0.25,
+    by - 1.7 + rollDy - breath * 0.4,
+    3.2 + stretch * 0.25,
+    1.3,
+    p.lit
+  );
+  fg.ellipse(bx - 1.5 - stretch * 0.2, by - 1.3, 2.0, 1.1, p.lit);
+  fg.ellipse(bx, by + 2.1 + breath * 0.25 - low * 0.2, 3.8 + stretch * 0.25, 0.9, p.dark);
+}
+
+function drawBlackBearHead(
+  fg: PixelGrid,
+  p: typeof WPAL.bearBlack,
+  hx: number,
+  hy: number,
+  opts?: {
+    ear?: BearEarPose;
+    blink?: boolean;
+    biteOpen?: number;
+  }
+) {
+  const ear = opts?.ear ?? 'normal';
+  const blink = opts?.blink ?? false;
+  const biteOpen = opts?.biteOpen ?? 0;
+
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+
+  // Rounded charcoal head with muted highlight over brow/cheek for woodland contrast
+  fg.ellipse(rx, ry, 2.5, 2.2, p.mid);
+  fg.set(rx - 1, ry - 1, p.lit);
+  fg.set(rx, ry - 1, p.lit);
+
+  // Warm brown muzzle (readable against dark woodland)
+  fg.set(rx + 2, ry, p.muzzleLit);
+  fg.set(rx + 2, ry + 1, p.muzzle);
+  fg.set(rx + 3, ry, p.darkFeature);
+  if (biteOpen > 0) {
+    fg.set(rx + 2, ry + 2, p.outline);
+    fg.set(rx + 3, ry + 2, p.muzzle);
+  } else {
+    fg.set(rx + 3, ry + 1, p.muzzle);
+  }
+
+  // Dark eye next to lit brow & warm muzzle
+  if (!blink) {
+    fg.set(rx + 1, ry - 1, p.darkFeature);
+  }
+
+  // Prominent rounded black bear ears (taller/fuller than Polar Bear)
+  if (ear === 'back') {
+    fg.set(rx - 3, ry - 2, p.dark);
+    fg.set(rx - 2, ry - 3, p.mid);
+    fg.set(rx - 1, ry - 3, p.lit);
+    fg.set(rx - 2, ry - 2, p.lit);
+    fg.set(rx, ry - 3, p.lit);
+  } else if (ear === 'forward') {
+    fg.set(rx - 1, ry - 4, p.lit);
+    fg.set(rx, ry - 4, p.lit);
+    fg.set(rx - 1, ry - 3, p.mid);
+    fg.set(rx + 1, ry - 3, p.lit);
+  } else if (ear === 'flick') {
+    fg.set(rx - 2, ry - 4, p.lit);
+    fg.set(rx - 1, ry - 4, p.lit);
+    fg.set(rx - 2, ry - 3, p.mid);
+    fg.set(rx + 1, ry - 4, p.lit);
+    fg.set(rx + 1, ry - 3, p.mid);
+  } else {
+    fg.set(rx - 2, ry - 4, p.lit);
+    fg.set(rx - 1, ry - 3, p.mid);
+    fg.set(rx, ry - 4, p.lit);
+    fg.set(rx + 1, ry - 3, p.lit);
+  }
+}
+
+function drawAnimalBearBlackIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.45;
+  else if (frame >= 5 && frame <= 8) breath = 0.9;
+  else if (frame >= 9 && frame <= 11) breath = 0.45;
+
+  const ear: BearEarPose = frame === 2 || frame === 3 || frame === 12 ? 'flick' : 'normal';
+  const blink = frame === 7 || frame === 15;
+  const by = 13.4 - (breath >= 0.8 ? 0.3 : 0);
+  const bx = 11.2;
+
+  drawBlackBearLeg(fg, p, 8.8, by + 2, 9, 20, true);
+  drawBlackBearLeg(fg, p, 13.8, by + 2, 14, 20, true);
+
+  drawBlackBearBody(fg, p, bx, by, { breath });
+
+  drawBlackBearLeg(fg, p, 7.5, by + 2, 7, 20, false);
+  drawBlackBearLeg(fg, p, 12.6, by + 2, 12, 20, false);
+
+  // Shorter neck: head set closer to compact shoulders
+  drawBlackBearHead(fg, p, 16.0, by - 1.1, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  // Shorter, lighter steps than Polar Bear & Brown Bear
+  const stride = (frame / 16) * Math.PI * 2;
+  const shoulderRoll = Math.sin(stride * 2);
+  const bob = Math.round(Math.abs(Math.sin(stride)) * 0.6);
+  const by = 13.4 + bob * 0.45;
+  const bx = 11.2;
+
+  const stepPos = (hipX: number, phase: number) => {
+    const s = Math.sin(stride + phase);
+    const liftRaw = Math.cos(stride + phase);
+    return {
+      x: Math.round(hipX + s * 1.35),
+      y: Math.round(20 - (liftRaw > 0.05 ? (liftRaw - 0.05) * 2.2 : 0)),
+    };
+  };
+
+  const farRear = stepPos(9, 0);
+  const farFront = stepPos(14, Math.PI * 0.5);
+  const nearRear = stepPos(7, Math.PI);
+  const nearFront = stepPos(12, Math.PI * 1.5);
+
+  drawBlackBearLeg(fg, p, 8.8, by + 2, farRear.x, farRear.y, true);
+  drawBlackBearLeg(fg, p, 13.8, by + 2, farFront.x, farFront.y, true);
+
+  drawBlackBearBody(fg, p, bx, by, {
+    rollDx: shoulderRoll * 0.3,
+    rollDy: shoulderRoll * 0.2,
+  });
+
+  drawBlackBearLeg(fg, p, 7.5, by + 2, nearRear.x, nearRear.y, false);
+  drawBlackBearLeg(fg, p, 12.6, by + 2, nearFront.x, nearFront.y, false);
+
+  drawBlackBearHead(fg, p, 16.0, by - 1.1 + shoulderRoll * 0.2, {
+    ear: 'normal',
+    blink: frame === 11,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  const bx = 11.2;
+  let by = 13.5;
+  let hx = 16.0;
+  let hy = 12.5;
+  let biteOpen = 0;
+  let blink = false;
+
+  if (frame === 0) {
+    hy = 12.5;
+  } else if (frame === 1) {
+    by = 13.8;
+    hx = 16.3;
+    hy = 14.3;
+  } else if (frame === 2) {
+    by = 14.1;
+    hx = 16.6;
+    hy = 16.0;
+  } else if (frame === 3 || frame === 4) {
+    by = 14.2;
+    hx = 16.8;
+    hy = frame === 3 ? 17.2 : 17.6;
+    biteOpen = frame === 3 ? 1 : 0;
+  } else if (frame === 5 || frame === 6) {
+    by = 14.2;
+    hx = 16.9;
+    hy = 17.8;
+    biteOpen = frame === 5 ? 1 : 0;
+  } else if (frame === 7) {
+    by = 14.0;
+    hx = 16.6;
+    hy = 15.8;
+  } else if (frame === 8 || frame === 10) {
+    by = 13.8;
+    hx = 16.3;
+    hy = 14.2;
+    biteOpen = 1;
+  } else if (frame === 9 || frame === 11) {
+    by = 13.7;
+    hx = 16.2;
+    hy = 13.8;
+    blink = frame === 9;
+  } else if (frame === 12) {
+    by = 13.6;
+    hx = 16.1;
+    hy = 13.3;
+  } else if (frame === 13) {
+    by = 13.5;
+    hx = 16.0;
+    hy = 12.9;
+  } else if (frame === 14) {
+    by = 13.5;
+    hx = 16.0;
+    hy = 12.7;
+  } else {
+    by = 13.5;
+    hx = 16.0;
+    hy = 12.6;
+    blink = true;
+  }
+
+  drawBlackBearLeg(fg, p, 8.8, by + 2, 9, 20, true);
+  drawBlackBearLeg(fg, p, 13.8, by + 2, 14, 20, true);
+
+  drawBlackBearBody(fg, p, bx, by, {
+    low: frame >= 2 && frame <= 7 ? 0.4 : 0,
+  });
+
+  drawBlackBearLeg(fg, p, 7.5, by + 2, 7, 20, false);
+  drawBlackBearLeg(fg, p, 12.6, by + 2, 12, 20, false);
+
+  if (hy > 13.6) {
+    fg.line(14, Math.round(by), Math.round(hx - 1), Math.round(hy), p.lit);
+    fg.line(14, Math.round(by + 1), Math.round(hx - 1), Math.round(hy + 1), p.mid);
+  }
+
+  drawBlackBearHead(fg, p, hx, hy, {
+    ear: 'normal',
+    biteOpen,
+    blink,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  // Compact rump-down seated rest pose only (no sitting down or standing up):
+  // heavy rump resting cleanly down on ground, rear paws tucked forward, forepaws planted at y=20.
+  let breath = 0;
+  if (frame >= 1 && frame <= 3) breath = 0.35;
+  else if (frame >= 4 && frame <= 7) breath = 0.75;
+  else if (frame >= 8 && frame <= 11) breath = 0.35;
+  else if (frame === 15) breath = 0.2;
+
+  const blink = frame === 5 || frame === 6 || frame === 14 || frame === 15;
+  const headRelax = frame >= 4 && frame <= 7 ? 0.5 : 0;
+
+  // Short tail & compact rump resting down at ground y=20
+  fg.set(5, 17, p.dark);
+  fg.set(5, 18, p.mid);
+  fg.set(6, 18, p.mid);
+  fg.set(6, 19, p.dark);
+  fg.ellipse(9.5, 16.8, 3.8, 3.3, p.mid);
+  fg.ellipse(10.0, 16.6, 2.3, 2.1, p.lit);
+  fg.ellipse(9.2, 19.1, 3.2, 1.0, p.dark);
+
+  // Rear paw tucked forward on ground
+  fg.line(10, 19, 13, 20, p.mid);
+  fg.set(13, 20, p.pawEdge);
+  fg.set(12, 20, p.lit);
+
+  // Compact chest leaning onto planted forelegs
+  fg.ellipse(12.0, 13.0 - breath * 0.3, 3.1, 2.8 + breath * 0.4, p.mid);
+  fg.ellipse(12.2, 11.4 - breath * 0.45, 2.1, 1.5, p.lit);
+
+  // Forepaws planted at y=20
+  drawBlackBearLeg(fg, p, 13.6, 14.5, 15, 20, true);
+  drawBlackBearLeg(fg, p, 12.2, 14.5, 14, 20, false);
+
+  drawBlackBearHead(fg, p, 15.0, 10.6 + headRelax, {
+    ear: 'normal',
+    blink,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  // Urgent retreat run with lowered head and prominent ears angled back
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  const bx = 11.2;
+  let by = 14.1;
+  let stretch = 0;
+  let low = 0.6;
+  let frX = 9;
+  let frY = 20;
+  let ffX = 14;
+  let ffY = 20;
+  let nrX = 7;
+  let nrY = 20;
+  let nfX = 13;
+  let nfY = 20;
+
+  if (sub === 0) {
+    by = 14.5;
+    low = 0.85;
+    frX = 10;
+    nrX = 9;
+    ffX = 13;
+    nfX = 12;
+  } else if (sub === 1) {
+    by = 13.5;
+    stretch = 0.4;
+    frX = 6;
+    nrX = 5;
+    ffX = 16;
+    ffY = 18;
+    nfX = 15;
+    nfY = 19;
+  } else if (sub === 2) {
+    by = 12.6;
+    stretch = 0.7;
+    frX = 5;
+    frY = 18;
+    nrX = 4;
+    nrY = 18;
+    ffX = 17;
+    ffY = 18;
+    nfX = 16;
+    nfY = 18;
+  } else if (sub === 3) {
+    by = 12.4;
+    stretch = 0.8;
+    frX = 5;
+    frY = 17;
+    nrX = 6;
+    nrY = 18;
+    ffX = 17;
+    ffY = 18;
+    nfX = 16;
+    nfY = 19;
+  } else if (sub === 4) {
+    by = 13.3;
+    stretch = 0.35;
+    frX = 7;
+    frY = 19;
+    nrX = 8;
+    nrY = 19;
+    ffX = 16;
+    ffY = 20;
+    nfX = 15;
+    nfY = 20;
+  } else if (sub === 5) {
+    by = 14.2;
+    low = 0.65;
+    frX = 9;
+    frY = 19;
+    nrX = 8;
+    nrY = 19;
+    ffX = 15;
+    ffY = 20;
+    nfX = 14;
+    nfY = 20;
+  } else if (sub === 6) {
+    by = 14.6;
+    low = 0.85;
+    frX = 11;
+    nrX = 10;
+    ffX = 13;
+    nfX = 12;
+  } else {
+    by = 14.5;
+    low = 0.75;
+    frX = 10;
+    nrX = 9;
+    ffX = 14;
+    ffY = 19;
+    nfX = 13;
+    nfY = 19;
+  }
+
+  drawBlackBearLeg(fg, p, 8.8, by + 2, frX, frY, true);
+  drawBlackBearLeg(fg, p, 13.8, by + 2, ffX, ffY, true);
+
+  drawBlackBearBody(fg, p, bx, by, { stretch, low });
+
+  drawBlackBearLeg(fg, p, 7.5, by + 2, nrX, nrY, false);
+  drawBlackBearLeg(fg, p, 12.6, by + 2, nfX, nfY, false);
+
+  drawBlackBearHead(fg, p, 16.3, by + 0.5, {
+    ear: 'back',
+    blink: second && sub === 3,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackCharge(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  // Focused compact charge: head aimed ahead, prominent ears forward, powerful foreleg reach
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  let by = 13.3;
+  let stretch = 0;
+  let frX = 9;
+  let frY = 20;
+  let ffX = 14;
+  let ffY = 20;
+  let nrX = 7;
+  let nrY = 20;
+  let nfX = 13;
+  let nfY = 20;
+
+  if (sub === 0) {
+    by = 13.8;
+    frX = 10;
+    nrX = 9;
+    ffX = 13;
+    nfX = 12;
+  } else if (sub === 1) {
+    by = 12.9;
+    stretch = 0.45;
+    frX = 6;
+    nrX = 6;
+    ffX = 16;
+    ffY = 17;
+    nfX = 15;
+    nfY = 18;
+  } else if (sub === 2) {
+    by = 12.1;
+    stretch = 0.85;
+    frX = 5;
+    frY = 18;
+    nrX = 6;
+    nrY = 19;
+    ffX = 18;
+    ffY = 17;
+    nfX = 17;
+    nfY = 18;
+  } else if (sub === 3) {
+    by = 11.9;
+    stretch = 0.95;
+    frX = 5;
+    frY = 17;
+    nrX = 6;
+    nrY = 18;
+    ffX = 18;
+    ffY = 18;
+    nfX = 17;
+    nfY = 19;
+  } else if (sub === 4) {
+    by = 12.7;
+    stretch = 0.6;
+    frX = 7;
+    frY = 18;
+    nrX = 7;
+    nrY = 19;
+    ffX = 17;
+    ffY = 20;
+    nfX = 16;
+    nfY = 20;
+  } else if (sub === 5) {
+    by = 13.4;
+    stretch = 0.2;
+    frX = 8;
+    frY = 19;
+    nrX = 9;
+    nrY = 19;
+    ffX = 15;
+    ffY = 20;
+    nfX = 14;
+    nfY = 20;
+  } else if (sub === 6) {
+    by = 13.9;
+    frX = 11;
+    nrX = 10;
+    ffX = 13;
+    nfX = 12;
+  } else {
+    by = 13.8;
+    frX = 10;
+    nrX = 9;
+    ffX = 14;
+    ffY = 19;
+    nfX = 13;
+    nfY = 19;
+  }
+
+  const bx = 11.2 + (stretch > 0.5 ? 0.3 : 0);
+
+  drawBlackBearLeg(fg, p, 8.8, by + 2, frX, frY, true);
+  drawBlackBearLeg(fg, p, 13.8, by + 2, ffX, ffY, true);
+
+  drawBlackBearBody(fg, p, bx, by, {
+    stretch,
+    rollDx: 0.3,
+    rollDy: second && sub === 2 ? -0.25 : 0,
+  });
+
+  drawBlackBearLeg(fg, p, 7.5, by + 2, nrX, nrY, false);
+  drawBlackBearLeg(fg, p, 12.6, by + 2, nfX, nfY, false);
+
+  drawBlackBearHead(fg, p, 16.4 + stretch * 0.2, by - 1.1, {
+    ear: 'forward',
+    blink: false,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalBearBlackAttack(frame: number): HTMLCanvasElement {
+  if (frame === 0 || frame === 15) return drawAnimalBearBlackIdle(0);
+
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.bearBlack;
+
+  // One-shot: frame 0 neutral standing -> weight shift -> decisive forepaw swipe -> recover to neutral standing.
+  let bx = 11.2;
+  let by = 13.4;
+  let stretch = 0;
+  let farFrontX = 14;
+  let farFrontY = 20;
+  let nearFrontX = 12;
+  let nearFrontY = 20;
+  let rearFarX = 9;
+  let rearNearX = 7;
+  let hx = 16.0;
+  let hy = by - 1.1;
+  let ear: BearEarPose = 'normal';
+  let biteOpen = 0;
+
+  if (frame === 1) {
+    bx = 10.6;
+    by = 13.5;
+    hx = 15.5;
+    hy = 12.0;
+    ear = 'forward';
+  } else if (frame === 2 || frame === 3) {
+    bx = 10.0;
+    by = 13.0;
+    rearFarX = 8;
+    rearNearX = 7;
+    farFrontX = 13;
+    nearFrontX = 15;
+    nearFrontY = frame === 2 ? 17 : 15;
+    hx = 15.0;
+    hy = 11.0;
+    ear = 'forward';
+  } else if (frame === 4 || frame === 5) {
+    bx = 10.1;
+    by = 12.8;
+    rearFarX = 8;
+    rearNearX = 7;
+    farFrontX = 14;
+    nearFrontX = frame === 4 ? 15 : 16;
+    nearFrontY = 14;
+    hx = 15.3;
+    hy = 10.8;
+    ear = 'forward';
+    biteOpen = 1;
+  } else if (frame === 6) {
+    bx = 11.9;
+    by = 13.4;
+    stretch = 0.65;
+    farFrontX = 15;
+    nearFrontX = 19;
+    nearFrontY = 15;
+    hx = 16.7;
+    hy = 11.9;
+    ear = 'forward';
+    biteOpen = 1;
+  } else if (frame === 7) {
+    bx = 12.1;
+    by = 13.8;
+    stretch = 0.75;
+    farFrontX = 15;
+    nearFrontX = 18;
+    nearFrontY = 17;
+    hx = 16.9;
+    hy = 12.5;
+    ear = 'forward';
+  } else if (frame === 8 || frame === 9) {
+    bx = 11.9;
+    by = 13.9;
+    stretch = 0.35;
+    farFrontX = 15;
+    nearFrontX = frame === 8 ? 17 : 16;
+    nearFrontY = 20;
+    hx = 16.7;
+    hy = 12.7;
+    ear = 'forward';
+  } else if (frame === 10 || frame === 11) {
+    bx = 11.5;
+    by = 13.6;
+    farFrontX = 14;
+    nearFrontX = frame === 10 ? 14 : 13;
+    nearFrontY = frame === 10 ? 19 : 20;
+    hx = 16.3;
+    hy = 12.5;
+    ear = 'forward';
+  } else if (frame === 12 || frame === 13) {
+    bx = 11.3;
+    by = 13.5;
+    farFrontX = 14;
+    nearFrontX = 12;
+    hx = 16.1;
+    hy = 12.4;
+    ear = 'normal';
+  } else {
+    bx = 11.2;
+    by = 13.45;
+    farFrontX = 14;
+    nearFrontX = 12;
+    hx = 16.05;
+    hy = 12.35;
+    ear = 'normal';
+  }
+
+  drawBlackBearLeg(fg, p, bx - 2.4, by + 2, rearFarX, 20, true);
+  drawBlackBearLeg(fg, p, bx + 2.6, by + 2, farFrontX, farFrontY, true);
+
+  drawBlackBearBody(fg, p, bx, by, { stretch });
+
+  drawBlackBearLeg(fg, p, bx - 3.7, by + 2, rearNearX, 20, false);
+  drawBlackBearLeg(fg, p, bx + 1.4, by + 2, nearFrontX, nearFrontY, false);
+
+  drawBlackBearHead(fg, p, hx, hy, { ear, biteOpen });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
 function drawAnimalSheepRoam(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
   const p = WPAL.sheep;
@@ -9515,55 +12185,368 @@ function drawAnimalSheepIdle(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
-function drawButterfly(pal: typeof WPAL.monarch, frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+type ButterflyVariant = 'monarch' | 'blue' | 'sulphur';
+type ButterflyPalette = typeof WPAL.monarchButterfly;
+type ButterflyWingPose =
+  | 'openWide'
+  | 'openWideHold'
+  | 'openHigh'
+  | 'angled'
+  | 'nearlyClosed'
+  | 'nearlyClosedApex'
+  | 'perchFlexMid'
+  | 'perchIdle'
+  | 'perchRest'
+  | 'perchRestCalm';
+
+interface ButterflyPoseOpts {
+  wingPose: ButterflyWingPose;
+  feet?: 'none' | 'planted' | 'push' | 'extend';
+  antennaL?: [number, number];
+  antennaR?: [number, number];
+}
+
+function getButterflyPalette(variant: ButterflyVariant): ButterflyPalette {
+  if (variant === 'blue') return WPAL.blueButterfly;
+  if (variant === 'sulphur') return WPAL.sulphurButterfly;
+  return WPAL.monarchButterfly;
+}
+
+function drawButterflyFrame(
+  variant: ButterflyVariant,
+  opts: ButterflyPoseOpts
+): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
-  const t = (frame / 16) * Math.PI * 2;
+  const pal = getButterflyPalette(variant);
+  const cx = 8;
+  const { wingPose, feet = 'none' } = opts;
 
-  const dx = Math.round(Math.sin(t) * 1.4);
-  const dy = Math.round(Math.sin(t * 2) * 1.2);
-  const cx = 8 + dx;
-  const cy = 7 + dy;
+  const setMirror = (dx: number, y: number, col: RGBA) => {
+    fg.set(cx - dx, y, col);
+    if (dx !== 0) fg.set(cx + dx, y, col);
+  };
 
-  out.ellipse(cx, 13.5, 2.1, 0.8, [16, 18, 24, 65], true);
+  if (wingPose === 'openWide' || wingPose === 'openWideHold') {
+    const isHold = wingPose === 'openWideHold';
+    // Left & right forewings (top-down wide spread)
+    for (let dx = 1; dx <= 4; dx++) {
+      setMirror(dx, 5, pal.wingMid);
+      setMirror(dx, 6, pal.wingMid);
+      setMirror(dx, 7, pal.wingDark);
+    }
+    setMirror(3, 4, pal.wingMid);
+    setMirror(4, 4, pal.border);
+    setMirror(5, 5, pal.border);
+    setMirror(5, 6, pal.border);
+    setMirror(4, 7, pal.border);
 
-  const wingPhase = frame % 4;
+    // Bright upper forewing highlight
+    setMirror(2, 5, pal.wingLit);
+    setMirror(3, 5, pal.wingLit);
+    setMirror(2, 6, pal.wingLit);
 
-  if (wingPhase === 0) {
-    fg.ellipse(cx - 2.5, cy - 1.2, 2.0, 1.5, pal.wingMid);
-    fg.set(cx - 3, cy - 2, pal.wingLit);
-    fg.set(cx - 4, cy - 2, pal.border);
-    fg.set(cx - 4, cy - 1, pal.spot);
-    fg.ellipse(cx - 2.0, cy + 1.2, 1.4, 1.2, pal.wingDark);
+    // Hindwings (connected seamlessly at y=8; subtle bottom lift on openWideHold)
+    setMirror(1, 8, pal.wingDark);
+    setMirror(2, 8, pal.wingDark);
+    setMirror(3, 8, pal.wingMid);
+    setMirror(4, 8, pal.border);
+    if (isHold) {
+      setMirror(1, 9, pal.wingDark);
+      setMirror(2, 9, pal.border);
+      setMirror(3, 9, pal.border);
+    } else {
+      setMirror(1, 9, pal.wingDark);
+      setMirror(2, 9, pal.wingDark);
+      setMirror(3, 9, pal.border);
+      setMirror(2, 10, pal.border);
+    }
 
-    fg.ellipse(cx + 2.5, cy - 1.2, 2.0, 1.5, pal.wingMid);
-    fg.set(cx + 3, cy - 2, pal.wingLit);
-    fg.set(cx + 4, cy - 2, pal.border);
-    fg.set(cx + 4, cy - 1, pal.spot);
-    fg.ellipse(cx + 2.0, cy + 1.2, 1.4, 1.2, pal.wingDark);
-  } else if (wingPhase === 1 || wingPhase === 3) {
-    fg.line(cx - 1, cy, cx - 3, cy - 3, pal.wingMid);
-    fg.line(cx - 1, cy + 1, cx - 2, cy - 1, pal.wingLit);
-    fg.set(cx - 3, cy - 3, pal.border);
+    // Variant markings
+    if (variant === 'monarch') {
+      setMirror(4, 5, pal.spot);
+      setMirror(3, 9, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(3, 6, pal.spot);
+    }
+  } else if (wingPose === 'openHigh') {
+    // Wings lifted slightly inward from full spread
+    for (let dx = 1; dx <= 3; dx++) {
+      setMirror(dx, 5, pal.wingMid);
+      setMirror(dx, 6, pal.wingMid);
+      setMirror(dx, 7, pal.wingDark);
+    }
+    setMirror(2, 4, pal.wingMid);
+    setMirror(3, 4, pal.border);
+    setMirror(4, 5, pal.border);
+    setMirror(4, 6, pal.border);
+    setMirror(4, 7, pal.border);
+    setMirror(2, 5, pal.wingLit);
+    setMirror(2, 6, pal.wingLit);
 
-    fg.line(cx + 1, cy, cx + 3, cy - 3, pal.wingMid);
-    fg.line(cx + 1, cy + 1, cx + 2, cy - 1, pal.wingLit);
-    fg.set(cx + 3, cy - 3, pal.border);
+    // Hindwing kept at y=8..9 so planted feet at y=10 remain readable
+    setMirror(1, 8, pal.wingDark);
+    setMirror(2, 8, pal.wingDark);
+    setMirror(3, 8, pal.border);
+    setMirror(2, 9, pal.border);
+
+    if (variant === 'monarch') {
+      setMirror(3, 5, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(3, 6, pal.spot);
+    }
+  } else if (wingPose === 'perchFlexMid') {
+    // Perched mid-flex (~60° open, between perchIdle and openHigh)
+    setMirror(1, 5, pal.wingLit);
+    setMirror(2, 5, pal.wingMid);
+    setMirror(3, 5, pal.border);
+    setMirror(2, 4, pal.border);
+    setMirror(1, 6, pal.wingMid);
+    setMirror(2, 6, pal.wingMid);
+    setMirror(3, 6, pal.border);
+    setMirror(1, 7, pal.wingDark);
+    setMirror(2, 7, pal.wingDark);
+    setMirror(3, 7, pal.underside);
+    setMirror(1, 8, pal.wingDark);
+    setMirror(2, 8, pal.border);
+
+    if (variant === 'monarch') {
+      setMirror(3, 5, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(2, 6, pal.spot);
+    }
+  } else if (wingPose === 'perchIdle') {
+    // Canonical alert perch pose (wings parted upward in a compact V)
+    setMirror(1, 4, pal.border);
+    setMirror(2, 4, pal.border);
+    setMirror(1, 5, pal.wingLit);
+    setMirror(2, 5, pal.wingMid);
+    setMirror(3, 5, pal.border);
+    setMirror(1, 6, pal.wingMid);
+    setMirror(2, 6, pal.wingDark);
+    setMirror(3, 6, pal.underside);
+    setMirror(1, 7, pal.wingDark);
+    setMirror(2, 7, pal.underside);
+    setMirror(1, 8, pal.border);
+
+    if (variant === 'monarch') {
+      setMirror(2, 5, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(2, 6, pal.spot);
+    }
+  } else if (wingPose === 'angled') {
+    // In-flight ~45° upward flap (upper interior + underside outer face visible)
+    setMirror(1, 3, pal.border);
+    setMirror(2, 3, pal.border);
+    setMirror(1, 4, pal.wingLit);
+    setMirror(2, 4, pal.wingMid);
+    setMirror(3, 4, pal.border);
+    setMirror(1, 5, pal.wingMid);
+    setMirror(2, 5, pal.underside);
+    setMirror(3, 5, pal.border);
+    setMirror(1, 6, pal.wingDark);
+    setMirror(2, 6, pal.underside);
+    setMirror(1, 7, pal.border);
+
+    if (variant === 'monarch') {
+      setMirror(2, 4, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(2, 5, pal.spot);
+    }
+  } else if (wingPose === 'nearlyClosed' || wingPose === 'nearlyClosedApex') {
+    // Draw body & antennae behind upright clasped wings so muted underside reads clearly
+    fg.line(cx, 6, cx, 9, pal.body);
+    const antL = opts.antennaL ?? [cx - 1, 5];
+    const antR = opts.antennaR ?? [cx + 1, 5];
+    fg.set(antL[0], antL[1], pal.body);
+    fg.set(antR[0], antR[1], pal.body);
+
+    const topY = wingPose === 'nearlyClosedApex' ? 2 : 3;
+    setMirror(0, topY, pal.border);
+    setMirror(1, topY, pal.border);
+    setMirror(0, topY + 1, pal.underside);
+    setMirror(1, topY + 1, pal.underside);
+    setMirror(0, topY + 2, pal.underside);
+    setMirror(1, topY + 2, pal.underside);
+    setMirror(0, topY + 3, pal.wingDark);
+    setMirror(1, topY + 3, pal.underside);
+    setMirror(0, topY + 4, pal.border);
+    setMirror(1, topY + 4, pal.border);
+    if (wingPose === 'nearlyClosed') {
+      setMirror(2, topY + 2, pal.border);
+    }
+    if (variant === 'monarch') {
+      setMirror(1, topY + 1, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(1, topY + 2, pal.spot);
+    }
+
+    fg.outline(pal.outline);
+    return fg.toCanvas();
   } else {
-    fg.ellipse(cx, cy - 2.2, 1.0, 2.1, pal.wingDark);
-    fg.set(cx, cy - 3, pal.wingLit);
-    fg.set(cx, cy - 4, pal.border);
-    fg.set(cx + 1, cy - 2, pal.spot);
+    // perchRest / perchRestCalm: narrower & calmer upright folded wings showing underside
+    if (feet === 'planted') {
+      fg.set(cx - 1, 10, pal.body);
+      fg.set(cx + 1, 10, pal.body);
+    }
+    fg.line(cx, 6, cx, 9, pal.body);
+
+    const isCalm = wingPose === 'perchRestCalm';
+    if (!isCalm) {
+      setMirror(0, 4, pal.border);
+      setMirror(0, 5, pal.underside);
+    } else {
+      setMirror(0, 5, pal.border);
+    }
+    setMirror(0, 6, pal.underside);
+    setMirror(1, 6, pal.underside);
+    setMirror(0, 7, pal.underside);
+    setMirror(1, 7, pal.underside);
+    setMirror(0, 8, pal.wingDark);
+    setMirror(1, 8, pal.border);
+
+    if (variant === 'monarch') {
+      setMirror(1, 7, pal.spot);
+    } else if (variant === 'sulphur') {
+      setMirror(0, 7, pal.spot);
+    }
+
+    const antL = opts.antennaL ?? [cx - 1, 5];
+    const antR = opts.antennaR ?? [cx + 1, 5];
+    fg.set(antL[0], antL[1], pal.body);
+    fg.set(antR[0], antR[1], pal.body);
+
+    fg.outline(pal.outline);
+    return fg.toCanvas();
   }
 
-  fg.line(cx, cy - 1, cx, cy + 2, pal.border);
-  fg.set(cx - 1, cy - 2, pal.border);
-  fg.set(cx + 1, cy - 2, pal.border);
+  // Feet (aligned on perch across idle, rest, and landing touchdown)
+  if (feet === 'planted') {
+    fg.set(cx - 1, 10, pal.body);
+    fg.set(cx + 1, 10, pal.body);
+  } else if (feet === 'push' || feet === 'extend') {
+    fg.set(cx - 1, 11, pal.body);
+    fg.set(cx + 1, 11, pal.body);
+  }
+
+  // Centered slender body (head at y=6, thorax at y=7, abdomen at y=8..9)
+  fg.line(cx, 6, cx, 9, pal.body);
+
+  // Antennae
+  const antL = opts.antennaL ?? [cx - 1, 5];
+  const antR = opts.antennaR ?? [cx + 1, 5];
+  fg.set(antL[0], antL[1], pal.body);
+  fg.set(antR[0], antR[1], pal.body);
 
   fg.outline(pal.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
+}
+
+function drawAnimalButterflyRoam(variant: ButterflyVariant, frame: number): HTMLCanvasElement {
+  // Smooth 8-frame wingbeat loop repeated twice across 16 frames (in-place centered)
+  const beat: ButterflyWingPose[] = [
+    'openWide',
+    'openWideHold',
+    'openHigh',
+    'angled',
+    'nearlyClosed',
+    'nearlyClosedApex',
+    'angled',
+    'openHigh',
+  ];
+  return drawButterflyFrame(variant, {
+    wingPose: beat[frame % 8],
+    feet: 'none',
+  });
+}
+
+function drawAnimalButterflyIdle(variant: ButterflyVariant, frame: number): HTMLCanvasElement {
+  // Perched alert: planted feet, brief antenna flicks and a gentle wing flex (no continuous flutter)
+  const cx = 8;
+  let wingPose: ButterflyWingPose = 'perchIdle';
+  let antennaL: [number, number] = [cx - 1, 5];
+  let antennaR: [number, number] = [cx + 1, 5];
+
+  if (frame === 4 || frame === 5) {
+    antennaR = [cx + 2, 5];
+  } else if (frame === 7 || frame === 9) {
+    wingPose = 'perchFlexMid';
+  } else if (frame === 8) {
+    wingPose = 'openHigh';
+  } else if (frame === 13 || frame === 14) {
+    antennaL = [cx - 2, 5];
+  } else if (frame === 15) {
+    antennaL = [cx - 1, 4];
+  }
+
+  return drawButterflyFrame(variant, {
+    wingPose,
+    feet: 'planted',
+    antennaL,
+    antennaR,
+  });
+}
+
+function drawAnimalButterflyRest(variant: ButterflyVariant, frame: number): HTMLCanvasElement {
+  // Perched calm: narrower folded wings and almost no motion (shares idle foot/body anchor)
+  const cx = 8;
+  const calmPhase = frame >= 7 && frame <= 10;
+  const wingPose: ButterflyWingPose =
+    calmPhase || frame === 15 ? 'perchRestCalm' : 'perchRest';
+  const antennaR: [number, number] = frame === 15 ? [cx + 1, 4] : [cx + 1, 5];
+
+  return drawButterflyFrame(variant, {
+    wingPose,
+    feet: 'planted',
+    antennaL: [cx - 1, 5],
+    antennaR,
+  });
+}
+
+function drawAnimalButterflyTakeoff(variant: ButterflyVariant, frame: number): HTMLCanvasElement {
+  // One-shot: frame 0 === exact idle(0), push off, finish frame 15 === exact roam(0)
+  const sequence: ButterflyPoseOpts[] = [
+    { wingPose: 'perchIdle', feet: 'planted' }, // 0 == idle(0)
+    { wingPose: 'perchFlexMid', feet: 'planted' }, // 1
+    { wingPose: 'openHigh', feet: 'planted' }, // 2
+    { wingPose: 'openWide', feet: 'push' }, // 3 strong push-off
+    { wingPose: 'openHigh', feet: 'none' }, // 4 airborne lift
+    { wingPose: 'angled', feet: 'none' }, // 5
+    { wingPose: 'nearlyClosed', feet: 'none' }, // 6
+    { wingPose: 'angled', feet: 'none' }, // 7
+    { wingPose: 'openWide', feet: 'none' }, // 8 first full flight beat
+    { wingPose: 'openHigh', feet: 'none' }, // 9
+    { wingPose: 'angled', feet: 'none' }, // 10
+    { wingPose: 'nearlyClosed', feet: 'none' }, // 11
+    { wingPose: 'nearlyClosedApex', feet: 'none' }, // 12
+    { wingPose: 'angled', feet: 'none' }, // 13
+    { wingPose: 'openHigh', feet: 'none' }, // 14
+    { wingPose: 'openWide', feet: 'none' }, // 15 == roam(0)
+  ];
+  return drawButterflyFrame(variant, sequence[frame]);
+}
+
+function drawAnimalButterflyLand(variant: ButterflyVariant, frame: number): HTMLCanvasElement {
+  // One-shot: frame 0 === exact roam(0), slow wingbeats, extend feet, touch down, frame 15 === exact idle(0)
+  const cx = 8;
+  const sequence: ButterflyPoseOpts[] = [
+    { wingPose: 'openWide', feet: 'none' }, // 0 == roam(0)
+    { wingPose: 'openHigh', feet: 'none' }, // 1
+    { wingPose: 'angled', feet: 'none' }, // 2
+    { wingPose: 'nearlyClosed', feet: 'none' }, // 3
+    { wingPose: 'angled', feet: 'none' }, // 4
+    { wingPose: 'openHigh', feet: 'none' }, // 5
+    { wingPose: 'openWide', feet: 'extend' }, // 6 braking flare, extending feet
+    { wingPose: 'openWideHold', feet: 'extend' }, // 7 reaching for perch
+    { wingPose: 'openHigh', feet: 'planted' }, // 8 touchdown onto perch anchor
+    { wingPose: 'angled', feet: 'planted' }, // 9 slowed braking beat
+    { wingPose: 'angled', feet: 'planted' }, // 10 settling
+    { wingPose: 'perchFlexMid', feet: 'planted' }, // 11 closing wings
+    { wingPose: 'perchFlexMid', feet: 'planted' }, // 12
+    { wingPose: 'perchIdle', feet: 'planted', antennaL: [cx - 1, 4], antennaR: [cx + 1, 4] }, // 13
+    { wingPose: 'perchIdle', feet: 'planted', antennaR: [cx + 1, 4] }, // 14
+    { wingPose: 'perchIdle', feet: 'planted' }, // 15 == idle(0)
+  ];
+  return drawButterflyFrame(variant, sequence[frame]);
 }
 
 function drawAnimalPigRoam(frame: number): HTMLCanvasElement {
@@ -11422,14 +14405,142 @@ function drawAnimalLionSavannahRoar(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
-function drawGazelleWalk(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
+function drawGazelleBody(
+  fg: PixelGrid,
+  p: typeof WPAL.gazelle,
+  by: number,
+  opts?: {
+    rx?: number;
+    ry?: number;
+    breath?: number;
+    tailDy?: number;
+    tailDx?: number;
+  }
+) {
+  const rx = opts?.rx ?? 4.3;
+  const ry = opts?.ry ?? 2.1;
+  const breath = opts?.breath ?? 0;
+  const tailDy = opts?.tailDy ?? 0;
+  const tailDx = opts?.tailDx ?? 0;
+  const rby = Math.round(by);
+
+  // Slim tail
+  fg.set(6 + tailDx, rby - 1 + tailDy, p.cream);
+  fg.set(6 + tailDx, rby + tailDy, p.stripe);
+
+  // Slim gazelle torso with characteristic dark flank stripe & cream belly
+  fg.ellipse(11.5, by, rx, ry + breath, p.mid);
+  fg.ellipse(11.5, by - 0.8 - breath * 0.3, Math.max(2.8, rx - 0.9), 1.0 + breath * 0.25, p.lit);
+  fg.line(9, Math.round(by + 1), 14, Math.round(by + 1), p.stripe);
+  fg.line(9, Math.round(by + 2 + breath * 0.4), 14, Math.round(by + 2 + breath * 0.4), p.cream);
+}
+
+function drawGazelleHead(
+  fg: PixelGrid,
+  p: typeof WPAL.gazelle,
+  hx: number,
+  hy: number,
+  opts?: {
+    earDy?: number;
+    blink?: boolean;
+    turn?: boolean;
+    muzzleDy?: number;
+    hornMode?: 'upright' | 'graze' | 'flee';
+  }
+) {
+  const earDy = opts?.earDy ?? 0;
+  const blink = opts?.blink ?? false;
+  const turn = opts?.turn ?? false;
+  const muzzleDy = opts?.muzzleDy ?? 0;
+  const hornMode = opts?.hornMode ?? 'upright';
+
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+
+  if (turn) {
+    // Brief 3/4 alert head turn: slightly foreshortened muzzle & twin-ear silhouette
+    fg.ellipse(rx, ry, 1.7, 1.4, p.lit);
+    fg.set(rx + 1, ry + muzzleDy, p.cream);
+    if (!blink) fg.set(rx + 1, ry - 1, p.eye);
+    fg.set(rx - 2, ry - 1 + earDy, p.mid);
+    fg.set(rx + 1, ry - 2 + earDy, p.mid);
+    // Swept curved gazelle horns
+    fg.line(rx - 1, ry - 2, rx - 3, ry - 5, p.horn);
+    fg.set(rx - 4, ry - 4, p.horn);
+    return;
+  }
+
+  fg.ellipse(rx, ry, 1.9, 1.4, p.lit);
+  fg.set(rx + 2, ry + muzzleDy, p.cream);
+  if (!blink) fg.set(rx, ry, p.eye);
+  fg.set(rx - 2, ry - 1 + earDy, p.mid);
+
+  if (hornMode === 'graze') {
+    // Swept horns tilted naturally forward while grazing
+    fg.line(rx - 1, ry - 2, rx + 1, ry - 4, p.horn);
+    fg.set(rx + 2, ry - 4, p.horn);
+  } else if (hornMode === 'flee') {
+    // Swept horns laid slightly back during fast gallop
+    fg.line(rx - 1, ry - 2, rx - 4, ry - 4, p.horn);
+    fg.set(rx - 5, ry - 3, p.horn);
+  } else {
+    // Swept curved gazelle horns
+    fg.line(rx - 1, ry - 2, rx - 3, ry - 5, p.horn);
+    fg.set(rx - 4, ry - 4, p.horn);
+  }
+}
+
+function drawAnimalGazelleIdle(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(24, 24);
   const p = WPAL.gazelle;
+
+  // Stand alert with planted hooves at y=20, small ear flick, subtle breathing,
+  // and a brief head turn mid-cycle. No stepping.
+  const earFlick = frame === 2 || frame === 3 || frame === 13 ? -1 : 0;
+  const tailFlick = frame === 11 || frame === 12 ? -1 : 0;
+  const breath = frame >= 3 && frame <= 5 ? 0.15 : 0;
+  const blink = frame === 14;
+  const turning = frame >= 6 && frame <= 10;
+  const fullTurn = frame >= 7 && frame <= 9;
+  const by = 13;
+
+  // Planted hooves at y=20 (no stepping)
+  [9, 15].forEach((x) => {
+    fg.line(x, by + 2, x, 19, p.dark);
+    fg.set(x, 20, p.horn);
+  });
+  [8, 14].forEach((x) => {
+    fg.line(x, by + 2, x, 19, p.mid);
+    fg.set(x, 20, p.horn);
+  });
+
+  drawGazelleBody(fg, p, by, { breath, tailDy: tailFlick });
+
+  const hx = turning ? 16 : 17;
+  const hy = turning ? 7 : 8;
+  fg.line(15, by, hx - 1, hy + 1, p.mid);
+  fg.set(15, by + 1, p.cream);
+
+  drawGazelleHead(fg, p, hx, hy, {
+    earDy: earFlick,
+    blink,
+    turn: fullTurn,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalGazelleRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.gazelle;
+
+  // Light, relaxed walk built on the existing 8-frame alternating cycle (x2 across 16 frames)
   const stride = ((frame % 8) / 8) * Math.PI * 2;
   const bob = Math.round(Math.abs(Math.sin(stride)) * 0.8);
-
-  out.ellipse(12, 20.5, 5.8, 1.7, [22, 16, 10, 82], true);
+  const headBob = Math.round(Math.max(0, Math.sin(stride + 0.5)) * 0.7);
+  const earFlick = frame === 3 || frame === 11 ? -1 : 0;
+  const blink = frame === 10;
   const by = 13 - bob;
 
   function leg(hx: number, hy: number, phase: number, far: boolean) {
@@ -11444,94 +14555,32 @@ function drawGazelleWalk(frame: number): HTMLCanvasElement {
   leg(9, by + 2, Math.PI, true);
   leg(15, by + 2, 0, true);
 
-  fg.set(6, by - 1, p.cream);
-  fg.set(6, by, p.stripe);
-
-  fg.ellipse(11.5, by, 4.3, 2.1, p.mid);
-  fg.ellipse(11.5, by - 0.8, 3.4, 1.0, p.lit);
-  fg.line(9, by + 1, 14, by + 1, p.stripe);
-  fg.line(9, by + 2, 14, by + 2, p.cream);
+  drawGazelleBody(fg, p, by);
 
   leg(8, by + 2, 0, false);
   leg(14, by + 2, Math.PI, false);
 
-  fg.line(15, by, 16, by - 4, p.mid);
-  fg.set(15, by + 1, p.cream);
-
-  const hy = by - 5;
-  fg.ellipse(17, hy, 1.9, 1.4, p.lit);
-  fg.set(19, hy, p.cream);
-  fg.set(17, hy, p.eye);
-  fg.set(15, hy - 1, p.mid);
-  // Swept curved gazelle horns
-  fg.line(16, hy - 2, 14, hy - 5, p.horn);
-  fg.set(13, hy - 4, p.horn);
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawGazelleIdle(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
-  const fg = new PixelGrid(24, 24);
-  const p = WPAL.gazelle;
-  const earFlick = frame === 2 || frame === 3 ? -1 : 0;
-  const tailFlick = frame === 9 || frame === 10 ? -1 : 0;
-  const dip = frame >= 6 && frame <= 11 ? 2 : 0;
-  const blink = frame === 14;
-
-  out.ellipse(12, 20.5, 5.8, 1.7, [22, 16, 10, 82], true);
-  const by = 13;
-
-  [9, 15].forEach((x) => {
-    fg.line(x, by + 2, x, 19, p.dark);
-    fg.set(x, 20, p.horn);
-  });
-  [8, 14].forEach((x) => {
-    fg.line(x, by + 2, x, 19, p.mid);
-    fg.set(x, 20, p.horn);
-  });
-
-  fg.set(6, by - 1 + tailFlick, p.cream);
-  fg.set(6, by + tailFlick, p.stripe);
-
-  fg.ellipse(11.5, by, 4.3, 2.1, p.mid);
-  fg.ellipse(11.5, by - 0.8, 3.4, 1.0, p.lit);
-  fg.line(9, by + 1, 14, by + 1, p.stripe);
-  fg.line(9, by + 2, 14, by + 2, p.cream);
-
-  const hx = 17 + (dip > 0 ? 1 : 0);
-  const hy = by - 5 + dip;
+  const hx = 17;
+  const hy = Math.round(by - 5 + headBob * 0.6);
   fg.line(15, by, hx - 1, hy + 1, p.mid);
   fg.set(15, by + 1, p.cream);
-  fg.ellipse(hx, hy, 1.9, 1.4, p.lit);
-  fg.set(hx + 2, hy, p.cream);
-  if (!blink) fg.set(hx, hy, p.eye);
-  fg.set(hx - 2, hy - 1 + earFlick, p.mid);
-  fg.line(hx - 1, hy - 2, hx - 3, hy - 5, p.horn);
-  fg.set(hx - 4, hy - 4, p.horn);
+
+  drawGazelleHead(fg, p, hx, hy, {
+    earDy: earFlick,
+    blink,
+  });
 
   fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
 }
 
-function drawGazelleGraze(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
+function drawAnimalGazelleGraze(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(24, 24);
   const p = WPAL.gazelle;
 
-  out.ellipse(12, 20.5, 5.8, 1.7, [22, 16, 10, 82], true);
-
-  let graze = 0;
-  if (frame === 4 || frame === 13) graze = 0.35;
-  else if (frame === 5 || frame === 12) graze = 0.7;
-  else if (frame >= 6 && frame <= 11) graze = 1.0;
-
-  const munch = graze === 1 && frame % 2 === 1 ? 1 : 0;
+  // Planted hooves at y=20 across all 16 frames:
+  // Lower muzzle (1..3), small bites & chew (4..9), lift head briefly (10..13), settle cleanly (14..15 -> 0).
+  // No food drawn.
   const by = 13;
 
   [9, 15].forEach((x) => {
@@ -11544,39 +14593,314 @@ function drawGazelleGraze(frame: number): HTMLCanvasElement {
   });
 
   const tailFlick = frame === 2 || frame === 9 ? -1 : 0;
-  fg.set(6, by - 1 + tailFlick, p.cream);
-  fg.set(6, by + tailFlick, p.stripe);
+  drawGazelleBody(fg, p, by, { tailDy: tailFlick });
 
-  fg.ellipse(11.5, by, 4.3, 2.1, p.mid);
-  fg.ellipse(11.5, by - 0.8, 3.4, 1.0, p.lit);
-  fg.line(9, by + 1, 14, by + 1, p.stripe);
-  fg.line(9, by + 2, 14, by + 2, p.cream);
+  let hx = 17;
+  let hy = 8;
+  let muzzleDy = 0;
+  let earDy = 0;
+  let blink = false;
+  let hornMode: 'upright' | 'graze' = 'upright';
 
-  const hx = Math.round(16.5 + graze * 2.5);
-  const hy = Math.round(8 + graze * 9 + munch);
+  if (frame === 0) {
+    hx = 17;
+    hy = 8;
+  } else if (frame === 1) {
+    hx = 17;
+    hy = 10;
+  } else if (frame === 2) {
+    hx = 18;
+    hy = 13;
+    hornMode = 'graze';
+  } else if (frame === 3) {
+    hx = 19;
+    hy = 16;
+    hornMode = 'graze';
+    muzzleDy = 1;
+  } else if (frame === 4 || frame === 6 || frame === 8) {
+    // Small bites at browse level
+    hx = 19;
+    hy = 18;
+    hornMode = 'graze';
+    muzzleDy = 1;
+  } else if (frame === 5 || frame === 7) {
+    // Nibble / chew beat between bites
+    hx = 19;
+    hy = 17;
+    hornMode = 'graze';
+  } else if (frame === 9) {
+    // Chew while beginning to lift
+    hx = 18;
+    hy = 14;
+    hornMode = 'graze';
+    muzzleDy = 1;
+  } else if (frame === 10) {
+    hx = 18;
+    hy = 11;
+    hornMode = 'graze';
+  } else if (frame === 11) {
+    hx = 17;
+    hy = 9;
+    muzzleDy = 1;
+  } else if (frame === 12) {
+    // Briefly lift head upright & check
+    hx = 17;
+    hy = 7;
+    earDy = -1;
+  } else if (frame === 13) {
+    hx = 17;
+    hy = 7;
+    muzzleDy = 1;
+  } else if (frame === 14) {
+    hx = 17;
+    hy = 8;
+    earDy = -1;
+  } else {
+    // Frame 15 settles cleanly into frame 0
+    hx = 17;
+    hy = 8;
+    blink = true;
+  }
 
   fg.line(15, by, hx - 1, hy + 1, p.mid);
   fg.set(15, by + 1, p.cream);
-  fg.ellipse(hx, hy, 1.9, 1.4, p.lit);
-  fg.set(hx + 2, hy + (graze > 0.5 ? 1 : 0), p.cream);
-  fg.set(hx, hy, p.eye);
 
-  const earFlick = frame === 1 ? -1 : 0;
-  fg.set(hx - 2, hy - 1 + earFlick, p.mid);
+  drawGazelleHead(fg, p, hx, hy, {
+    earDy,
+    blink,
+    muzzleDy,
+    hornMode,
+  });
 
-  if (graze > 0.5) {
-    // Swept horns tilted naturally forward while grazing
-    fg.line(hx - 1, hy - 2, hx + 1, hy - 4, p.horn);
-    fg.set(hx + 2, hy - 4, p.horn);
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalGazelleRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.gazelle;
+
+  // Settled resting pose ONLY (no lying-down or standing-up transitions).
+  // Visibly lower than idle (by=17.4 vs 13), folded legs tucked underneath on y=20, head upright, subtle breathing.
+  let breath = 0;
+  if (frame >= 1 && frame <= 2) breath = 0.2;
+  else if (frame >= 3 && frame <= 8) breath = 0.35;
+  else if (frame >= 9 && frame <= 11) breath = 0.2;
+
+  const blink = frame === 5 || frame === 6 || frame === 13;
+  const earFlick = frame === 10 || frame === 15 ? -1 : 0;
+  const by = 17.4;
+
+  // Lowered slim body resting cleanly along y=20
+  drawGazelleBody(fg, p, by, { rx: 4.4, ry: 2.1, breath });
+
+  // Folded slender legs tucked underneath on y=20
+  fg.line(8, 19, 10, 20, p.dark);
+  fg.set(10, 20, p.horn);
+  fg.line(15, 18, 14, 20, p.mid);
+  fg.line(14, 20, 16, 20, p.dark);
+  fg.set(16, 20, p.horn);
+
+  // Upright neck & horned head
+  const hx = 17;
+  const hy = frame === 14 ? 13 : 12;
+  fg.line(15, 17, 16, hy + 1, p.mid);
+  fg.set(15, 18, p.cream);
+
+  drawGazelleHead(fg, p, hx, hy, {
+    blink,
+    earDy: earFlick,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalGazelleFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.gazelle;
+
+  // Fast bounding gallop (8-frame stride x2 across 16 frames), animated in place:
+  // distinct gathered, launch, extended airborne, landing catch, and coil phases.
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  if (sub === 0) {
+    // Gathered coil
+    const by = 14;
+    drawGazelleBody(fg, p, by, { rx: 4.1, ry: 2.1, tailDy: -1 });
+
+    fg.line(10, by + 2, 11, 19, p.dark);
+    fg.set(11, 20, p.horn);
+    fg.line(9, by + 2, 10, 19, p.mid);
+    fg.set(10, 20, p.horn);
+
+    fg.line(15, by + 2, 17, 18, p.dark);
+    fg.set(17, 18, p.horn);
+    fg.line(14, by + 2, 16, 17, p.mid);
+    fg.set(16, 18, p.horn);
+
+    const hx = 17;
+    const hy = 8;
+    fg.line(15, by, 16, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, { earDy: 1, hornMode: 'flee' });
+  } else if (sub === 1) {
+    // Hind push-off & forelegs reaching forward
+    const by = 12;
+    drawGazelleBody(fg, p, by, { rx: 4.5, ry: 2.0, tailDx: -1, tailDy: -1 });
+
+    fg.line(8, by + 2, 6, 19, p.dark);
+    fg.set(6, 20, p.horn);
+    fg.line(8, by + 2, 7, 19, p.mid);
+    fg.set(7, 20, p.horn);
+
+    fg.line(15, by + 1, 19, 15, p.dark);
+    fg.set(19, 15, p.horn);
+    fg.line(14, by + 2, 18, 16, p.mid);
+    fg.set(18, 16, p.horn);
+
+    const hx = 18;
+    const hy = 7;
+    fg.line(15, by, 17, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, { earDy: 1, hornMode: 'flee' });
+  } else if (sub === 2) {
+    // Early airborne rise (all 4 hooves off ground)
+    const by = 10.6;
+    drawGazelleBody(fg, p, by, { rx: 4.7, ry: 1.9, tailDx: -2, tailDy: -1 });
+
+    fg.line(8, Math.round(by + 1), 4, 15, p.dark);
+    fg.set(4, 15, p.horn);
+    fg.line(7, Math.round(by + 1), 5, 16, p.mid);
+    fg.set(5, 16, p.horn);
+
+    fg.line(15, Math.round(by + 1), 20, 14, p.dark);
+    fg.set(20, 14, p.horn);
+    fg.line(15, Math.round(by + 2), 19, 15, p.mid);
+    fg.set(19, 15, p.horn);
+
+    const hx = 18;
+    const hy = 6.5;
+    fg.line(15, Math.round(by), 17, Math.round(hy + 1), p.mid);
+    fg.set(15, Math.round(by + 1), p.cream);
+    drawGazelleHead(fg, p, hx, Math.round(hy), { earDy: 1, hornMode: 'flee' });
+  } else if (sub === 3) {
+    // Peak extended airborne suspension
+    const by = 10;
+    drawGazelleBody(fg, p, by, {
+      rx: 4.8,
+      ry: 1.85,
+      tailDx: -2,
+      tailDy: second ? -2 : -1,
+    });
+
+    fg.line(7, by + 1, 3, 14, p.dark);
+    fg.set(3, 14, p.horn);
+    fg.line(7, by + 1, 4, 15, p.mid);
+    fg.set(4, 15, p.horn);
+
+    fg.line(15, by + 1, 21, 14, p.dark);
+    fg.set(21, 14, p.horn);
+    fg.line(15, by + 2, 20, 15, p.mid);
+    fg.set(20, 15, p.horn);
+
+    const hx = 18;
+    const hy = 6;
+    fg.line(15, by, 17, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, {
+      earDy: 1,
+      blink: second,
+      hornMode: 'flee',
+    });
+  } else if (sub === 4) {
+    // Descending reach toward ground catch
+    const by = 11.6;
+    drawGazelleBody(fg, p, by, { rx: 4.5, ry: 2.0, tailDx: -1, tailDy: -1 });
+
+    fg.line(8, Math.round(by + 2), 6, 17, p.dark);
+    fg.set(6, 17, p.horn);
+    fg.line(8, Math.round(by + 2), 7, 17, p.mid);
+    fg.set(7, 17, p.horn);
+
+    fg.line(15, Math.round(by + 2), 18, 19, p.dark);
+    fg.set(18, 19, p.horn);
+    fg.line(14, Math.round(by + 2), 17, 19, p.mid);
+    fg.set(17, 20, p.horn);
+
+    const hx = 18;
+    const hy = 7.5;
+    fg.line(15, Math.round(by), 17, Math.round(hy + 1), p.mid);
+    fg.set(15, Math.round(by + 1), p.cream);
+    drawGazelleHead(fg, p, hx, Math.round(hy), { earDy: 1, hornMode: 'flee' });
+  } else if (sub === 5) {
+    // Forefoot landing catch
+    const by = 13;
+    drawGazelleBody(fg, p, by, { rx: 4.3, ry: 2.1, tailDy: -1 });
+
+    fg.line(9, by + 2, 9, 18, p.dark);
+    fg.set(9, 18, p.horn);
+    fg.line(8, by + 2, 9, 19, p.mid);
+    fg.set(9, 19, p.horn);
+
+    fg.line(15, by + 2, 17, 19, p.dark);
+    fg.set(17, 20, p.horn);
+    fg.line(14, by + 2, 16, 19, p.mid);
+    fg.set(16, 20, p.horn);
+
+    const hx = 17;
+    const hy = 9;
+    fg.line(15, by, 16, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, { hornMode: 'flee' });
+  } else if (sub === 6) {
+    // Tight mid-gather (hind legs sweeping under belly)
+    const by = 14;
+    drawGazelleBody(fg, p, by, { rx: 4.0, ry: 2.2, tailDy: -1 });
+
+    fg.line(9, by + 2, 12, 19, p.dark);
+    fg.set(12, 20, p.horn);
+    fg.line(8, by + 2, 11, 19, p.mid);
+    fg.set(11, 20, p.horn);
+
+    fg.line(15, by + 2, 14, 19, p.dark);
+    fg.set(14, 20, p.horn);
+    fg.line(14, by + 2, 13, 19, p.mid);
+    fg.set(13, 20, p.horn);
+
+    const hx = 17;
+    const hy = 9;
+    fg.line(15, by, 16, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, { hornMode: 'flee' });
   } else {
-    fg.line(hx - 1, hy - 2, hx - 3, hy - 5, p.horn);
-    fg.set(hx - 4, hy - 4, p.horn);
+    // Spring load into next bound
+    const by = 14;
+    drawGazelleBody(fg, p, by, { rx: 4.1, ry: 2.1, tailDy: -1 });
+
+    fg.line(9, by + 2, 11, 19, p.dark);
+    fg.set(11, 20, p.horn);
+    fg.line(8, by + 2, 10, 19, p.mid);
+    fg.set(10, 20, p.horn);
+
+    fg.line(15, by + 2, 16, 18, p.dark);
+    fg.set(16, 19, p.horn);
+    fg.line(14, by + 2, 15, 18, p.mid);
+    fg.set(15, 19, p.horn);
+
+    const hx = 17;
+    const hy = 8;
+    fg.line(15, by, 16, hy + 1, p.mid);
+    fg.set(15, by + 1, p.cream);
+    drawGazelleHead(fg, p, hx, hy, {
+      earDy: second ? 0 : 1,
+      hornMode: 'flee',
+    });
   }
 
   fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
 }
 
 function drawCamelBodyAndHump(
@@ -12032,124 +15356,1042 @@ function drawAnimalCamelArabianFlee(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
-function drawScorpionWalk(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const p = WPAL.scorpion;
-  const step = frame % 4;
-  const bob = step === 1 || step === 3 ? -1 : 0;
+function drawBactrianCamelBodyAndHumps(
+  fg: PixelGrid,
+  p: typeof WPAL.camelBactrian,
+  bx: number,
+  by: number,
+  opts?: {
+    breath?: number;
+    sway?: number;
+    stretch?: number;
+  }
+) {
+  const breath = opts?.breath ?? 0;
+  const sway = opts?.sway ?? 0;
+  const stretch = opts?.stretch ?? 0;
 
-  out.ellipse(8, 12.8, 4.6, 1.3, [26, 18, 10, 78], true);
+  const baseY = Math.round(by);
+  const humpShift = Math.round(sway * 0.2);
+  const humpLift = breath >= 0.6 ? -1 : 0;
 
-  // Alternating scuttling desert legs
-  for (let i = 0; i < 3; i++) {
-    const lx = 6 + i * 2;
-    const off = (i + step) % 2 === 0 ? -1 : 0;
-    fg.set(lx, 12 + off, p.dark);
-    fg.set(lx - 1, 13 + off, p.dark);
+  // Stockier, deeper barrel torso
+  fg.ellipse(
+    bx,
+    by + 1.2 + breath * 0.35,
+    4.9 + stretch * 0.45,
+    2.8 + breath * 0.35,
+    p.mid
+  );
+  // Heavy underbelly & rear flank shading
+  fg.ellipse(bx, by + 3.1 + breath * 0.45, 3.8 + stretch * 0.2, 1.0, p.dark);
+  fg.ellipse(bx - 2.9, by + 1.3 + breath * 0.25, 1.4, 1.8, p.dark);
+
+  // Two distinct, clearly separated Bactrian humps (2px gap at x=9..10)
+  // Rear hump (centered around x=6..7)
+  const rx1 = Math.round(bx - 3) + humpShift;
+  fg.rect(rx1 - 2, baseY - 3, 4, 2, p.mid);
+  fg.rect(rx1 - 1, baseY - 3, 2, 2, p.lit);
+  fg.set(rx1 - 1, baseY - 4, p.lit);
+  fg.set(rx1, baseY - 4, p.lit);
+  fg.set(rx1 + 1, baseY - 4, p.mid);
+  if (humpLift < 0) {
+    fg.set(rx1 - 1, baseY - 5, p.lit);
+    fg.set(rx1, baseY - 5, p.lit);
+    fg.set(rx1 - 1, baseY - 6, p.tuft);
+    fg.set(rx1, baseY - 6, p.tuft);
+  } else {
+    fg.set(rx1 - 1, baseY - 5, p.tuft);
+    fg.set(rx1, baseY - 5, p.tuft);
   }
 
-  const by = 10;
-  fg.ellipse(7.5, by, 3.2, 1.5, p.mid);
-  fg.set(7, by - 1, p.lit);
-  fg.set(9, by - 1, p.lit);
+  // Front hump (centered around x=12..13)
+  const fx1 = Math.round(bx + 2) + humpShift;
+  fg.rect(fx1 - 1, baseY - 3, 4, 2, p.mid);
+  fg.rect(fx1, baseY - 3, 2, 2, p.lit);
+  fg.set(fx1 - 1, baseY - 4, p.mid);
+  fg.set(fx1, baseY - 4, p.lit);
+  fg.set(fx1 + 1, baseY - 4, p.lit);
+  if (humpLift < 0) {
+    fg.set(fx1, baseY - 5, p.lit);
+    fg.set(fx1 + 1, baseY - 5, p.lit);
+    fg.set(fx1, baseY - 6, p.tuft);
+    fg.set(fx1 + 1, baseY - 6, p.tuft);
+  } else {
+    fg.set(fx1, baseY - 5, p.tuft);
+    fg.set(fx1 + 1, baseY - 5, p.tuft);
+  }
 
-  // Curved segmented tail + golden stinger bobbing
-  fg.line(4, by, 3, 7 + bob, p.dark);
-  fg.line(3, 7 + bob, 5, 4 + bob, p.mid);
-  fg.set(6, 4 + bob, p.lit);
-  fg.set(7, 5 + bob, p.stinger);
+  // Saddle dip shadow between the two humps (keeps x=9..10 notch crisp)
+  fg.set(Math.round(bx - 1) + humpShift, baseY - 1, p.dark);
+  fg.set(Math.round(bx) + humpShift, baseY - 1, p.dark);
 
-  // Raised snapping claws
-  fg.line(10, by, 12, 8 + bob, p.lit);
-  fg.set(13, 7 + bob, p.mid);
-  fg.set(13, 9 + bob, p.dark);
-  fg.set(10, by - 1, p.eye);
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  // Shaggy dark brown shoulder & chest coat
+  fg.ellipse(bx + 3.7, by + 1.4 + breath * 0.2, 1.9, 2.0, p.mane);
+  fg.set(Math.round(bx + 3), baseY + 3, p.maneDark);
+  fg.set(Math.round(bx + 4), baseY + 3, p.maneDark);
+  fg.set(Math.round(bx + 5), baseY + 2, p.maneDark);
+  fg.set(Math.round(bx + 2), baseY + 2, p.mane);
+  fg.set(Math.round(bx + 4), baseY + 1, p.mane);
 }
 
-function drawScorpionIdle(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+function drawBactrianCamelNeckAndHead(
+  fg: PixelGrid,
+  p: typeof WPAL.camelBactrian,
+  bx: number,
+  by: number,
+  hx: number,
+  hy: number,
+  opts?: {
+    dipY?: number;
+    earFlick?: number;
+    earBack?: boolean;
+    blink?: boolean;
+    chew?: number;
+    grazing?: boolean;
+  }
+) {
+  const dipY = opts?.dipY ?? 2;
+  const earFlick = opts?.earFlick ?? 0;
+  const earBack = opts?.earBack ?? false;
+  const blink = opts?.blink ?? false;
+  const chew = opts?.chew ?? 0;
+  const grazing = opts?.grazing ?? false;
+
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+  const chestX = Math.round(bx + 3.5);
+  const chestY = Math.round(by + 1.5);
+  const bendX = Math.round(bx + 5.5);
+  const bendY = Math.min(18, Math.round(by + dipY));
+
+  // Thicker Bactrian neck with solid inner fill (no pinholes)
+  fg.line(chestX, chestY, bendX, bendY, p.mid);
+  fg.line(bendX, bendY, rx - 1, ry + 1, p.mid);
+  fg.line(chestX + 1, chestY, bendX, bendY - 1, p.mid);
+  fg.line(bendX, bendY - 1, rx - 1, ry, p.mid);
+  fg.line(chestX, chestY - 1, bendX - 1, bendY - 1, p.lit);
+  fg.line(bendX - 1, bendY - 1, rx - 2, ry + 1, p.lit);
+  if (grazing) {
+    fg.line(bendX - 1, bendY, rx - 2, ry, p.mid);
+  }
+
+  // Shaggy brown neck ruff / beard along the outer throat & brisket
+  fg.line(chestX, chestY + 1, bendX + 1, Math.min(18, bendY + 1), p.mane);
+  fg.line(bendX + 1, Math.min(18, bendY + 1), rx, Math.min(18, ry + 2), p.mane);
+  if (!grazing) {
+    fg.set(bendX, Math.min(19, bendY + 2), p.maneDark);
+    fg.set(bendX - 1, Math.min(19, bendY + 2), p.mane);
+    fg.set(chestX + 1, Math.min(19, chestY + 2), p.maneDark);
+    fg.set(chestX, Math.min(19, chestY + 2), p.maneDark);
+  }
+
+  // Head, shaggy crown & snout
+  fg.ellipse(rx, ry, 2.2, 1.4, p.lit);
+  fg.set(rx - 1, ry - 2, p.tuft);
+  if (!grazing) {
+    fg.set(rx + 1, ry + 2, p.maneDark);
+  }
+  fg.set(rx + 2, ry + chew, p.mid);
+  fg.set(rx + 2, ry + 1 + chew, p.dark);
+  if (!blink) {
+    fg.set(rx, ry - 1, p.eye);
+  }
+  if (earBack) {
+    fg.set(rx - 2, ry - 1, p.dark);
+    fg.set(rx - 3, ry - 1, p.tuft);
+  } else {
+    fg.set(rx - 2, ry - 1 + earFlick, p.tuft);
+  }
+}
+
+function drawAnimalCamelBactrianIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.camelBactrian;
+
+  // Steady standing pose at y=20, subtle breathing, and a small ear flick.
+  // Two humps remain clearly separated.
+  let breath = 0;
+  if (frame >= 2 && frame <= 4) breath = 0.35;
+  else if (frame >= 5 && frame <= 8) breath = 0.75;
+  else if (frame >= 9 && frame <= 11) breath = 0.35;
+
+  const earFlick = frame === 2 || frame === 3 || frame === 12 ? -1 : 0;
+  const tailSwish = frame === 9 || frame === 10 ? -1 : 0;
+  const blink = frame === 6 || frame === 15;
+  const by = 13.0;
+
+  // Far shorter-looking sturdy legs planted at y=20
+  [8, 14].forEach((x) => {
+    fg.line(x, by + 3, x, 19, p.dark);
+    fg.set(x, 20, p.hoof);
+  });
+
+  // Shaggy tail
+  fg.line(5, by + 1, 4 + tailSwish, by + 4, p.dark);
+  fg.set(4 + tailSwish, by + 4, p.tuft);
+
+  drawBactrianCamelBodyAndHumps(fg, p, 10.0, by, { breath });
+
+  // Near shorter-looking sturdy legs with shaggy thigh/shoulder cuffs
+  [7, 13].forEach((x, idx) => {
+    fg.line(x, by + 3, x, 19, p.mid);
+    fg.set(x, by + 3, idx === 1 ? p.mane : p.dark);
+    fg.set(x + (idx === 1 ? 1 : -1), by + 3, idx === 1 ? p.maneDark : p.dark);
+    fg.set(x, 20, p.hoof);
+  });
+
+  drawBactrianCamelNeckAndHead(fg, p, 10.0, by, 18, by - 5 - breath * 0.25, {
+    earFlick,
+    blink,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalCamelBactrianRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.camelBactrian;
+
+  // Measured walk matching Arabian roam cycle timing (16-frame pacing gait) with heavier body sway.
+  const stride = (frame / 16) * Math.PI * 2;
+  const bob = Math.round(Math.abs(Math.sin(stride)) * 1.0);
+  const sway = Math.sin(stride) * 1.25;
+  const by = 13.0 - bob * 0.45;
+
+  function paceLeg(hx: number, hy: number, phase: number, far: boolean, front: boolean) {
+    const swing = Math.sin(stride + phase) * 2.0;
+    const lift = Math.max(0, Math.cos(stride + phase)) * 1.25;
+    const fx = Math.round(hx + swing);
+    const fy = Math.round(20 - lift);
+    fg.line(hx, hy, fx, fy - 1, far ? p.dark : p.mid);
+    if (!far) {
+      fg.set(hx, Math.round(hy), front ? p.mane : p.dark);
+    }
+    fg.set(fx, fy, p.hoof);
+  }
+
+  paceLeg(8, by + 3, Math.PI, true, false);
+  paceLeg(14, by + 3, Math.PI, true, true);
+
+  const tailWave = Math.round(Math.sin(stride) * 0.8);
+  fg.line(5, by + 1, 4 + tailWave, by + 4, p.dark);
+  fg.set(4 + tailWave, by + 4, p.tuft);
+
+  drawBactrianCamelBodyAndHumps(fg, p, 10.0, by, { sway });
+
+  paceLeg(7, by + 3, 0, false, false);
+  paceLeg(13, by + 3, 0, false, true);
+
+  drawBactrianCamelNeckAndHead(
+    fg,
+    p,
+    10.0,
+    by,
+    18 + Math.round(sway * 0.25),
+    by - 5 + Math.round(sway * 0.5),
+    {
+      blink: frame === 11,
+    }
+  );
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalCamelBactrianGraze(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.camelBactrian;
+
+  // Feet planted at y=20: lower muzzle to browse, pause to chew, then lift head.
+  // No food drawn.
+  const by = 13.0;
+
+  [8, 14].forEach((x) => {
+    fg.line(x, by + 3, x, 19, p.dark);
+    fg.set(x, 20, p.hoof);
+  });
+
+  fg.line(5, by + 1, 4, by + 4, p.dark);
+  fg.set(4, by + 4, p.tuft);
+
+  drawBactrianCamelBodyAndHumps(fg, p, 10.0, by, {
+    breath: frame >= 5 && frame <= 8 ? 0.3 : 0,
+  });
+
+  [7, 13].forEach((x, idx) => {
+    fg.line(x, by + 3, x, 19, p.mid);
+    fg.set(x, by + 3, idx === 1 ? p.mane : p.dark);
+    fg.set(x + (idx === 1 ? 1 : -1), by + 3, idx === 1 ? p.maneDark : p.dark);
+    fg.set(x, 20, p.hoof);
+  });
+
+  let hx = 18.0;
+  let hy = 8.0;
+  let dipY = 2;
+  let chew = 0;
+  let earFlick = 0;
+  let blink = false;
+  let grazing = false;
+
+  if (frame === 0) {
+    hx = 18.0;
+    hy = 8.1;
+  } else if (frame === 1) {
+    hx = 18.4;
+    hy = 10.6;
+    dipY = 2;
+  } else if (frame === 2) {
+    hx = 18.8;
+    hy = 13.8;
+    dipY = 3;
+    grazing = true;
+  } else if (frame === 3) {
+    hx = 18.8;
+    hy = 16.4;
+    dipY = 4;
+    grazing = true;
+  } else if (frame === 4) {
+    // Low browse reach
+    hx = 18.6;
+    hy = 17.0;
+    dipY = 4;
+    grazing = true;
+  } else if (frame === 5) {
+    // Pause & chew beat 1
+    hx = 18.7;
+    hy = 16.4;
+    dipY = 4;
+    grazing = true;
+  } else if (frame === 6) {
+    // Pause & chew beat 2
+    hx = 18.6;
+    hy = 17.0;
+    dipY = 4;
+    chew = 1;
+    grazing = true;
+  } else if (frame === 7) {
+    // Pause & chew beat 3
+    hx = 18.7;
+    hy = 16.3;
+    dipY = 4;
+    blink = true;
+    grazing = true;
+  } else if (frame === 8) {
+    // Pause & chew beat 4
+    hx = 18.6;
+    hy = 17.0;
+    dipY = 4;
+    chew = 1;
+    grazing = true;
+  } else if (frame === 9) {
+    // Begin lifting head
+    hx = 18.7;
+    hy = 14.8;
+    dipY = 3;
+    grazing = true;
+  } else if (frame === 10) {
+    // Lifting neck
+    hx = 18.4;
+    hy = 11.4;
+    dipY = 2;
+  } else if (frame === 11) {
+    // Almost upright
+    hx = 18.1;
+    hy = 8.8;
+  } else if (frame === 12) {
+    // Upright finish-chew
+    hx = 18.0;
+    hy = 8.3;
+    chew = 1;
+  } else if (frame === 13) {
+    hx = 18.0;
+    hy = 8.0;
+    earFlick = -1;
+  } else if (frame === 14) {
+    hx = 18.0;
+    hy = 8.2;
+    chew = 1;
+  } else {
+    // Frame 15 settles cleanly into frame 0
+    hx = 18.0;
+    hy = 8.1;
+    blink = true;
+  }
+
+  drawBactrianCamelNeckAndHead(fg, p, 10.0, by, hx, hy, {
+    dipY,
+    chew,
+    earFlick,
+    blink,
+    grazing,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalCamelBactrianRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.camelBactrian;
+
+  // Low, settled kneel ONLY (no transition into or out of the pose).
+  // Folded legs tucked at y=20, relaxed neck, subtle breathing, both humps visible.
+  let breath = 0;
+  if (frame >= 1 && frame <= 3) breath = 0.3;
+  else if (frame >= 4 && frame <= 7) breath = 0.7;
+  else if (frame >= 8 && frame <= 11) breath = 0.3;
+
+  const blink = frame === 5 || frame === 6 || frame === 14 || frame === 15;
+  const earFlick = frame === 10 ? -1 : 0;
+  const chew = frame === 7 || frame === 9 ? 1 : 0;
+  const by = 15.4;
+
+  // Far folded kneeling legs
+  fg.line(7, by + 2, 9, 19, p.dark);
+  fg.set(6, 20, p.hoof);
+  fg.line(13, by + 2, 12, 19, p.dark);
+  fg.set(14, 20, p.hoof);
+
+  // Resting tail
+  fg.line(5, by + 1, 4, 19, p.dark);
+  fg.set(4, 19, p.tuft);
+
+  drawBactrianCamelBodyAndHumps(fg, p, 10.0, by, { breath });
+
+  // Near folded kneeling legs tucked beneath stocky belly
+  fg.line(6, by + 2, 8, 19, p.mid);
+  fg.line(8, 19, 6, 20, p.mid);
+  fg.set(6, 20, p.hoof);
+
+  fg.line(13, by + 2, 15, 19, p.mid);
+  fg.line(15, 19, 12, 20, p.mid);
+  fg.set(12, 20, p.hoof);
+
+  // Relaxed thick shaggy neck & head
+  drawBactrianCamelNeckAndHead(fg, p, 10.0, by, 18, by - 4 - breath * 0.25, {
+    earFlick,
+    blink,
+    chew,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalCamelBactrianFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WPAL.camelBactrian;
+
+  // Forceful escape run matching Arabian flee timing (8-frame stride x2),
+  // with extended strides, visible body lift, and heavier Bactrian silhouette.
+  const sub = frame % 8;
+  const second = frame >= 8;
+
+  let by = 12.6;
+  let stretch = 0;
+  let frX = 8;
+  let frY = 20;
+  let ffX = 14;
+  let ffY = 20;
+  let nrX = 7;
+  let nrY = 20;
+  let nfX = 13;
+  let nfY = 20;
+  let hx = 19.0;
+  let hy = 10.2;
+
+  if (sub === 0) {
+    // Gathered coil
+    by = 13.2;
+    frX = 10;
+    nrX = 9;
+    ffX = 13;
+    ffY = 19;
+    nfX = 14;
+    nfY = 19;
+    hx = 18.7;
+    hy = 10.6;
+  } else if (sub === 1) {
+    // Hind push-off & neck lunging forward
+    by = 12.2;
+    stretch = 0.45;
+    frX = 5;
+    nrX = 4;
+    ffX = 17;
+    ffY = 17;
+    nfX = 16;
+    nfY = 18;
+    hx = 19.1;
+    hy = 9.9;
+  } else if (sub === 2) {
+    // Extended suspension stride (visible body lift)
+    by = 11.4;
+    stretch = 0.75;
+    frX = 4;
+    frY = 18;
+    nrX = 3;
+    nrY = 19;
+    ffX = 18;
+    ffY = 17;
+    nfX = 17;
+    nfY = 18;
+    hx = 19.2;
+    hy = 9.6;
+  } else if (sub === 3) {
+    // Peak extended sprint reach
+    by = 11.2;
+    stretch = 0.85;
+    frX = 3;
+    frY = 17;
+    nrX = 4;
+    nrY = 18;
+    ffX = 18;
+    ffY = 18;
+    nfX = 17;
+    nfY = 19;
+    hx = 19.2;
+    hy = 9.6;
+  } else if (sub === 4) {
+    // Front leg reach down to ground
+    by = 12.1;
+    stretch = 0.45;
+    frX = 5;
+    frY = 19;
+    nrX = 6;
+    nrY = 19;
+    ffX = 17;
+    ffY = 20;
+    nfX = 16;
+    nfY = 20;
+    hx = 19.0;
+    hy = 10.3;
+  } else if (sub === 5) {
+    // Forefoot plant catch
+    by = 12.9;
+    frX = 8;
+    frY = 19;
+    nrX = 9;
+    nrY = 19;
+    ffX = 16;
+    ffY = 20;
+    nfX = 15;
+    nfY = 20;
+    hx = 18.8;
+    hy = 10.7;
+  } else if (sub === 6) {
+    // Gathered pass underneath
+    by = 13.3;
+    frX = 11;
+    nrX = 10;
+    ffX = 13;
+    nfX = 12;
+    hx = 18.7;
+    hy = 10.9;
+  } else {
+    // Spring load into next stride
+    by = 13.2;
+    frX = 10;
+    nrX = 9;
+    ffX = 15;
+    ffY = 19;
+    nfX = 14;
+    nfY = 19;
+    hx = 18.8;
+    hy = 10.6;
+  }
+
+  const drawFleeLeg = (
+    hipX: number,
+    fx: number,
+    fy: number,
+    far: boolean,
+    front: boolean
+  ) => {
+    fg.line(hipX, by + 3, fx, fy - 1, far ? p.dark : p.mid);
+    if (!far) {
+      fg.set(hipX, Math.round(by + 3), front ? p.mane : p.dark);
+    }
+    fg.set(fx, fy, p.hoof);
+  };
+
+  drawFleeLeg(8, frX, frY, true, false);
+  drawFleeLeg(14, ffX, ffY, true, true);
+
+  // Trailing urgent tail
+  const tailY = by + 3 + (sub === 2 || sub === 3 ? -1 : 0);
+  fg.line(5, by + 1, 3, tailY, p.dark);
+  fg.set(3, tailY, p.tuft);
+
+  drawBactrianCamelBodyAndHumps(fg, p, 10.0, by, { stretch });
+
+  drawFleeLeg(7, nrX, nrY, false, false);
+  drawFleeLeg(13, nfX, nfY, false, true);
+
+  // Forward-reaching thick shaggy neck & pinned ear
+  drawBactrianCamelNeckAndHead(fg, p, 10.0, by, hx, hy, {
+    dipY: 0,
+    earBack: true,
+    blink: second && sub === 3,
+  });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawScorpionLegs(
+  fg: PixelGrid,
+  p: typeof WPAL.scorpion,
+  offsets: [number, number, number] = [0, 0, 0],
+  lift: [number, number, number] = [0, 0, 0]
+) {
+  // Three clean, distinct desert legs anchored around y=13 (no visual noise)
+  const anchors = [5, 7, 9];
+  for (let i = 0; i < 3; i++) {
+    const hipX = anchors[i];
+    const footX = hipX - 1 + offsets[i];
+    const footY = 13 + lift[i];
+    fg.set(hipX, 11, p.dark);
+    fg.set(hipX, 12 + lift[i], p.dark);
+    fg.set(footX, footY, p.dark);
+  }
+}
+
+function drawScorpionBody(
+  fg: PixelGrid,
+  p: typeof WPAL.scorpion,
+  bx: number,
+  by: number
+) {
+  const rx = Math.round(bx);
+  const ry = Math.round(by);
+  // Low segmented carapace
+  fg.ellipse(bx, by, 3.2, 1.4, p.mid);
+  fg.set(rx - 1, ry - 1, p.lit);
+  fg.set(rx, ry - 1, p.dark);
+  fg.set(rx + 1, ry - 1, p.lit);
+  fg.set(rx + 2, ry - 1, p.eye);
+}
+
+function drawScorpionPincers(
+  fg: PixelGrid,
+  p: typeof WPAL.scorpion,
+  mode:
+    | 'ready'
+    | 'twitchFar'
+    | 'twitchNear'
+    | 'feedPull'
+    | 'feedMouth'
+    | 'feedNibble'
+    | 'rest'
+    | 'restLow'
+    | 'flee'
+    | 'fleeTight'
+    | 'attackBrace',
+  bx = 7.5,
+  by = 10
+) {
+  const ox = Math.round(bx + 2.5); // 10 when bx=7.5
+  const oy = Math.round(by); // 10 when by=10
+
+  if (mode === 'feedPull') {
+    // Drawing both pincers inward toward the mouth
+    fg.line(ox, oy - 1, ox + 1, oy - 2, p.lit);
+    fg.set(ox + 2, oy - 2, p.mid);
+    fg.line(ox, oy + 1, ox + 1, oy + 1, p.lit);
+    fg.set(ox + 2, oy + 1, p.dark);
+  } else if (mode === 'feedMouth' || mode === 'feedNibble') {
+    // Both pincers tucked right in front of the mouth
+    const pinch = mode === 'feedNibble' ? 0 : 1;
+    fg.set(ox, oy - 1, p.lit);
+    fg.set(ox + 1, oy - 1 - pinch, p.mid);
+    fg.set(ox, oy + 1, p.lit);
+    fg.set(ox + 1, oy + 1, p.dark);
+  } else if (mode === 'rest' || mode === 'restLow') {
+    // Relaxed, lowered pincers resting near body height (above y=13 foot row)
+    const dy = mode === 'restLow' ? 1 : 0;
+    fg.line(ox, oy - 1, ox + 1, oy - 1 + dy, p.mid);
+    fg.set(ox + 2, oy - 1 + dy, p.dark);
+    fg.line(ox, oy + 1, ox + 1, oy + 1, p.mid);
+    fg.set(ox + 2, oy + 1, p.dark);
+  } else if (mode === 'flee' || mode === 'fleeTight') {
+    // Tighter, streamlined pincers clamped close to head
+    const reach = mode === 'fleeTight' ? 0 : 1;
+    fg.line(ox, oy - 1, ox + 1 + reach, oy - 1, p.lit);
+    fg.set(ox + 2 + reach, oy - 1, p.mid);
+    fg.line(ox, oy + 1, ox + 1 + reach, oy + 1, p.lit);
+    fg.set(ox + 2 + reach, oy + 1, p.dark);
+  } else if (mode === 'attackBrace') {
+    // Pincers braced slightly lower & open while tail strikes overhead
+    fg.line(ox, oy, ox + 1, oy - 1, p.lit);
+    fg.set(ox + 2, oy - 1, p.mid);
+    fg.line(ox, oy + 1, ox + 2, oy + 2, p.lit);
+    fg.set(ox + 3, oy + 2, p.dark);
+  } else {
+    // Ready / Idle / Roam: two clearly separated visible pincers (upper y~7..8, lower y~11..12)
+    const farDy = mode === 'twitchFar' ? -1 : 0;
+    const nearDy = mode === 'twitchNear' ? -1 : 0;
+    // Far (upper) pincer
+    fg.line(ox, oy - 1, ox + 2, oy - 2 + farDy, p.lit);
+    fg.set(ox + 3, oy - 3 + farDy, p.mid);
+    fg.set(ox + 3, oy - 2 + farDy, p.dark);
+    // Near (lower) pincer
+    fg.line(ox, oy + 1, ox + 2, oy + 1 + nearDy, p.lit);
+    fg.set(ox + 3, oy + 1 + nearDy, p.mid);
+    fg.set(ox + 3, oy + 2 + nearDy, p.dark);
+  }
+}
+
+function drawScorpionTail(
+  fg: PixelGrid,
+  p: typeof WPAL.scorpion,
+  pts: Array<[number, number]>,
+  stinger: [number, number]
+) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const col = i === 0 ? p.dark : i === pts.length - 2 ? p.lit : p.mid;
+    fg.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], col);
+  }
+  const tip = pts[pts.length - 1];
+  fg.set(tip[0], tip[1], p.lit);
+  fg.set(stinger[0], stinger[1], p.stinger);
+}
+
+function drawAnimalScorpionIdle(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
   const p = WPAL.scorpion;
-  const pinch = frame >= 4 && frame <= 10;
-  const tailStrike = frame >= 7 && frame <= 11 ? 1 : 0;
 
-  out.ellipse(8, 12.8, 4.6, 1.3, [26, 18, 10, 78], true);
+  // Stand still with planted feet, small pincer twitch & subtle tail adjustment.
+  drawScorpionLegs(fg, p);
+
+  const pincerMode =
+    frame === 3 || frame === 4
+      ? 'twitchNear'
+      : frame === 12 || frame === 13
+        ? 'twitchFar'
+        : 'ready';
+  drawScorpionPincers(fg, p, pincerMode);
+  drawScorpionBody(fg, p, 7.5, 10);
+
+  const tailAdj = frame >= 7 && frame <= 10 ? 1 : 0;
+  drawScorpionTail(
+    fg,
+    p,
+    [
+      [4, 10],
+      [3, 7],
+      [5 + tailAdj, 4],
+      [6 + tailAdj, 4],
+    ],
+    [7 + tailAdj, 5]
+  );
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalScorpionRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.scorpion;
+
+  // Steady scuttle adapted from the existing walk cycle:
+  // alternating leg groups, pincers forward, slight tail sway, looped in place.
+  const step = frame % 4;
+  const sway = frame % 8 >= 2 && frame % 8 <= 5 ? -1 : 0;
+  const bob = step === 1 || step === 3 ? -1 : 0;
+
+  if (step === 0) {
+    drawScorpionLegs(fg, p, [0, 0, 0], [-1, 0, -1]);
+  } else if (step === 1) {
+    drawScorpionLegs(fg, p, [1, -1, 1], [0, -1, 0]);
+  } else if (step === 2) {
+    drawScorpionLegs(fg, p, [0, 0, 0], [0, -1, 0]);
+  } else {
+    drawScorpionLegs(fg, p, [-1, 1, -1], [-1, 0, -1]);
+  }
+
+  drawScorpionPincers(fg, p, step === 2 ? 'twitchFar' : 'ready');
+  drawScorpionBody(fg, p, 7.5, 10);
+
+  drawScorpionTail(
+    fg,
+    p,
+    [
+      [4, 10],
+      [3, 7 + bob],
+      [5 + (sway < 0 ? 1 : 0), 4 + bob],
+      [6 + (sway < 0 ? 1 : 0), 4 + bob],
+    ],
+    [7 + (sway < 0 ? 1 : 0), 5 + bob]
+  );
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalScorpionFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.scorpion;
+
+  // Keep body low and feet planted; bring pincers inward toward mouth, pause, then repeat.
+  // No prey or food drawn.
+  drawScorpionLegs(fg, p);
+
+  const lowDip = frame >= 3 && frame <= 8 ? 0.5 : 0;
+  let mode:
+    | 'ready'
+    | 'feedPull'
+    | 'feedMouth'
+    | 'feedNibble' = 'ready';
+  if (frame === 1 || frame === 2 || frame === 9 || frame === 10) {
+    mode = 'feedPull';
+  } else if (frame === 3 || frame === 4 || frame === 7 || frame === 8) {
+    mode = 'feedMouth';
+  } else if (frame === 5 || frame === 6) {
+    mode = 'feedNibble';
+  }
+  drawScorpionPincers(fg, p, mode, 7.5, 10 + lowDip);
+  drawScorpionBody(fg, p, 7.5, 10 + lowDip);
+
+  const tailRelax = frame >= 3 && frame <= 8 ? 1 : 0;
+  drawScorpionTail(
+    fg,
+    p,
+    [
+      [4, 10],
+      [3, 7 + tailRelax],
+      [5, 5 + tailRelax],
+      [6, 5 + tailRelax],
+    ],
+    [7, 6 + tailRelax]
+  );
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalScorpionRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.scorpion;
+
+  // Settled, low posture ONLY: relaxed pincers, tail curled closer to body, subtle motion.
+  // Distinct from alert idle.
+  const settle = frame >= 4 && frame <= 9 ? 1 : 0;
+  const breath = frame >= 5 && frame <= 10 ? 0.4 : 0;
+
+  // Tucked resting legs along y=13
   [5, 7, 9].forEach((lx) => {
     fg.set(lx, 12, p.dark);
     fg.set(lx - 1, 13, p.dark);
   });
 
-  const by = 10;
-  fg.ellipse(7.5, by, 3.2, 1.5, p.mid);
-  fg.set(7, by - 1, p.lit);
-  fg.set(9, by - 1, p.lit);
+  drawScorpionPincers(fg, p, settle ? 'restLow' : 'rest', 7.5, 11);
+  drawScorpionBody(fg, p, 7.5, 11 + breath * 0.2);
 
-  fg.line(4, by, 3, 7, p.dark);
-  fg.line(3, 7, 5 + tailStrike, 4, p.mid);
-  fg.set(6 + tailStrike, 4, p.lit);
-  fg.set(7 + tailStrike, 5, p.stinger);
-
-  fg.line(10, by, 12, 8, p.lit);
-  fg.set(13, pinch ? 8 : 7, p.mid);
-  fg.set(13, 9, p.dark);
-  fg.set(10, by - 1, p.eye);
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawPenguinWalk(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const p = WPAL.penguin;
-  const step = frame % 8;
-  const tilt = step < 4 ? -1 : 1;
-  const bob = step === 1 || step === 2 || step === 5 || step === 6 ? -1 : 0;
-
-  out.ellipse(8, 13.3, 3.4, 1.1, [16, 20, 28, 80], true);
-  fg.set(6, step < 4 ? 12 : 13, p.beak);
-  fg.set(9, step < 4 ? 13 : 12, p.beak);
-
-  const by = 9 + bob;
-  fg.ellipse(8, by, 2.7, 3.2, p.mid);
-  fg.ellipse(8, by - 1, 2.1, 2.1, p.lit);
-  fg.ellipse(8.5, by + 0.6, 1.8, 2.2, p.belly);
-  fg.set(8.5, by + 2, p.bellyShade);
-
-  // Balancing flippers
-  fg.set(5, by + (tilt < 0 ? -1 : 1), p.dark);
-  fg.set(11, by + (tilt > 0 ? -1 : 1), p.dark);
-
-  // Penguin head + orange beak
-  fg.ellipse(8, 5 + bob, 2.0, 1.8, p.mid);
-  fg.set(7, 4 + bob, p.lit);
-  fg.set(9, 5 + bob, p.belly);
-  fg.set(9, 4.5 + bob, p.eye);
-  fg.set(11, 5 + bob, p.beak);
+  // Tail curled low & close over the back (distinctly lower than alert idle y=4..5)
+  drawScorpionTail(
+    fg,
+    p,
+    [
+      [4, 11],
+      [3, 9],
+      [4, 7],
+      [6, 7],
+    ],
+    [7, 8]
+  );
 
   fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
 }
 
-function drawPenguinIdle(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+function drawAnimalScorpionFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.scorpion;
+
+  // Quick, low escape scuttle: lower crouched posture (by=11), tighter pincers,
+  // swept-back streamlined tail, and faster 2-frame alternating leg scramble.
+  const fast = frame % 2;
+  const sub = frame % 4;
+  const dartX = sub === 1 || sub === 2 ? 0.5 : 0;
+
+  if (fast === 0) {
+    drawScorpionLegs(fg, p, [-1, 1, -1], [-1, 0, -1]);
+  } else {
+    drawScorpionLegs(fg, p, [1, -1, 1], [0, -1, 0]);
+  }
+
+  drawScorpionPincers(
+    fg,
+    p,
+    sub === 1 || sub === 3 ? 'fleeTight' : 'flee',
+    7.5 + dartX,
+    11
+  );
+  drawScorpionBody(fg, p, 7.5 + dartX, 11);
+
+  // Lower, streamlined swept-back tail for speed
+  const tailBob = fast === 0 ? 0 : -1;
+  drawScorpionTail(
+    fg,
+    p,
+    [
+      [4, 11],
+      [2, 9],
+      [3, 7 + tailBob],
+      [5, 6 + tailBob],
+    ],
+    [6, 7 + tailBob]
+  );
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalScorpionAttack(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.scorpion;
+
+  // Play-once 16-frame sting attack with feet anchored at y=13:
+  // Raise tail high (1..3), quick overhead sting (4..6), recoil & return to ready pose (7..15).
+  drawScorpionLegs(fg, p);
+
+  let bx = 7.5;
+  let pts: Array<[number, number]> = [
+    [4, 10],
+    [3, 7],
+    [5, 4],
+    [6, 4],
+  ];
+  let stinger: [number, number] = [7, 5];
+  let pincerMode: 'ready' | 'attackBrace' = 'ready';
+
+  if (frame === 1) {
+    // Begin raising tail back
+    bx = 7.2;
+    pts = [
+      [4, 10],
+      [2, 7],
+      [4, 3],
+      [5, 3],
+    ];
+    stinger = [6, 4];
+    pincerMode = 'attackBrace';
+  } else if (frame === 2) {
+    // High wind-up coil
+    bx = 7.0;
+    pts = [
+      [4, 10],
+      [2, 6],
+      [3, 2],
+      [5, 2],
+    ];
+    stinger = [6, 2];
+    pincerMode = 'attackBrace';
+  } else if (frame === 3) {
+    // Peak cocked coil before strike
+    bx = 7.0;
+    pts = [
+      [4, 10],
+      [2, 6],
+      [3, 2],
+      [4, 2],
+    ];
+    stinger = [5, 2];
+    pincerMode = 'attackBrace';
+  } else if (frame === 4) {
+    // Rapid forward overhead whip
+    bx = 8.0;
+    pts = [
+      [5, 9],
+      [5, 6],
+      [7, 3],
+      [10, 4],
+    ];
+    stinger = [11, 5];
+    pincerMode = 'attackBrace';
+  } else if (frame === 5) {
+    // Full sting thrust forward
+    bx = 8.4;
+    pts = [
+      [5, 9],
+      [6, 6],
+      [9, 4],
+      [12, 5],
+    ];
+    stinger = [13, 6];
+    pincerMode = 'attackBrace';
+  } else if (frame === 6) {
+    // Follow-through sting extension
+    bx = 8.2;
+    pts = [
+      [5, 9],
+      [6, 6],
+      [9, 4],
+      [11, 5],
+    ];
+    stinger = [12, 6];
+    pincerMode = 'attackBrace';
+  } else if (frame === 7) {
+    // Snap recoil
+    bx = 7.8;
+    pts = [
+      [5, 10],
+      [4, 6],
+      [7, 4],
+      [9, 4],
+    ];
+    stinger = [10, 5];
+    pincerMode = 'attackBrace';
+  } else if (frame === 8) {
+    // Pulling back
+    bx = 7.5;
+    pts = [
+      [4, 10],
+      [3, 7],
+      [6, 4],
+      [7, 4],
+    ];
+    stinger = [8, 5];
+    pincerMode = 'attackBrace';
+  } else if (frame === 9 || frame === 10) {
+    // Settle overhead arc
+    pts = [
+      [4, 10],
+      [3, 7],
+      [5, 4],
+      [7, 4],
+    ];
+    stinger = [8, 5];
+  } else if (frame === 11 || frame === 12) {
+    pts = [
+      [4, 10],
+      [3, 7],
+      [5, 4],
+      [6, 4],
+    ];
+    stinger = [7, 4];
+  }
+
+  drawScorpionPincers(fg, p, pincerMode, bx, 10);
+  drawScorpionBody(fg, p, bx, 10);
+  drawScorpionTail(fg, p, pts, stinger);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalPenguinIdle(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
   const p = WPAL.penguin;
-  const flap = frame >= 4 && frame <= 8 && frame % 2 === 0;
-  const tiltHead = frame >= 10 && frame <= 13 ? -1 : 0;
-  const blink = frame === 2;
 
-  out.ellipse(8, 13.3, 3.4, 1.1, [16, 20, 28, 80], true);
+  // Stand upright with feet planted at y=13 and flippers relaxed; brief blink & gentle head tilt.
+  // Frame 15 settles back with a blink recovery so frame 15 -> frame 0 loops smoothly without duplicating frame 0.
+  const tilt = frame >= 8 && frame <= 12 ? 1 : 0;
+  const blink = frame === 3 || frame === 4 || frame === 15;
+  const inhale = frame >= 5 && frame <= 9;
+
   fg.set(6, 13, p.beak);
   fg.set(9, 13, p.beak);
 
@@ -12157,218 +16399,2142 @@ function drawPenguinIdle(frame: number): HTMLCanvasElement {
   fg.ellipse(8, by, 2.7, 3.2, p.mid);
   fg.ellipse(8, by - 1, 2.1, 2.1, p.lit);
   fg.ellipse(8.5, by + 0.6, 1.8, 2.2, p.belly);
+  if (inhale) {
+    // Subtle chest expansion on inhale
+    fg.set(10, by - 1, p.belly);
+  }
   fg.set(8.5, by + 2, p.bellyShade);
 
-  fg.set(5, by + (flap ? -1 : 0), p.dark);
-  fg.set(11, by + (flap ? -1 : 0), p.dark);
+  // Relaxed flippers resting along sides
+  fg.set(5, by, p.dark);
+  fg.set(5, by + 1, p.dark);
+  fg.set(11, by, p.dark);
+  fg.set(11, by + 1, p.dark);
 
-  fg.ellipse(8, 5 + tiltHead, 2.0, 1.8, p.mid);
-  fg.set(7, 4 + tiltHead, p.lit);
-  fg.set(9, 5 + tiltHead, p.belly);
-  if (!blink) fg.set(9, 4.5 + tiltHead, p.eye);
-  fg.set(11, 5 + tiltHead, p.beak);
+  // Upright head with brief tilt/nod
+  const hy = 5 + tilt;
+  fg.ellipse(8, hy, 2.0, 1.8, p.mid);
+  fg.set(7, hy - 1, p.lit);
+  fg.set(9, hy, blink ? p.dark : p.eye);
+  fg.set(11, hy, p.beak);
 
   fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
 }
 
-function drawPenguinSlide(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+function drawAnimalPenguinRoam(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
   const p = WPAL.penguin;
 
-  // 0..1: standing -> 2: tip forward -> 3..10: joyful snow belly-slide wiggle -> 11..12: pop up -> 13..15: standing
-  const sliding = frame >= 3 && frame <= 10;
-  const tipping = frame === 2 || frame === 11;
+  // Relaxed waddle adapted from existing walk cycle (8-frame stride x2 across 16 frames):
+  // alternating footfalls and gentle side-to-side sway, looped in place.
+  const step = frame % 8;
+  const tilt = step < 4 ? -1 : 1;
+  const bob = step === 1 || step === 2 || step === 5 || step === 6 ? -1 : 0;
+  const swayX = step === 1 || step === 2 ? -0.4 : step === 5 || step === 6 ? 0.4 : 0;
+  const blink = frame === 11;
 
-  if (sliding) {
-    const kick = frame % 2;
-    out.ellipse(8, 13, 4.4, 1.0, [16, 20, 28, 75], true);
-    out.blend(2, 11 + kick, [235, 246, 255, 190]);
-    out.blend(3, 12 - kick, [235, 246, 255, 140]);
+  fg.set(6, step < 4 ? 12 : 13, p.beak);
+  fg.set(9, step < 4 ? 13 : 12, p.beak);
 
-    // Kicking orange feet behind
-    fg.set(3, 11 + kick, p.beak);
-    fg.set(4, 12 - kick, p.beak);
+  const by = 9 + bob;
+  const bx = 8 + swayX;
+  fg.ellipse(bx, by, 2.7, 3.2, p.mid);
+  fg.ellipse(bx, by - 1, 2.1, 2.1, p.lit);
+  fg.ellipse(bx + 0.5, by + 0.6, 1.8, 2.2, p.belly);
+  fg.set(bx + 0.5, by + 2, p.bellyShade);
 
-    // Sleek horizontal belly-slide torso
-    fg.ellipse(7.5, 10.5, 3.6, 1.8, p.mid);
-    fg.ellipse(7.0, 9.8, 2.7, 1.0, p.lit);
-    fg.line(5, 12, 10, 12, p.belly);
-    fg.set(7, 12, p.bellyShade);
+  // Balancing flippers swaying gently with the waddle, attached cleanly to shoulders
+  const leftFlipX = Math.round(bx) - 3;
+  const rightFlipX = Math.round(bx) + 3;
+  fg.set(leftFlipX, by + (tilt < 0 ? -1 : 0), p.dark);
+  fg.set(leftFlipX, by + (tilt < 0 ? 0 : 1), p.dark);
+  fg.set(rightFlipX, by + (tilt > 0 ? -1 : 0), p.dark);
+  fg.set(rightFlipX, by + (tilt > 0 ? 0 : 1), p.dark);
 
-    // Paddling flipper
-    fg.set(7, 11 + kick, p.dark);
+  // Head + connected orange beak
+  const hx = Math.round(bx);
+  const hy = 5 + bob;
+  fg.ellipse(hx, hy, 2.0, 1.8, p.mid);
+  fg.set(hx - 1, hy - 1, p.lit);
+  fg.set(hx + 1, hy, blink ? p.dark : p.eye);
+  fg.set(hx + 3, hy, p.beak);
 
-    // Raised penguin head peeking forward
-    fg.ellipse(11, 8.8, 1.8, 1.6, p.mid);
-    fg.set(10, 7.8, p.lit);
-    fg.set(12, 9, p.belly);
-    fg.set(12, 8.2, p.eye);
-    fg.set(13, 9, p.beak);
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalPenguinSlide(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.penguin;
+
+  // Low belly slide ONLY (no standing, tipping, or popping up; no snow particles or baked shadows).
+  // Body centered in cell with feet trailing and flippers held slightly out for balance.
+  const kick = Math.floor(frame / 2) % 2;
+  const glideBob = frame % 8 >= 2 && frame % 8 <= 5 ? -1 : 0;
+  const blink = frame === 7 || frame === 14;
+
+  // Trailing orange feet attached smoothly at tail end
+  fg.set(3, 11 + glideBob + (kick ? 0 : -1), p.beak);
+  fg.set(4, 11 + glideBob + (kick ? 1 : 0), p.beak);
+
+  // Sleek horizontal belly-slide torso centered in cell
+  const by = 10 + glideBob;
+  fg.ellipse(7.5, by + 0.3, 3.6, 1.8, p.mid);
+  fg.ellipse(7.0, by - 0.3, 2.7, 1.0, p.lit);
+  fg.line(5, by + 2, 10, by + 2, p.belly);
+  fg.set(7, by + 2, p.bellyShade);
+
+  // Flipper angled back/out for balance
+  fg.set(7, by + 1, p.dark);
+  fg.set(6, by + 1 + (kick ? 1 : 0), p.dark);
+  fg.set(8, by, p.dark);
+
+  // Raised head peeking forward
+  const hx = 11;
+  const hy = 9 + glideBob;
+  fg.ellipse(hx, hy, 1.8, 1.6, p.mid);
+  fg.set(hx - 1, hy - 1, p.lit);
+  fg.set(hx + 1, hy, blink ? p.dark : p.eye);
+  fg.set(hx + 2, hy + 1, p.belly);
+  fg.set(13, hy, p.beak);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalPenguinFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.penguin;
+
+  // Keep feet planted at y=13; dip beak, lift head, and make a small swallowing motion.
+  // No food drawn. Frame 15 ends with a soft blink-settle so 15 -> 0 flows cleanly.
+  let hx = 8;
+  let hy = 5;
+  let bx = 8.0;
+  let by = 9.0;
+  let beakX = 11;
+  let beakY = 5;
+  let gulp = false;
+  let blink = false;
+  let dipLean = false;
+
+  if (frame === 1) {
+    hx = 9;
+    hy = 6;
+    bx = 8.3;
+    by = 9.2;
+    beakX = 12;
+    beakY = 6;
+  } else if (frame === 2) {
+    hx = 10;
+    hy = 7;
+    bx = 8.5;
+    by = 9.5;
+    beakX = 13;
+    beakY = 8;
+    dipLean = true;
+  } else if (frame === 3 || frame === 5) {
+    // Low beak dip
+    hx = 10;
+    hy = 8;
+    bx = 8.6;
+    by = 9.6;
+    beakX = 13;
+    beakY = 9;
+    dipLean = true;
+  } else if (frame === 4) {
+    hx = 10;
+    hy = 8;
+    bx = 8.7;
+    by = 9.7;
+    beakX = 13;
+    beakY = 10;
+    dipLean = true;
+  } else if (frame === 6) {
+    // Lifting head back up
+    hx = 9;
+    hy = 6;
+    bx = 8.3;
+    by = 9.3;
+    beakX = 12;
+    beakY = 6;
+  } else if (frame === 7) {
+    hx = 8;
+    hy = 5;
+    bx = 8.1;
+    by = 9.1;
+    beakX = 11;
+    beakY = 5;
+  } else if (frame === 8 || frame === 11) {
+    // Tipping head slightly up for swallow
+    hx = 8;
+    hy = 4;
+    beakX = 11;
+    beakY = 4;
+  } else if (frame === 9 || frame === 10) {
+    // Small swallowing motion (head tilted up + throat gulp pulse)
+    hx = 8;
+    hy = 4;
+    beakX = 11;
+    beakY = 3;
+    gulp = true;
+    blink = frame === 10;
+  } else if (frame === 12) {
+    hx = 8;
+    hy = 5;
+    beakX = 11;
+    beakY = 4;
+  } else if (frame === 15) {
+    blink = true;
+  }
+
+  fg.set(6, 13, p.beak);
+  fg.set(9, 13, p.beak);
+
+  fg.ellipse(bx, by, 2.7, 3.1, p.mid);
+  fg.ellipse(bx, by - 1, 2.1, 2.1, p.lit);
+  fg.ellipse(bx + 0.5, by + 0.6, 1.8, 2.1, p.belly);
+  fg.set(bx + 0.5, by + 2, p.bellyShade);
+  if (gulp) {
+    fg.set(Math.round(bx + 1.5), Math.round(by - 2), p.belly);
+  }
+
+  // Flippers attached snugly to flanks, angling back slightly during deep dip
+  const bxi = Math.round(bx);
+  const byi = Math.round(by);
+  if (dipLean) {
+    fg.set(bxi - 3, byi, p.dark);
+    fg.set(bxi - 3, byi + 1, p.dark);
+    fg.set(bxi + 2, byi + 1, p.dark);
   } else {
-    const lean = tipping ? 1 : 0;
-    const flap = frame >= 13 && frame <= 15 && frame % 2 === 1;
-    out.ellipse(8, 13.3, 3.4, 1.1, [16, 20, 28, 80], true);
+    fg.set(bxi - 3, byi, p.dark);
+    fg.set(bxi - 3, byi + 1, p.dark);
+    fg.set(bxi + 3, byi, p.dark);
+    fg.set(bxi + 3, byi + 1, p.dark);
+  }
+
+  fg.ellipse(hx, hy, 2.0, 1.8, p.mid);
+  fg.set(hx - 1, hy - 1, p.lit);
+  fg.set(hx + 1, hy, blink ? p.dark : p.eye);
+  // Keep dipped or upturned beak seamlessly attached to the face
+  if (beakY < hy) {
+    fg.set(beakX - 1, beakY + 1, p.mid);
+    fg.set(beakX - 1, beakY, p.mid);
+  } else if (beakY > hy) {
+    fg.set(beakX - 1, beakY - 1, p.mid);
+    fg.set(beakX - 1, beakY, p.mid);
+  }
+  fg.set(beakX, beakY, p.beak);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalPenguinRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.penguin;
+
+  // Settled, low resting pose ONLY (no transitions into/out of pose):
+  // clearly lower than idle (head hy=7 vs 5, settled body) and still, unlike horizontal slide.
+  const inhale = frame >= 4 && frame <= 10;
+  const blink = (frame >= 5 && frame <= 7) || frame >= 13;
+
+  const by = 10.4;
+  fg.ellipse(8, by, 2.9, 2.3, p.mid);
+  fg.ellipse(8, by - 0.8, 2.2, 1.5, p.lit);
+  fg.ellipse(8.5, by + 0.5, 2.0, 1.7, p.belly);
+  if (inhale) {
+    // Gentle side/chest breathing without covering tucked feet
+    fg.set(11, 10, p.mid);
+    fg.set(5, 10, p.mid);
+    fg.set(10, 10, p.belly);
+  }
+  fg.set(8.5, 12, p.bellyShade);
+
+  // Relaxed flippers resting snugly at sides
+  fg.set(5, 11, p.dark);
+  fg.set(5, 12, p.dark);
+  fg.set(11, 11, p.dark);
+  fg.set(11, 12, p.dark);
+
+  // Tucked feet visible beneath settled belly at y=13
+  fg.set(6, 13, p.beak);
+  fg.set(10, 13, p.beak);
+
+  // Head nestled low on shoulders (integer hy=7 so beak connects cleanly)
+  const hy = 7;
+  fg.ellipse(8, hy, 2.0, 1.7, p.mid);
+  fg.set(7, hy - 1, p.lit);
+  fg.set(9, hy, blink ? p.dark : p.eye);
+  fg.set(11, hy, p.beak);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalPenguinFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.penguin;
+
+  // Hurried upright scurry with forward lean, quick short steps (4-beat x4),
+  // and flippers held out for balance. Distinct from relaxed waddle & belly slide.
+  const step = frame % 4;
+  const bob = step === 1 || step === 3 ? -1 : 0;
+
+  // Forward-leaning upright body
+  const by = 9 + bob * 0.5;
+  fg.ellipse(8.2, by, 2.6, 2.8, p.mid);
+  fg.ellipse(8.4, by - 1, 2.0, 1.9, p.lit);
+  fg.ellipse(9.0, by + 0.4, 1.6, 2.0, p.belly);
+  fg.set(8.8, by + 2, p.bellyShade);
+
+  // Flippers held wide out for balance, anchored cleanly to shoulders (no floating gap)
+  const fy = Math.round(by) - 1;
+  if (step < 2) {
+    fg.set(5, fy, p.dark);
+    fg.set(4, fy, p.dark);
+    fg.set(11, fy + 1, p.dark);
+    fg.set(12, fy + 1, p.dark);
+  } else {
+    fg.set(5, fy + 1, p.dark);
+    fg.set(4, fy + 1, p.dark);
+    fg.set(11, fy, p.dark);
+    fg.set(12, fy, p.dark);
+  }
+
+  // Quick, short alternating steps anchored at y=13 (drawn after torso so both stay crisp)
+  if (step === 0) {
     fg.set(6, 13, p.beak);
+    fg.set(10, 12, p.beak);
+  } else if (step === 1) {
+    fg.set(7, 12, p.beak);
     fg.set(9, 13, p.beak);
-
-    const by = 9 + lean;
-    fg.ellipse(8 + lean * 0.5, by, 2.7, 3.2 - lean * 0.4, p.mid);
-    fg.ellipse(8 + lean * 0.5, by - 1, 2.1, 2.1, p.lit);
-    fg.ellipse(8.5 + lean * 0.5, by + 0.6, 1.8, 2.2 - lean * 0.4, p.belly);
-    fg.set(8.5, by + 2, p.bellyShade);
-
-    fg.set(5, by + (flap ? -1 : 0), p.dark);
-    fg.set(11 + lean, by + (flap ? -1 : 0), p.dark);
-
-    fg.ellipse(8 + lean, 5 + lean * 2, 2.0, 1.8, p.mid);
-    fg.set(7 + lean, 4 + lean * 2, p.lit);
-    fg.set(9 + lean, 5 + lean * 2, p.belly);
-    fg.set(9 + lean, 4.5 + lean * 2, p.eye);
-    fg.set(11 + lean, 5 + lean * 2, p.beak);
-  }
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawArcticFoxWalk(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const p = WPAL.arcticFox;
-  const stride = ((frame % 8) / 8) * Math.PI * 2;
-  const bob = Math.round(Math.abs(Math.sin(stride)) * 0.7);
-
-  out.ellipse(8, 13.2, 4.5, 1.2, [18, 24, 34, 78], true);
-  const by = 9.5 - bob;
-
-  const leg1 = Math.round(5 + Math.sin(stride) * 1.2);
-  const leg2 = Math.round(10 + Math.sin(stride + Math.PI) * 1.2);
-  fg.line(leg1, by + 1, leg1, 13, p.dark);
-  fg.line(leg2, by + 1, leg2, 13, p.mid);
-
-  // Fluffy snow-fox tail bobbing behind
-  const tailBob = Math.round(Math.sin((frame / 16) * Math.PI * 2) * 0.8);
-  fg.ellipse(3.5, by + tailBob, 1.8, 1.2, p.lit);
-  fg.set(3, by + 1 + tailBob, p.mid);
-
-  fg.ellipse(7.5, by, 3.0, 1.7, p.mid);
-  fg.ellipse(7.5, by - 0.6, 2.3, 0.9, p.lit);
-
-  const hx = 11;
-  const hy = by - 1.5;
-  fg.ellipse(hx, hy, 1.8, 1.5, p.lit);
-  fg.set(hx + 2, hy, p.mid);
-  fg.set(hx + 2, hy, p.nose);
-  fg.set(hx + 1, hy - 0.5, p.eye);
-  fg.line(hx - 1, hy - 2, hx - 1, hy - 4, p.mid);
-  fg.line(hx, hy - 2, hx, hy - 4, p.lit);
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawArcticFoxIdle(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const p = WPAL.arcticFox;
-  const earTwitch = frame === 2 || frame === 3 || frame === 11 || frame === 12 ? -1 : 0;
-  const sniff = frame >= 6 && frame <= 8 ? -1 : 0;
-  const tailCurl = frame >= 4 && frame <= 9 ? 1 : 0;
-  const blink = frame === 13;
-
-  out.ellipse(8, 13.2, 4.4, 1.2, [18, 24, 34, 78], true);
-  const by = 9.5;
-
-  [5, 10].forEach((x) => fg.line(x, by + 1, x, 13, p.dark));
-  [6, 9].forEach((x) => fg.line(x, by + 1, x, 13, p.mid));
-
-  // Tail curled snugly alongside flank
-  fg.ellipse(4 + tailCurl, by + 1, 1.8, 1.3, p.lit);
-  fg.set(4 + tailCurl, by + 2, p.mid);
-
-  fg.ellipse(7.5, by, 3.0, 1.7, p.mid);
-  fg.ellipse(7.5, by - 0.6, 2.3, 0.9, p.lit);
-
-  const hx = 11;
-  const hy = by - 1.5 + sniff;
-  fg.ellipse(hx, hy, 1.8, 1.5, p.lit);
-  fg.set(hx + 2, hy, p.nose);
-  if (!blink) fg.set(hx + 1, hy - 0.5, p.eye);
-  fg.line(hx - 1, hy - 2, hx - 1, hy - 4 + earTwitch, p.mid);
-  fg.line(hx, hy - 2, hx, hy - 4, p.lit);
-
-  fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawArcticFoxNap(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const p = WPAL.arcticFox;
-
-  // 0..1: standing -> 2..3: curling down -> 4..11: cozy snow-ball curl & breathe -> 12..13: rising -> 14..15: standing
-  const curled = frame >= 4 && frame <= 11;
-  const crouch = frame === 2 || frame === 3 || frame === 12 || frame === 13;
-
-  if (curled) {
-    const breath = frame >= 6 && frame <= 9 ? 0.25 : 0;
-    const earTwitch = frame === 8 ? -1 : 0;
-    out.ellipse(8, 13.3, 4.6, 1.2, [18, 24, 34, 78], true);
-
-    // Compact curled snow-fox body
-    fg.ellipse(7.5, 11.2, 3.3, 1.9 + breath, p.mid);
-    fg.ellipse(7.3, 10.6, 2.5, 1.2, p.lit);
-
-    // Head tucked forward into flank
-    const hx = 10;
-    const hy = 9.8;
-    fg.ellipse(hx, hy, 1.7, 1.4, p.lit);
-    fg.set(hx + 2, hy + 0.5, p.nose);
-    // Closed sleepy eye slit
-    fg.set(hx + 1, hy, p.dark);
-    fg.line(hx - 1, hy - 2, hx - 1, hy - 3 + earTwitch, p.mid);
-    fg.line(hx, hy - 2, hx, hy - 3, p.lit);
-
-    // Plush white tail wrapped snugly over front paws/chin
-    fg.ellipse(9.2, 11.7, 2.1, 1.3, p.lit);
-    fg.set(8.5, 12.6, p.mid);
+  } else if (step === 2) {
+    fg.set(6, 12, p.beak);
+    fg.set(9, 13, p.beak);
   } else {
-    const drop = crouch ? 1 : 0;
-    out.ellipse(8, 13.2, 4.4, 1.2, [18, 24, 34, 78], true);
-    const by = 9.5 + drop;
+    fg.set(6, 13, p.beak);
+    fg.set(9, 12, p.beak);
+  }
 
-    [5, 10].forEach((x) => fg.line(x, by + 1, x, 13, p.dark));
-    [6, 9].forEach((x) => fg.line(x, by + 1, x, 13, p.mid));
+  // Head leaned forward & alert
+  const hx = 9;
+  const hy = 5 + (step === 1 || step === 3 ? 0 : 0);
+  fg.ellipse(hx, hy, 2.0, 1.7, p.mid);
+  fg.set(hx - 1, hy - 1, p.lit);
+  fg.set(hx + 1, hy, frame === 11 ? p.dark : p.eye);
+  fg.set(12, hy, p.beak);
 
-    fg.ellipse(4 + drop * 0.5, by + 1, 1.8, 1.3, p.lit);
-    fg.set(4 + drop * 0.5, by + 2, p.mid);
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
 
-    fg.ellipse(7.5, by, 3.0, 1.7, p.mid);
-    fg.ellipse(7.5, by - 0.6, 2.3, 0.9, p.lit);
+function drawAnimalPenguinSwim(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.penguin;
 
-    const hx = 11 - drop * 0.5;
-    const hy = by - 1.5 + drop * 0.5;
-    fg.ellipse(hx, hy, 1.8, 1.5, p.lit);
-    fg.set(hx + 2, hy, p.nose);
-    fg.set(hx + 1, hy - 0.5, p.eye);
-    fg.line(hx - 1, hy - 2, hx - 1, hy - 4, p.mid);
-    fg.line(hx, hy - 2, hx, hy - 4, p.lit);
+  // Streamlined, horizontal swim centered in cell (no bubbles or wakes).
+  // Smooth 8-frame flipper stroke & hydro-glide x2 across 16 frames.
+  const sub = frame % 8;
+  const wave = Math.sin((sub / 8) * Math.PI * 2);
+  const bodyY = Math.round(8.2 + wave * 0.6);
+  const footKick = sub % 4 < 2 ? 0 : 1;
+  const blink = frame === 11;
+
+  // Streamlined trailing webbed feet attached cleanly at tail end
+  fg.set(3, bodyY, p.beak);
+  fg.set(2, bodyY + (footKick ? 0 : 1), p.beak);
+  fg.set(3, bodyY + (footKick ? 0 : 1), p.beak);
+
+  // Sleek horizontal torpedo body centered in cell
+  fg.ellipse(7.5, bodyY, 3.7, 1.7, p.mid);
+  fg.ellipse(7.2, bodyY - 0.6, 2.8, 0.9, p.lit);
+  fg.line(5, bodyY + 1, 10, bodyY + 1, p.belly);
+  fg.set(7, bodyY + 1, p.bellyShade);
+
+  // Streamlined forward head aligned with body axis (rx=2.0 keeps beak connected)
+  const hx = 11;
+  const hy = bodyY;
+  fg.ellipse(hx, hy, 2.0, 1.5, p.mid);
+  fg.set(hx - 1, hy - 1, p.lit);
+  fg.set(hx + 1, hy, blink ? p.dark : p.eye);
+  fg.set(hx + 1, hy + 1, p.belly);
+  fg.set(14, hy, p.beak);
+
+  // Readable 8-frame flipper stroke cycle extending out from body silhouette
+  if (sub === 0) {
+    // High forward reach
+    fg.set(9, bodyY - 2, p.dark);
+    fg.set(10, bodyY - 2, p.dark);
+  } else if (sub === 1) {
+    // Catch & downward entry
+    fg.set(9, bodyY - 1, p.dark);
+    fg.set(9, bodyY, p.dark);
+  } else if (sub === 2) {
+    // Power stroke sweeping cleanly below belly
+    fg.set(8, bodyY + 2, p.dark);
+    fg.set(8, bodyY + 3, p.dark);
+  } else if (sub === 3) {
+    // Deep sweep back
+    fg.set(7, bodyY + 2, p.dark);
+    fg.set(6, bodyY + 3, p.dark);
+  } else if (sub === 4) {
+    // Back push along lower flank
+    fg.set(6, bodyY + 2, p.dark);
+    fg.set(5, bodyY + 2, p.dark);
+  } else if (sub === 5) {
+    // Rear tuck & upper recovery
+    fg.set(6, bodyY - 2, p.dark);
+    fg.set(5, bodyY - 1, p.dark);
+  } else if (sub === 6) {
+    // Upper recovery forward
+    fg.set(7, bodyY - 2, p.dark);
+    fg.set(8, bodyY - 2, p.dark);
+  } else {
+    // Gliding forward toward catch
+    fg.set(8, bodyY - 2, p.dark);
+    fg.set(9, bodyY - 2, p.dark);
   }
 
   fg.outline(p.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
+  return fg.toCanvas();
+}
+
+type SnowFoxEarPose = 'alert' | 'twitch' | 'forward' | 'pinned' | 'relaxed';
+
+function drawSnowFoxLeg(
+  fg: PixelGrid,
+  p: typeof WPAL.snowFox,
+  hipX: number,
+  hipY: number,
+  pawX: number,
+  pawY: number,
+  far: boolean
+): void {
+  const hx = Math.round(hipX);
+  const hy = Math.round(hipY);
+  const px = Math.round(pawX);
+  const py = Math.round(pawY);
+  const shaftCol = far ? p.dark : p.mid;
+  fg.line(hx, hy, px, py, shaftCol);
+  if (!far && py - hy >= 2) {
+    fg.set(hx, hy, p.lit);
+  }
+  fg.set(px, py, p.paw);
+}
+
+function drawSnowFoxTail(
+  fg: PixelGrid,
+  p: typeof WPAL.snowFox,
+  rumpX: number,
+  rumpY: number,
+  mode: 'low' | 'flick' | 'stream' | 'high' | 'dive',
+  dy = 0
+): void {
+  const rx = Math.round(rumpX);
+  const ry = Math.round(rumpY);
+
+  if (mode === 'high') {
+    // Arched brush for pounce apex, connected cleanly into rump
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 2, ry - 1, p.lit);
+    fg.set(rx - 3, ry - 1, p.mid);
+    fg.set(rx - 2, ry - 2, p.lit);
+    fg.set(rx - 3, ry - 2, p.lit);
+    fg.set(rx - 3, ry, p.dark);
+    return;
+  }
+
+  if (mode === 'dive') {
+    // Plume lifted vertically during nose-dive, connected cleanly into rump
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 1, ry - 2, p.lit);
+    fg.set(rx - 2, ry - 2, p.mid);
+    fg.set(rx - 2, ry - 3, p.lit);
+    fg.set(rx - 1, ry - 3, p.dark);
+    return;
+  }
+
+  if (mode === 'stream') {
+    // Urgent flee tail streamed straight back low/level, bridged cleanly to rump
+    fg.set(rx, ry, p.mid);
+    fg.set(rx - 1, ry, p.lit);
+    fg.ellipse(Math.max(3, rx - 2.2), ry, 1.8, 1.0, p.mid);
+    fg.line(Math.max(2, rx - 3), ry - 1, rx - 1, ry - 1, p.lit);
+    fg.line(Math.max(2, rx - 3), ry + 1, rx - 1, ry + 1, p.dark);
+    fg.set(Math.max(2, rx - 3), ry, p.lit);
+    return;
+  }
+
+  // Full bushy tail carried low (idle / roam / feed), connected cleanly at rump
+  const tipDy = mode === 'flick' ? -1 : dy;
+  fg.set(rx, ry, p.mid);
+  fg.set(rx - 1, ry, p.mid);
+  fg.set(rx - 1, ry + 1, p.mid);
+  if (tipDy < 0) {
+    fg.set(rx - 1, ry - 1, p.lit);
+  }
+  fg.ellipse(rx - 2.1, ry + 1 + tipDy * 0.4, 1.6, 1.1, p.mid);
+  fg.set(rx - 2, ry + tipDy, p.lit);
+  fg.set(rx - 3, ry + tipDy, p.lit);
+  fg.set(rx - 3, ry + 1 + tipDy, p.lit);
+  fg.set(rx - 2, ry + 2 + tipDy * 0.5, p.dark);
+  fg.set(rx - 3, ry + 2 + tipDy * 0.5, p.paw);
+}
+
+function drawSnowFoxBody(
+  fg: PixelGrid,
+  p: typeof WPAL.snowFox,
+  bx: number,
+  by: number,
+  opts?: { compact?: boolean; stretch?: boolean; chestPuff?: boolean }
+): void {
+  const rx = opts?.stretch ? 3.2 : opts?.compact ? 2.6 : 2.7;
+  const ry = opts?.stretch ? 1.4 : 1.7;
+  fg.ellipse(bx, by, rx, ry, p.mid);
+  // Winter-white dorsal highlight
+  fg.ellipse(bx, by - 0.7, rx - 0.5, 0.9, p.lit);
+  // Underside cool blue-gray shading for crisp readability on snow
+  fg.line(Math.round(bx - rx + 1), Math.round(by + 1), Math.round(bx + rx - 1), Math.round(by + 1), p.dark);
+  // Fluffy white chest ruff in front
+  fg.set(Math.round(bx + rx - 0.4), Math.round(by), p.lit);
+  if (opts?.chestPuff) {
+    fg.set(Math.round(bx + rx), Math.round(by), p.lit);
+  }
+}
+
+function drawSnowFoxHead(
+  fg: PixelGrid,
+  p: typeof WPAL.snowFox,
+  hx: number,
+  hy: number,
+  opts?: {
+    ear?: SnowFoxEarPose;
+    blink?: boolean;
+    bite?: boolean;
+    tiltDown?: boolean;
+  }
+): void {
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+  const ear = opts?.ear ?? 'alert';
+
+  if (opts?.tiltDown) {
+    // Nose-down foraging / dive head pose (tapered nose smoothly bridged)
+    fg.ellipse(rx, ry, 1.8, 1.5, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    // Thick cheek fluff
+    fg.set(rx - 1, ry + 1, p.lit);
+    fg.set(rx, ry + 1, p.mid);
+    // Tapered muzzle angled down toward snow
+    fg.set(rx + 1, ry + 1, p.lit);
+    fg.set(rx + 2, ry + 1, p.mid);
+    fg.set(rx + 1, ry + 2, opts?.bite ? p.dark : p.mid);
+    fg.set(rx + 2, ry + 2, p.nose);
+    fg.set(rx + 1, ry, opts?.blink ? p.dark : p.eye);
+    // Short triangular ears pitched forward/up
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx - 1, ry - 3, p.mid);
+    return;
+  }
+
+  // Cranium & thick snowy cheek fur (wider below eye, giving unmistakable fox wedge)
+  fg.ellipse(rx, ry, 1.8, 1.5, p.lit);
+  fg.set(rx - 1, ry + 1, p.lit);
+  fg.set(rx, ry + 1, p.lit);
+  fg.set(rx + 1, ry + 1, p.mid);
+  fg.set(rx - 1, ry, p.mid);
+
+  // Tapered narrow fox muzzle + small dark nose at tip
+  fg.set(rx + 2, ry, p.lit);
+  fg.set(rx + 3, ry, p.nose);
+  if (opts?.bite) {
+    fg.set(rx + 2, ry + 1, p.dark);
+  }
+
+  // Dark fox eye
+  fg.set(rx + 1, ry - 1, opts?.blink ? p.dark : p.eye);
+
+  // Short triangular ears (broad base, 2px tall max — never bunny/wolf)
+  if (ear === 'pinned') {
+    // Swept low & back for urgent flee
+    fg.set(rx - 1, ry - 2, p.mid);
+    fg.set(rx - 2, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+  } else if (ear === 'twitch') {
+    // Near ear tip twitches back slightly
+    fg.set(rx - 1, ry - 2, p.lit);
+    fg.set(rx, ry - 2, p.dark);
+    fg.set(rx - 2, ry - 3, p.lit);
+    fg.set(rx, ry - 3, p.mid);
+  } else if (ear === 'forward') {
+    // Alert predatory focus
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx + 1, ry - 2, p.dark);
+    fg.set(rx, ry - 3, p.lit);
+  } else if (ear === 'relaxed') {
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, ry - 2, p.lit);
+  } else {
+    // Standard short triangular fox ears
+    fg.set(rx - 1, ry - 2, p.mid);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx + 1, ry - 2, p.dark);
+    fg.set(rx - 1, ry - 3, p.lit);
+  }
+}
+
+function drawAnimalFoxSnowIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // Alert standing pose with planted paws at y=13, small ear twitch, subtle breathing, and gentle low tail flick.
+  // Frame 15 completes tail return / blink recovery so 15 -> 0 flows smoothly without duplicating frame 0.
+  const breath = frame >= 4 && frame <= 9;
+  const ear: SnowFoxEarPose =
+    frame === 2 || frame === 3 || frame === 11 || frame === 12 ? 'twitch' : 'alert';
+  const tailMode = frame === 6 || frame === 7 ? 'flick' : 'low';
+  const tailDy = frame === 8 || frame === 15 ? -1 : 0;
+  const blink = frame === 13 || frame === 15;
+
+  const by = 10;
+  drawSnowFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawSnowFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+
+  drawSnowFoxTail(fg, p, 5, by, tailMode, tailDy);
+  drawSnowFoxBody(fg, p, 8, by, { chestPuff: breath });
+
+  drawSnowFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawSnowFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+
+  drawSnowFoxHead(fg, p, 10, 7, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxSnowRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // Quiet, light-footed diagonal trot (two 8-frame strides across 16 frames) in place,
+  // with low gently swaying bushy tail.
+  const sub = frame % 8;
+  const bob = sub === 1 || sub === 2 || sub === 5 || sub === 6 ? -1 : 0;
+  const by = 10 + bob;
+  const tailWave = Math.round(Math.sin((frame / 16) * Math.PI * 2));
+  const blink = frame === 11;
+
+  let frX = 6;
+  let frY = 13;
+  let ffX = 10;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 9;
+  let nfY = 13;
+
+  if (sub === 0) {
+    frX = 6; frY = 13;
+    nfX = 9; nfY = 13;
+    nrX = 5; nrY = 12;
+    ffX = 10; ffY = 12;
+  } else if (sub === 1 || sub === 2) {
+    frX = 5; frY = 13;
+    nfX = 8; nfY = 13;
+    nrX = 6; nrY = 12;
+    ffX = 11; ffY = 12;
+  } else if (sub === 3) {
+    frX = 5; frY = 13;
+    nfX = 9; nfY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 10; ffY = 13;
+  } else if (sub === 4) {
+    nrX = 5; nrY = 13;
+    ffX = 10; ffY = 13;
+    frX = 6; frY = 12;
+    nfX = 9; nfY = 12;
+  } else if (sub === 5 || sub === 6) {
+    nrX = 4; nrY = 13;
+    ffX = 9; ffY = 13;
+    frX = 7; frY = 12;
+    nfX = 11; nfY = 12;
+  } else {
+    nrX = 5; nrY = 13;
+    ffX = 10; ffY = 13;
+    frX = 6; frY = 13;
+    nfX = 9; nfY = 13;
+  }
+
+  drawSnowFoxLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawSnowFoxLeg(fg, p, 10, by + 1, ffX, ffY, true);
+
+  drawSnowFoxTail(fg, p, 5, by, 'low', tailWave < 0 ? -1 : 0);
+  drawSnowFoxBody(fg, p, 8, by);
+
+  drawSnowFoxLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawSnowFoxLeg(fg, p, 9, by + 1, nfX, nfY, false);
+
+  drawSnowFoxHead(fg, p, 10, 7 + bob, { ear: 'alert', blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxSnowRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // Settled, curled-up low resting pose ONLY (no transitions into/out of pose).
+  // Compact curled body, tail wrapped forward toward muzzle, subtle breathing & ear twitch.
+  const inhale = frame >= 4 && frame <= 10;
+  const earTwitch = frame === 8 || frame === 9;
+  const tailShift = frame >= 5 && frame <= 9 ? 1 : 0;
+
+  // Low curled torso resting on ground line y=13
+  fg.ellipse(7, 11.4, 3.2, 1.7, p.mid);
+  fg.ellipse(7, 10.6, 2.5, 1.0, p.lit);
+  if (inhale) {
+    fg.set(6, 9, p.lit);
+    fg.set(7, 9, p.lit);
+    fg.set(8, 9, p.mid);
+  }
+  fg.line(4, 13, 9, 13, p.dark);
+
+  // Rear haunch & tucked paw shadow
+  fg.set(4, 12, p.dark);
+  fg.set(5, 13, p.paw);
+
+  // Head tucked snugly low over forebody
+  const hx = 10;
+  const hy = 9;
+  fg.ellipse(hx, hy, 1.7, 1.4, p.lit);
+  fg.set(hx - 1, hy + 1, p.lit);
+  fg.set(hx + 1, hy, p.dark); // closed sleepy eye
+  fg.set(hx + 2, hy + 1, p.nose);
+  // Short triangular ears relaxed
+  fg.set(hx - 1, hy - 2, p.dark);
+  fg.set(hx, hy - 2, p.lit);
+  if (earTwitch) {
+    fg.set(hx - 1, hy - 3, p.mid);
+  }
+
+  // Crease separating curled shoulder/cheek from wrapped plush tail
+  fg.line(6, 11, 10, 11, p.dark);
+
+  // Full bushy tail wrapped around lower flank toward the tucked muzzle
+  fg.ellipse(9.2, 12.2, 2.4, 1.0, p.lit);
+  fg.line(7, 13, 11, 13, p.paw);
+  fg.set(8, 12, p.lit);
+  fg.set(10, 12, p.lit);
+  fg.set(11, 12 - (tailShift > 0 ? 1 : 0), p.mid);
+
+  // Frame 15 subtly lowers/shades tail tip vs frame 0 so frame 15 != frame 0 while looping seamlessly
+  if (frame >= 12 && frame <= 14) {
+    fg.set(11, 12, p.lit);
+  } else if (frame === 15) {
+    fg.set(11, 12, p.dark);
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxSnowFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // Urgent escape run: low stretched body, ears angled back ('pinned'), longer bounding strides,
+  // and full bushy tail streamed horizontally back. Distinct from roam through posture & gait.
+  // Kept strictly inside x=[1..14] so 1px outline stays within [0..15].
+  const sub = frame % 8;
+  const blink = frame === 11;
+
+  let by = 11;
+  let stretch = true;
+  let frX = 6;
+  let frY = 13;
+  let ffX = 10;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 9;
+  let nfY = 13;
+
+  if (sub === 0) {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 9; ffY = 13;
+    nfX = 8; nfY = 13;
+  } else if (sub === 1) {
+    by = 10;
+    frX = 4; frY = 13;
+    nrX = 5; nrY = 13;
+    ffX = 12; ffY = 12;
+    nfX = 11; nfY = 12;
+  } else if (sub === 2 || sub === 3) {
+    by = 9;
+    frX = 3; frY = 11;
+    nrX = 4; nrY = 12;
+    ffX = 12; ffY = 11;
+    nfX = 11; nfY = 12;
+  } else if (sub === 4) {
+    by = 10;
+    frX = 5; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 12; ffY = 13;
+    nfX = 11; nfY = 13;
+  } else if (sub === 5) {
+    by = 11;
+    frX = 7; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 13;
+  } else if (sub === 6) {
+    by = 11;
+    stretch = false;
+    frX = 8; frY = 13;
+    nrX = 7; nrY = 13;
+    ffX = 10; ffY = 12;
+    nfX = 9; nfY = 13;
+  } else {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 12;
+  }
+
+  drawSnowFoxLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawSnowFoxLeg(fg, p, 10, by + 1, ffX, ffY, true);
+
+  drawSnowFoxTail(fg, p, 5, by, 'stream');
+  drawSnowFoxBody(fg, p, 8, by, { stretch });
+
+  drawSnowFoxLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawSnowFoxLeg(fg, p, 9, by + 1, nfX, nfY, false);
+
+  // Low stretched head with ears pinned flat back (hx=10 keeps nose at x=13, outline <=14)
+  drawSnowFoxHead(fg, p, 10, by - 2, { ear: 'pinned', blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxSnowFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // All 4 paws planted at y=13; lower muzzle, take a small bite, chew briefly, then lift smoothly.
+  // No food drawn. Frame 15 transitions cleanly into frame 0 without duplicating it.
+  const by = 10;
+
+  drawSnowFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawSnowFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+
+  const tailWag = frame >= 7 && frame <= 10 ? 'flick' : 'low';
+  drawSnowFoxTail(fg, p, 5, by, tailWag);
+  drawSnowFoxBody(fg, p, 8, by, { chestPuff: frame >= 8 && frame <= 10 });
+
+  drawSnowFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawSnowFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+
+  let hx = 10;
+  let hy = 7;
+  let tiltDown = false;
+  let bite = false;
+  let blink = false;
+  let ear: SnowFoxEarPose = 'alert';
+
+  if (frame === 1) {
+    hx = 10;
+    hy = 8;
+    ear = 'forward';
+  } else if (frame === 2) {
+    hx = 11;
+    hy = 9;
+    tiltDown = true;
+    ear = 'forward';
+  } else if (frame === 3) {
+    hx = 11;
+    hy = 10;
+    tiltDown = true;
+    bite = true;
+  } else if (frame === 4 || frame === 5) {
+    hx = 11;
+    hy = 11;
+    tiltDown = true;
+    blink = frame === 5;
+  } else if (frame === 6) {
+    hx = 11;
+    hy = 9;
+    tiltDown = true;
+  } else if (frame === 7 || frame === 9) {
+    hx = 10;
+    hy = 8;
+    bite = true;
+    ear = 'relaxed';
+  } else if (frame === 8 || frame === 10) {
+    hx = 10;
+    hy = 8;
+    blink = frame === 8;
+    ear = 'relaxed';
+  } else if (frame === 11 || frame === 12) {
+    hx = 11;
+    hy = 10;
+    tiltDown = true;
+    bite = frame === 11;
+  } else if (frame === 13) {
+    hx = 11;
+    hy = 9;
+    tiltDown = true;
+  } else if (frame === 14) {
+    hx = 10;
+    hy = 8;
+  } else if (frame === 15) {
+    hx = 10;
+    hy = 7;
+    blink = true;
+  }
+
+  if (hy >= 9) {
+    fg.line(10, by, hx, hy, p.lit);
+  }
+  drawSnowFoxHead(fg, p, hx, hy, { ear, blink, bite, tiltDown });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxSnowPounce(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.snowFox;
+
+  // One-shot fox hop-and-dive ("mousing") pounce strictly inside [1..14] so outline stays in [0..15]:
+  // 0: alert ready -> 1..2: deep coil -> 3..4: upward spring -> 5..6: high hop apex ->
+  // 7..8: steep nose-first dive -> 9..11: nose-first plant & wiggle -> 12..13: pull out -> 14..15: recover.
+  // No prey, snow spray, or impact effects.
+  if (frame === 0 || frame === 14 || frame === 15) {
+    const by = 10;
+    drawSnowFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawSnowFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+    drawSnowFoxTail(fg, p, 5, by, 'low');
+    drawSnowFoxBody(fg, p, 8, by);
+    drawSnowFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawSnowFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawSnowFoxHead(fg, p, 10, 7, {
+      ear: frame === 0 ? 'forward' : 'alert',
+      blink: frame === 14,
+    });
+  } else if (frame === 1 || frame === 2) {
+    // Deep crouch loading hind legs
+    const by = 11;
+    drawSnowFoxLeg(fg, p, 6, by + 1, 5, 13, true);
+    drawSnowFoxLeg(fg, p, 9, by + 1, 10, 13, true);
+    drawSnowFoxTail(fg, p, 5, by, 'low');
+    drawSnowFoxBody(fg, p, 8, by, { compact: true });
+    drawSnowFoxLeg(fg, p, 5, by + 1, 4, 13, false);
+    drawSnowFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawSnowFoxHead(fg, p, 10, 9, { ear: 'forward' });
+  } else if (frame === 3 || frame === 4) {
+    // Upward spring launch: hind paws pushing off y=13, forebody rising sharply
+    const lift = frame === 4 ? 1 : 0;
+    drawSnowFoxLeg(fg, p, 6, 10 - lift, 5, 13 - lift, true);
+    drawSnowFoxLeg(fg, p, 5, 10 - lift, 4, 13 - lift, false);
+    drawSnowFoxTail(fg, p, 5, 10 - lift, 'low');
+    fg.ellipse(7.5, 8.5 - lift, 2.7, 1.7, p.mid);
+    fg.ellipse(7.5, 7.8 - lift, 2.2, 1.0, p.lit);
+    drawSnowFoxLeg(fg, p, 9, 8 - lift, 11, 9 - lift, true);
+    drawSnowFoxLeg(fg, p, 9, 9 - lift, 11, 10 - lift, false);
+    drawSnowFoxHead(fg, p, 10, 6 - lift, { ear: 'forward' });
+  } else if (frame === 5 || frame === 6) {
+    // High fox-hop apex (airborne arch inside y=[1..14])
+    const apexY = 7;
+    const pitch = frame === 6 ? 1 : 0;
+    drawSnowFoxLeg(fg, p, 5, apexY + 1, 4, apexY + 3, true);
+    drawSnowFoxLeg(fg, p, 5, apexY + 1, 3, apexY + 3, false);
+    drawSnowFoxTail(fg, p, 5, apexY, 'high');
+    fg.ellipse(7.5, apexY, 2.7, 1.6, p.mid);
+    fg.ellipse(7.5, apexY - 0.7, 2.1, 0.9, p.lit);
+    drawSnowFoxLeg(fg, p, 9, apexY + 1, 11, apexY + 3 + pitch, true);
+    drawSnowFoxLeg(fg, p, 9, apexY + 1, 10, apexY + 4 + pitch, false);
+    drawSnowFoxHead(fg, p, 10, apexY - 2 + pitch, { ear: 'forward', tiltDown: frame === 6 });
+  } else if (frame === 7 || frame === 8) {
+    // Steep nose-first dive descending toward ground
+    const dy = frame === 8 ? 2 : 0;
+    drawSnowFoxTail(fg, p, 5, 7 + dy, 'dive');
+    drawSnowFoxLeg(fg, p, 5, 8 + dy, 4, 10 + dy, true);
+    drawSnowFoxLeg(fg, p, 5, 8 + dy, 4, 11 + dy, false);
+    fg.ellipse(7.5, 8.5 + dy, 2.5, 1.7, p.mid);
+    fg.ellipse(7.8, 7.8 + dy, 2.0, 1.0, p.lit);
+    drawSnowFoxLeg(fg, p, 9, 9 + dy, 11, 11 + dy, true);
+    drawSnowFoxLeg(fg, p, 9, 10 + dy, 10, 12 + dy, false);
+    drawSnowFoxHead(fg, p, 10, 9 + dy, { ear: 'pinned', tiltDown: true });
+  } else if (frame === 9 || frame === 10 || frame === 11) {
+    // Nose-first snow-dive impact pose: muzzle & forepaws planted at y=13, rump & tail raised high!
+    const wiggle = frame === 10 ? 1 : 0;
+    drawSnowFoxTail(fg, p, 5, 9 - wiggle, 'dive');
+    drawSnowFoxLeg(fg, p, 6, 10, 5, 13, true);
+    drawSnowFoxLeg(fg, p, 5, 10, 4, 13, false);
+    fg.ellipse(7.2, 10.2, 2.6, 1.7, p.mid);
+    fg.ellipse(7.0, 9.5, 2.0, 1.0, p.lit);
+    drawSnowFoxLeg(fg, p, 9, 11, 10, 13, true);
+    drawSnowFoxLeg(fg, p, 8, 12, 9, 13, false);
+    drawSnowFoxHead(fg, p, 10, 11, { ear: 'pinned', tiltDown: true, blink: true });
+  } else {
+    // Frames 12..13: pulling head up & recovering stance
+    const pull = frame === 12 ? 1 : 0;
+    const by = 10 + pull;
+    drawSnowFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawSnowFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+    drawSnowFoxTail(fg, p, 5, by, 'low', pull ? -1 : 0);
+    drawSnowFoxBody(fg, p, 8, by);
+    drawSnowFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawSnowFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawSnowFoxHead(fg, p, 10, 8, { ear: 'alert', tiltDown: frame === 12 });
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+type RedFoxEarPose = 'alert' | 'twitch' | 'forward' | 'pinned' | 'relaxed';
+
+function drawRedFoxLeg(
+  fg: PixelGrid,
+  p: typeof WPAL.redFox,
+  hipX: number,
+  hipY: number,
+  pawX: number,
+  pawY: number,
+  far: boolean
+): void {
+  const hx = Math.round(hipX);
+  const hy = Math.round(hipY);
+  const px = Math.round(pawX);
+  const py = Math.round(pawY);
+  const upperCol = far ? p.dark : p.mid;
+  fg.line(hx, hy, px, py, upperCol);
+  // Iconic dark lower-leg stockings & paws
+  if (py - hy >= 2) {
+    const midY = Math.round((hy + py) / 2);
+    const midX = Math.round((hx + px) / 2);
+    fg.set(midX, midY, p.sock);
+  }
+  fg.set(px, py, p.sock);
+}
+
+function drawRedFoxTail(
+  fg: PixelGrid,
+  p: typeof WPAL.redFox,
+  rumpX: number,
+  rumpY: number,
+  mode: 'low' | 'flick' | 'stream' | 'high' | 'dive',
+  dy = 0
+): void {
+  const rx = Math.round(rumpX);
+  const ry = Math.round(rumpY);
+
+  if (mode === 'high') {
+    // Long arched tail with pale tip for pounce apex
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 2, ry - 1, p.mid);
+    fg.set(rx - 2, ry - 2, p.lit);
+    fg.set(rx - 3, ry - 2, p.belly);
+    fg.set(rx - 3, ry - 1, p.belly);
+    return;
+  }
+
+  if (mode === 'dive') {
+    // Long brush lifted straight up during nose-first dive with pale tip
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.dark);
+    fg.set(rx - 1, ry - 1, p.mid);
+    fg.set(rx - 1, ry - 2, p.lit);
+    fg.set(rx - 2, ry - 2, p.mid);
+    fg.set(rx - 2, ry - 3, p.belly);
+    fg.set(rx - 1, ry - 3, p.belly);
+    return;
+  }
+
+  if (mode === 'stream') {
+    // Long straight rusty tail with crisp pale tip during flee
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.lit);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 2, ry, p.mid);
+    fg.set(rx - 2, ry - 1, p.lit);
+    fg.set(rx - 3, ry, p.mid);
+    fg.set(rx - 3, ry - 1, p.belly);
+    fg.set(rx - 3, ry + 1, p.dark);
+    const tipX = Math.max(1, rx - 4);
+    fg.set(tipX, ry, p.belly);
+    fg.set(tipX, ry - 1, p.belly);
+    return;
+  }
+
+  // Long bushy rusty tail with creamy pale tip carried low
+  const tipDy = mode === 'flick' ? -1 : dy;
+  fg.set(rx, ry, p.mid);
+  fg.set(rx - 1, ry, p.lit);
+  fg.set(rx - 1, ry + 1, p.dark);
+  if (tipDy < 0) fg.set(rx - 1, ry - 1, p.lit);
+  fg.set(rx - 2, ry + tipDy, p.lit);
+  fg.set(rx - 2, ry + 1 + tipDy, p.mid);
+  fg.set(rx - 2, ry + 2 + tipDy * 0.5, p.dark);
+  fg.set(rx - 3, ry + tipDy, p.mid);
+  fg.set(rx - 3, ry + 1 + tipDy, p.belly);
+  fg.set(rx - 4, ry + 1 + tipDy, p.belly);
+  fg.set(rx - 3, ry + 2 + tipDy * 0.5, p.belly);
+}
+
+function drawRedFoxBody(
+  fg: PixelGrid,
+  p: typeof WPAL.redFox,
+  bx: number,
+  by: number,
+  opts?: { compact?: boolean; stretch?: boolean; chestPuff?: boolean }
+): void {
+  const rx = opts?.stretch ? 3.3 : opts?.compact ? 2.6 : 2.9;
+  const ry = opts?.stretch ? 1.25 : 1.4;
+  fg.ellipse(bx, by, rx, ry, p.mid);
+  // Sleek rusty-red back highlight
+  fg.ellipse(bx, by - 0.6, rx - 0.5, 0.7, p.lit);
+  // Warm auburn lower flank & pale creamy chest bib
+  fg.line(Math.round(bx - rx + 1), Math.round(by + 1), Math.round(bx + rx - 2), Math.round(by + 1), p.dark);
+  fg.set(Math.round(bx + rx - 1), Math.round(by + 1), p.belly);
+  fg.set(Math.round(bx + rx), Math.round(by), p.belly);
+  if (opts?.chestPuff) {
+    fg.set(Math.round(bx + rx), Math.round(by + 1), p.belly);
+  }
+}
+
+function drawRedFoxHead(
+  fg: PixelGrid,
+  p: typeof WPAL.redFox,
+  hx: number,
+  hy: number,
+  opts?: {
+    ear?: RedFoxEarPose;
+    blink?: boolean;
+    bite?: boolean;
+    tiltDown?: boolean;
+  }
+): void {
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+  const ear = opts?.ear ?? 'alert';
+
+  if (opts?.tiltDown) {
+    fg.ellipse(rx, ry, 1.7, 1.4, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry + 1, p.belly);
+    fg.set(rx, ry + 1, p.belly);
+    fg.set(rx + 1, ry + 1, p.lit);
+    fg.set(rx + 2, ry + 1, p.mid);
+    fg.set(rx + 1, ry + 2, opts?.bite ? p.dark : p.belly);
+    fg.set(rx + 2, ry + 2, p.nose);
+    fg.set(rx + 1, ry, opts?.blink ? p.dark : p.eye);
+    fg.set(rx - 1, ry - 2, p.sock);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx - 1, ry - 3, p.sock);
+    return;
+  }
+
+  // Lean angular Red Fox skull with pale creamy cheek/throat underside
+  fg.ellipse(rx, ry, 1.7, 1.4, p.mid);
+  fg.set(rx, ry - 1, p.lit);
+  fg.set(rx - 1, ry + 1, p.belly);
+  fg.set(rx, ry + 1, p.belly);
+  fg.set(rx + 1, ry + 1, p.belly);
+
+  // Tapered rusty muzzle + dark nose tip
+  fg.set(rx + 2, ry, p.lit);
+  fg.set(rx + 3, ry, p.nose);
+  if (opts?.bite) {
+    fg.set(rx + 2, ry + 1, p.belly);
+  }
+
+  fg.set(rx + 1, ry - 1, opts?.blink ? p.dark : p.eye);
+
+  // Pointed triangular ears with iconic dark backs/tips
+  if (ear === 'pinned') {
+    fg.set(rx - 1, ry - 2, p.sock);
+    fg.set(rx - 2, ry - 2, p.sock);
+    fg.set(rx, ry - 2, p.lit);
+  } else if (ear === 'twitch') {
+    fg.set(rx - 1, ry - 2, p.lit);
+    fg.set(rx, ry - 2, p.sock);
+    fg.set(rx - 2, ry - 3, p.sock);
+    fg.set(rx, ry - 3, p.dark);
+  } else if (ear === 'forward') {
+    fg.set(rx - 1, ry - 2, p.sock);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx + 1, ry - 2, p.sock);
+    fg.set(rx, ry - 3, p.sock);
+  } else if (ear === 'relaxed') {
+    fg.set(rx - 1, ry - 2, p.sock);
+    fg.set(rx, ry - 2, p.lit);
+  } else {
+    fg.set(rx - 1, ry - 2, p.mid);
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx + 1, ry - 2, p.sock);
+    fg.set(rx - 1, ry - 3, p.sock);
+  }
+}
+
+function drawAnimalFoxRedIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // Lean alert standing pose anchored at y=13, subtle chest breath, ear twitch, gentle tail sway
+  const breath = frame >= 4 && frame <= 9;
+  const ear: RedFoxEarPose =
+    frame === 2 || frame === 3 || frame === 11 || frame === 12 ? 'twitch' : 'alert';
+  const tailMode = frame === 6 || frame === 7 ? 'flick' : 'low';
+  const tailDy = frame === 8 || frame === 15 ? -1 : 0;
+  const blink = frame === 13 || frame === 15;
+
+  const by = 9;
+  drawRedFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawRedFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+
+  drawRedFoxTail(fg, p, 5, by, tailMode, tailDy);
+  drawRedFoxBody(fg, p, 8, by, { chestPuff: breath });
+
+  drawRedFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawRedFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+
+  drawRedFoxHead(fg, p, 10, 6, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxRedRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // Light, longer-striding Red Fox trot (two 8-frame strides across 16 frames) in place
+  const sub = frame % 8;
+  const bob = sub === 1 || sub === 2 || sub === 5 || sub === 6 ? -1 : 0;
+  const by = 9 + bob;
+  const tailWave = Math.round(Math.sin((frame / 16) * Math.PI * 2));
+  const blink = frame === 11;
+
+  let frX = 6;
+  let frY = 13;
+  let ffX = 10;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 9;
+  let nfY = 13;
+
+  if (sub === 0) {
+    frX = 7; frY = 13;
+    nfX = 8; nfY = 13;
+    nrX = 4; nrY = 12;
+    ffX = 11; ffY = 12;
+  } else if (sub === 1 || sub === 2) {
+    // Extended diagonal reach (longer stride than Fennec)
+    frX = 4; frY = 13;
+    nfX = 7; nfY = 13;
+    nrX = 7; nrY = 12;
+    ffX = 12; ffY = 12;
+  } else if (sub === 3) {
+    frX = 5; frY = 13;
+    nfX = 10; nfY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 11; ffY = 13;
+  } else if (sub === 4) {
+    nrX = 6; nrY = 13;
+    ffX = 9; ffY = 13;
+    frX = 4; frY = 12;
+    nfX = 11; nfY = 12;
+  } else if (sub === 5 || sub === 6) {
+    // Extended opposite diagonal reach
+    nrX = 3; nrY = 13;
+    ffX = 8; ffY = 13;
+    frX = 8; frY = 12;
+    nfX = 12; nfY = 12;
+  } else {
+    nrX = 5; nrY = 13;
+    ffX = 10; ffY = 13;
+    frX = 6; frY = 13;
+    nfX = 9; nfY = 13;
+  }
+
+  drawRedFoxLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawRedFoxLeg(fg, p, 10, by + 1, ffX, ffY, true);
+
+  drawRedFoxTail(fg, p, 5, by, 'low', tailWave < 0 ? -1 : 0);
+  drawRedFoxBody(fg, p, 8, by);
+
+  drawRedFoxLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawRedFoxLeg(fg, p, 9, by + 1, nfX, nfY, false);
+
+  drawRedFoxHead(fg, p, 10, 6 + bob, { ear: 'alert', blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxRedRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // Curled up low resting pose ONLY: sleek rusty body, dark paws tucked, long pale-tipped tail near muzzle
+  const inhale = frame >= 4 && frame <= 10;
+  const earTwitch = frame === 8 || frame === 9;
+  const tailShift = frame >= 5 && frame <= 9 ? 1 : 0;
+
+  fg.ellipse(7, 11.4, 3.2, 1.6, p.mid);
+  fg.ellipse(7, 10.6, 2.5, 0.9, p.lit);
+  if (inhale) {
+    fg.set(6, 9, p.lit);
+    fg.set(7, 9, p.lit);
+    fg.set(8, 9, p.mid);
+  }
+  fg.line(4, 13, 9, 13, p.dark);
+  fg.set(4, 12, p.dark);
+  fg.set(5, 13, p.sock);
+
+  const hx = 10;
+  const hy = 9;
+  fg.ellipse(hx, hy, 1.7, 1.4, p.mid);
+  fg.set(hx, hy - 1, p.lit);
+  fg.set(hx - 1, hy + 1, p.belly);
+  fg.set(hx + 1, hy, p.dark); // closed sleepy eye
+  fg.set(hx + 2, hy + 1, p.nose);
+  fg.set(hx - 1, hy - 2, p.sock);
+  fg.set(hx, hy - 2, p.lit);
+  if (earTwitch) fg.set(hx - 1, hy - 3, p.sock);
+
+  // Crease between curled body and long tail wrapped forward with pale tip near muzzle
+  fg.line(6, 11, 10, 11, p.dark);
+  fg.ellipse(9.0, 12.2, 2.5, 1.0, p.mid);
+  fg.line(7, 13, 11, 13, p.dark);
+  fg.set(8, 12, p.lit);
+  fg.set(9, 12, p.lit);
+  fg.set(10, 12, p.belly);
+  fg.set(11, 12 - (tailShift > 0 ? 1 : 0), p.belly);
+  if (frame >= 12 && frame <= 14) {
+    fg.set(11, 12, p.belly);
+  } else if (frame === 15) {
+    fg.set(11, 12, p.dark);
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxRedFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // Urgent lean sprint with lowered horizontal posture, pinned ears, longer strides, streamed pale-tipped tail
+  const sub = frame % 8;
+  const blink = frame === 11;
+
+  let by = 11;
+  let stretch = true;
+  let frX = 6;
+  let frY = 13;
+  let ffX = 10;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 9;
+  let nfY = 13;
+
+  if (sub === 0) {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 9; ffY = 13;
+    nfX = 8; nfY = 13;
+  } else if (sub === 1) {
+    by = 10;
+    frX = 4; frY = 13;
+    nrX = 5; nrY = 13;
+    ffX = 13; ffY = 12;
+    nfX = 12; nfY = 12;
+  } else if (sub === 2 || sub === 3) {
+    by = 9;
+    frX = 2; frY = 11;
+    nrX = 3; nrY = 12;
+    ffX = 13; ffY = 11;
+    nfX = 12; nfY = 12;
+  } else if (sub === 4) {
+    by = 10;
+    frX = 5; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 12; ffY = 13;
+    nfX = 11; nfY = 13;
+  } else if (sub === 5) {
+    by = 11;
+    frX = 7; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 13;
+  } else if (sub === 6) {
+    by = 11;
+    stretch = false;
+    frX = 8; frY = 13;
+    nrX = 7; nrY = 13;
+    ffX = 10; ffY = 12;
+    nfX = 9; nfY = 13;
+  } else {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 12;
+  }
+
+  drawRedFoxLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawRedFoxLeg(fg, p, 10, by + 1, ffX, ffY, true);
+
+  drawRedFoxTail(fg, p, 5, by, 'stream');
+  drawRedFoxBody(fg, p, 8, by, { stretch });
+
+  drawRedFoxLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawRedFoxLeg(fg, p, 9, by + 1, nfX, nfY, false);
+
+  drawRedFoxHead(fg, p, 10, by - 2, { ear: 'pinned', blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxRedFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // All 4 dark-socked paws planted at y=13; lower muzzle, small bite, brief chew, recover smoothly
+  const by = 9;
+
+  drawRedFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawRedFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+
+  const tailWag = frame >= 7 && frame <= 10 ? 'flick' : 'low';
+  drawRedFoxTail(fg, p, 5, by, tailWag);
+  drawRedFoxBody(fg, p, 8, by, { chestPuff: frame >= 8 && frame <= 10 });
+
+  drawRedFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawRedFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+
+  let hx = 10;
+  let hy = 6;
+  let tiltDown = false;
+  let bite = false;
+  let blink = false;
+  let ear: RedFoxEarPose = 'alert';
+
+  if (frame === 1) {
+    hx = 10; hy = 7; ear = 'forward';
+  } else if (frame === 2) {
+    hx = 11; hy = 9; tiltDown = true; ear = 'forward';
+  } else if (frame === 3) {
+    hx = 11; hy = 10; tiltDown = true; bite = true;
+  } else if (frame === 4 || frame === 5) {
+    hx = 11; hy = 11; tiltDown = true; blink = frame === 5;
+  } else if (frame === 6) {
+    hx = 11; hy = 9; tiltDown = true;
+  } else if (frame === 7 || frame === 9) {
+    hx = 10; hy = 7; bite = true; ear = 'relaxed';
+  } else if (frame === 8 || frame === 10) {
+    hx = 10; hy = 7; blink = frame === 8; ear = 'relaxed';
+  } else if (frame === 11 || frame === 12) {
+    hx = 11; hy = 10; tiltDown = true; bite = frame === 11;
+  } else if (frame === 13) {
+    hx = 11; hy = 9; tiltDown = true;
+  } else if (frame === 14) {
+    hx = 10; hy = 7;
+  } else if (frame === 15) {
+    hx = 10; hy = 6; blink = true;
+  }
+
+  if (hy >= 8) {
+    fg.line(10, by, hx, hy, p.mid);
+    fg.set(10, by + 1, p.belly);
+  }
+  drawRedFoxHead(fg, p, hx, hy, { ear, blink, bite, tiltDown });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxRedPounce(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.redFox;
+
+  // One-shot lean fox pounce: crouch -> spring up -> arched hop -> nose-first dive -> recover
+  if (frame === 0 || frame === 14 || frame === 15) {
+    const by = 9;
+    drawRedFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawRedFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+    drawRedFoxTail(fg, p, 5, by, 'low');
+    drawRedFoxBody(fg, p, 8, by);
+    drawRedFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawRedFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawRedFoxHead(fg, p, 10, 6, {
+      ear: frame === 0 ? 'forward' : 'alert',
+      blink: frame === 14,
+    });
+  } else if (frame === 1 || frame === 2) {
+    const by = 11;
+    drawRedFoxLeg(fg, p, 6, by + 1, 5, 13, true);
+    drawRedFoxLeg(fg, p, 9, by + 1, 10, 13, true);
+    drawRedFoxTail(fg, p, 5, by, 'low');
+    drawRedFoxBody(fg, p, 8, by, { compact: true });
+    drawRedFoxLeg(fg, p, 5, by + 1, 4, 13, false);
+    drawRedFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawRedFoxHead(fg, p, 10, 9, { ear: 'forward' });
+  } else if (frame === 3 || frame === 4) {
+    const lift = frame === 4 ? 1 : 0;
+    drawRedFoxLeg(fg, p, 6, 10 - lift, 5, 13 - lift, true);
+    drawRedFoxLeg(fg, p, 5, 10 - lift, 4, 13 - lift, false);
+    drawRedFoxTail(fg, p, 5, 10 - lift, 'low');
+    fg.ellipse(7.5, 8.5 - lift, 2.8, 1.4, p.mid);
+    fg.ellipse(7.5, 7.9 - lift, 2.2, 0.8, p.lit);
+    fg.set(10, 8 - lift, p.belly);
+    drawRedFoxLeg(fg, p, 9, 8 - lift, 11, 9 - lift, true);
+    drawRedFoxLeg(fg, p, 9, 9 - lift, 11, 10 - lift, false);
+    drawRedFoxHead(fg, p, 10, 6 - lift, { ear: 'forward' });
+  } else if (frame === 5 || frame === 6) {
+    const apexY = 7;
+    const pitch = frame === 6 ? 1 : 0;
+    drawRedFoxLeg(fg, p, 5, apexY + 1, 4, apexY + 3, true);
+    drawRedFoxLeg(fg, p, 5, apexY + 1, 3, apexY + 3, false);
+    drawRedFoxTail(fg, p, 5, apexY, 'high');
+    fg.ellipse(7.5, apexY, 2.8, 1.4, p.mid);
+    fg.ellipse(7.5, apexY - 0.6, 2.2, 0.8, p.lit);
+    fg.set(10, apexY, p.belly);
+    drawRedFoxLeg(fg, p, 9, apexY + 1, 11, apexY + 3 + pitch, true);
+    drawRedFoxLeg(fg, p, 9, apexY + 1, 10, apexY + 4 + pitch, false);
+    drawRedFoxHead(fg, p, 10, apexY - 2 + pitch, { ear: 'forward', tiltDown: frame === 6 });
+  } else if (frame === 7 || frame === 8) {
+    const dy = frame === 8 ? 2 : 0;
+    drawRedFoxTail(fg, p, 5, 7 + dy, 'dive');
+    drawRedFoxLeg(fg, p, 5, 8 + dy, 4, 10 + dy, true);
+    drawRedFoxLeg(fg, p, 5, 8 + dy, 4, 11 + dy, false);
+    fg.ellipse(7.5, 8.5 + dy, 2.6, 1.5, p.mid);
+    fg.ellipse(7.8, 7.9 + dy, 2.0, 0.8, p.lit);
+    drawRedFoxLeg(fg, p, 9, 9 + dy, 11, 11 + dy, true);
+    drawRedFoxLeg(fg, p, 9, 10 + dy, 10, 12 + dy, false);
+    drawRedFoxHead(fg, p, 10, 9 + dy, { ear: 'pinned', tiltDown: true });
+  } else if (frame === 9 || frame === 10 || frame === 11) {
+    const wiggle = frame === 10 ? 1 : 0;
+    drawRedFoxTail(fg, p, 5, 9 - wiggle, 'dive');
+    drawRedFoxLeg(fg, p, 6, 10, 5, 13, true);
+    drawRedFoxLeg(fg, p, 5, 10, 4, 13, false);
+    fg.ellipse(7.2, 10.2, 2.6, 1.5, p.mid);
+    fg.ellipse(7.0, 9.5, 2.0, 0.8, p.lit);
+    drawRedFoxLeg(fg, p, 9, 11, 10, 13, true);
+    drawRedFoxLeg(fg, p, 8, 12, 9, 13, false);
+    drawRedFoxHead(fg, p, 10, 11, { ear: 'pinned', tiltDown: true, blink: true });
+  } else {
+    const pull = frame === 12 ? 1 : 0;
+    const by = 9 + pull;
+    drawRedFoxLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawRedFoxLeg(fg, p, 10, by + 1, 10, 13, true);
+    drawRedFoxTail(fg, p, 5, by, 'low', pull ? -1 : 0);
+    drawRedFoxBody(fg, p, 8, by);
+    drawRedFoxLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawRedFoxLeg(fg, p, 9, by + 1, 9, 13, false);
+    drawRedFoxHead(fg, p, 10, 7 + pull, { ear: 'alert', tiltDown: frame === 12 });
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+type FennecEarPose = 'alert' | 'twitch' | 'forward' | 'pinned' | 'relaxed';
+
+function drawFennecLeg(
+  fg: PixelGrid,
+  p: typeof WPAL.fennecFox,
+  hipX: number,
+  hipY: number,
+  pawX: number,
+  pawY: number,
+  far: boolean
+): void {
+  const hx = Math.round(hipX);
+  const hy = Math.round(hipY);
+  const px = Math.round(pawX);
+  const py = Math.round(pawY);
+  fg.line(hx, hy, px, py, far ? p.dark : p.lit);
+  fg.set(px, py, p.paw);
+}
+
+function drawFennecTail(
+  fg: PixelGrid,
+  p: typeof WPAL.fennecFox,
+  rumpX: number,
+  rumpY: number,
+  mode: 'low' | 'flick' | 'stream' | 'high' | 'dive',
+  dy = 0
+): void {
+  const rx = Math.round(rumpX);
+  const ry = Math.round(rumpY);
+
+  if (mode === 'high') {
+    fg.set(rx + 1, ry - 1, p.lit);
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 2, ry - 1, p.mid);
+    fg.set(rx - 2, ry - 2, p.lit);
+    fg.set(rx - 3, ry - 1, p.paw);
+    return;
+  }
+
+  if (mode === 'dive') {
+    fg.set(rx, ry, p.mid);
+    fg.set(rx, ry - 1, p.lit);
+    fg.set(rx - 1, ry, p.mid);
+    fg.set(rx - 1, ry - 1, p.lit);
+    fg.set(rx - 1, ry - 2, p.mid);
+    fg.set(rx - 2, ry - 2, p.paw);
+    fg.set(rx - 2, ry - 3, p.paw);
+    return;
+  }
+
+  if (mode === 'stream') {
+    fg.set(rx, ry, p.mid);
+    fg.set(rx - 1, ry, p.lit);
+    fg.set(rx - 2, ry, p.mid);
+    fg.set(rx - 2, ry - 1, p.lit);
+    fg.set(rx - 2, ry + 1, p.dark);
+    fg.set(rx - 3, ry, p.paw);
+    fg.set(rx - 3, ry - 1, p.mid);
+    return;
+  }
+
+  // Petite bushy sandy tail carried low with darker sandy tip
+  const tipDy = mode === 'flick' ? -1 : dy;
+  fg.set(rx, ry, p.mid);
+  fg.set(rx - 1, ry, p.lit);
+  fg.set(rx - 1, ry + 1, p.dark);
+  if (tipDy < 0) fg.set(rx - 1, ry - 1, p.lit);
+  fg.set(rx - 2, ry + tipDy, p.lit);
+  fg.set(rx - 2, ry + 1 + tipDy, p.mid);
+  fg.set(rx - 3, ry + 1 + tipDy, p.paw);
+}
+
+function drawFennecBody(
+  fg: PixelGrid,
+  p: typeof WPAL.fennecFox,
+  bx: number,
+  by: number,
+  opts?: { compact?: boolean; stretch?: boolean; chestPuff?: boolean }
+): void {
+  // Smaller desert body than Snow & Red Fox
+  const rx = opts?.stretch ? 2.6 : opts?.compact ? 2.1 : 2.3;
+  const ry = opts?.stretch ? 1.1 : 1.25;
+  fg.ellipse(bx, by, rx, ry, p.mid);
+  fg.ellipse(bx, by - 0.5, rx - 0.4, 0.7, p.lit);
+  // Pale creamy underside
+  fg.line(Math.round(bx - rx + 1), Math.round(by + 1), Math.round(bx + rx - 1), Math.round(by + 1), p.belly);
+  fg.set(Math.round(bx + rx), Math.round(by), p.belly);
+  if (opts?.chestPuff) {
+    fg.set(Math.round(bx + rx), Math.round(by + 1), p.belly);
+  }
+}
+
+function drawFennecHead(
+  fg: PixelGrid,
+  p: typeof WPAL.fennecFox,
+  hx: number,
+  hy: number,
+  opts?: {
+    ear?: FennecEarPose;
+    blink?: boolean;
+    bite?: boolean;
+    tiltDown?: boolean;
+  }
+): void {
+  const rx = Math.round(hx);
+  const ry = Math.round(hy);
+  const ear = opts?.ear ?? 'alert';
+
+  if (opts?.tiltDown) {
+    fg.ellipse(rx, ry, 1.5, 1.3, p.lit);
+    fg.set(rx - 1, ry + 1, p.belly);
+    fg.set(rx, ry + 1, p.belly);
+    fg.set(rx + 1, ry + 1, p.lit);
+    fg.set(rx + 2, ry + 1, p.mid);
+    fg.set(rx + 1, ry + 2, opts?.bite ? p.dark : p.belly);
+    fg.set(rx + 2, ry + 2, p.nose);
+    fg.set(rx + 1, ry, opts?.blink ? p.dark : p.eye);
+    // Prominent large ears angled forward/up even while foraging (never clipping)
+    const earTop = Math.max(1, ry - 4);
+    fg.line(rx - 1, ry - 2, rx - 2, earTop, p.dark);
+    fg.line(rx, ry - 2, rx - 1, earTop, p.belly);
+    fg.set(rx, ry - 3, p.mid);
+    fg.set(rx + 1, ry - 2, p.dark);
+    return;
+  }
+
+  // Small rounded desert-fox cranium + pale creamy cheek ruff
+  fg.ellipse(rx, ry, 1.5, 1.3, p.lit);
+  fg.set(rx - 1, ry + 1, p.belly);
+  fg.set(rx, ry + 1, p.belly);
+  fg.set(rx + 1, ry + 1, p.belly);
+
+  // Short dainty pointed muzzle + tiny dark nose
+  fg.set(rx + 2, ry, p.mid);
+  fg.set(rx + 3, ry, p.nose);
+  if (opts?.bite) {
+    fg.set(rx + 2, ry + 1, p.belly);
+  }
+
+  // Expressive dark Fennec eye
+  fg.set(rx + 1, ry, opts?.blink ? p.dark : p.eye);
+
+  // Prominent large flared triangular Fennec ears with pale inner fluff (clamped y>=2 so outline >=1)
+  const topY = Math.max(2, ry - 5);
+  const midY = Math.max(2, ry - 4);
+  const lowY = Math.max(2, ry - 3);
+  if (ear === 'pinned') {
+    // Swept back fast for desert flee, still distinctly oversized & triangular
+    fg.set(rx, ry - 2, p.lit);
+    fg.set(rx - 1, ry - 2, p.belly);
+    fg.set(rx - 2, ry - 2, p.dark);
+    fg.set(rx - 1, lowY, p.dark);
+    fg.set(rx - 2, lowY, p.belly);
+    fg.set(rx - 3, lowY, p.dark);
+    fg.set(rx - 3, Math.max(1, ry - 4), p.dark);
+  } else if (ear === 'twitch') {
+    // Near oversized ear flares back 1px
+    // Far ear
+    fg.set(rx + 1, ry - 2, p.dark);
+    fg.set(rx + 1, lowY, p.mid);
+    fg.set(rx + 1, midY, p.dark);
+    // Near large flared ear
+    fg.set(rx, ry - 2, p.belly);
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx - 1, lowY, p.belly);
+    fg.set(rx - 2, lowY, p.dark);
+    fg.set(rx - 2, midY, p.belly);
+    fg.set(rx - 3, midY, p.dark);
+    fg.set(rx - 2, topY, p.dark);
+  } else if (ear === 'forward') {
+    // Forward predatory tilt
+    fg.set(rx + 1, ry - 2, p.dark);
+    fg.set(rx + 1, lowY, p.mid);
+    fg.set(rx, ry - 2, p.belly);
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, lowY, p.belly);
+    fg.set(rx - 1, lowY, p.dark);
+    fg.set(rx, midY, p.mid);
+    fg.set(rx - 1, midY, p.dark);
+    fg.set(rx, topY, p.dark);
+  } else if (ear === 'relaxed') {
+    fg.set(rx, ry - 2, p.belly);
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx - 1, lowY, p.belly);
+    fg.set(rx - 2, lowY, p.dark);
+    fg.set(rx - 2, midY, p.dark);
+    fg.set(rx + 1, ry - 2, p.dark);
+  } else {
+    // Prominent upright flared Fennec ears!
+    // Far ear
+    fg.set(rx + 1, ry - 2, p.dark);
+    fg.set(rx + 1, lowY, p.belly);
+    fg.set(rx + 1, midY, p.dark);
+    // Near large flared triangular ear
+    fg.set(rx, ry - 2, p.belly);
+    fg.set(rx - 1, ry - 2, p.dark);
+    fg.set(rx, lowY, p.mid);
+    fg.set(rx - 1, lowY, p.belly);
+    fg.set(rx - 2, lowY, p.dark);
+    fg.set(rx - 1, midY, p.belly);
+    fg.set(rx - 2, midY, p.dark);
+    fg.set(rx - 1, topY, p.dark);
+  }
+}
+
+function drawAnimalFoxFennecIdle(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // Smaller desert stance anchored at y=13, prominent flared upright ears, ear twitch, tiny tail flick
+  const breath = frame >= 4 && frame <= 9;
+  const ear: FennecEarPose =
+    frame === 2 || frame === 3 || frame === 11 || frame === 12 ? 'twitch' : 'alert';
+  const tailMode = frame === 6 || frame === 7 ? 'flick' : 'low';
+  const tailDy = frame === 8 || frame === 15 ? -1 : 0;
+  const blink = frame === 13 || frame === 15;
+
+  const by = 11;
+  drawFennecLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawFennecLeg(fg, p, 9, by + 1, 9, 13, true);
+
+  drawFennecTail(fg, p, 5, by, tailMode, tailDy);
+  drawFennecBody(fg, p, 7.5, by, { chestPuff: breath });
+
+  drawFennecLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawFennecLeg(fg, p, 9, by + 1, 8, 13, false);
+
+  drawFennecHead(fg, p, 10, 8, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxFennecRoam(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // Short, quick desert trot steps (4-beat quick patter x4 across 16 frames, short +/-1px steps)
+  const step = frame % 4;
+  const half = frame >= 8;
+  const bob = step === 1 || step === 3 ? -1 : 0;
+  const by = 11 + bob;
+  const tailDy = frame % 8 >= 2 && frame % 8 <= 5 ? -1 : 0;
+  const blink = frame === 11;
+  const ear: FennecEarPose = frame === 13 || frame === 14 ? 'twitch' : 'alert';
+
+  let frX = 6;
+  let frY = 13;
+  let ffX = 9;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 8;
+  let nfY = 13;
+
+  if (step === 0) {
+    frX = 6; frY = 13;
+    nfX = 8; nfY = 13;
+    nrX = 5; nrY = 12;
+    ffX = 10; ffY = 12;
+  } else if (step === 1) {
+    frX = 5; frY = 13;
+    nfX = 8; nfY = 13;
+    nrX = 6; nrY = 12;
+    ffX = 10; ffY = 12;
+  } else if (step === 2) {
+    nrX = 5; nrY = 13;
+    ffX = 9; ffY = 13;
+    frX = 6; frY = 12;
+    nfX = 9; nfY = 12;
+  } else {
+    nrX = 4; nrY = 13;
+    ffX = 9; ffY = 13;
+    frX = 6; frY = 12;
+    nfX = 9; nfY = 12;
+  }
+
+  drawFennecLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawFennecLeg(fg, p, 9, by + 1, ffX, ffY, true);
+
+  drawFennecTail(fg, p, 5, by, 'low', half ? tailDy : 0);
+  drawFennecBody(fg, p, 7.5, by);
+
+  drawFennecLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawFennecLeg(fg, p, 8, by + 1, nfX, nfY, false);
+
+  drawFennecHead(fg, p, 10, 8 + bob, { ear, blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxFennecRest(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // Petite curled-up resting pose ONLY: smaller ball, sandy tail curled near muzzle, prominent ears relaxed
+  const inhale = frame >= 4 && frame <= 10;
+  const earTwitch = frame === 8 || frame === 9;
+  const tailShift = frame >= 5 && frame <= 9 ? 1 : 0;
+
+  fg.ellipse(7, 11.7, 2.7, 1.4, p.mid);
+  fg.ellipse(7, 11.0, 2.1, 0.8, p.lit);
+  if (inhale) {
+    fg.set(6, 10, p.lit);
+    fg.set(7, 10, p.lit);
+  }
+  fg.line(5, 13, 9, 13, p.belly);
+  fg.set(5, 13, p.paw);
+
+  const hx = 9;
+  const hy = 10;
+  fg.ellipse(hx, hy, 1.5, 1.3, p.lit);
+  fg.set(hx - 1, hy + 1, p.belly);
+  fg.set(hx + 1, hy, p.dark); // closed sleepy eye
+  fg.set(hx + 1, hy + 1, p.lit);
+  fg.set(hx + 2, hy + 1, p.nose);
+  // Large Fennec ears relaxed while resting
+  fg.set(hx, hy - 2, p.belly);
+  fg.set(hx - 1, hy - 2, p.dark);
+  fg.set(hx - 1, hy - 3, p.belly);
+  fg.set(hx - 2, hy - 3, p.dark);
+  fg.set(hx - 2, hy - 4, p.dark);
+  fg.set(hx + 1, hy - 2, p.dark);
+  if (earTwitch) fg.set(hx - 1, hy - 4, p.mid);
+
+  // Crease & wrapped sandy tail reaching toward muzzle
+  fg.line(6, 11, 9, 11, p.dark);
+  fg.ellipse(8.5, 12.4, 2.0, 0.8, p.mid);
+  fg.line(7, 13, 10, 13, p.belly);
+  fg.set(8, 12, p.lit);
+  fg.set(9, 12, p.lit);
+  fg.set(10, 12 - (tailShift > 0 ? 1 : 0), p.paw);
+  if (frame >= 12 && frame <= 14) {
+    fg.set(10, 12, p.mid);
+  } else if (frame === 15) {
+    fg.set(10, 12, p.dark);
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxFennecFlee(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // Urgent desert dash: low horizontal body, longer bounding strides than roam, large ears swept back
+  const sub = frame % 8;
+  const blink = frame === 11;
+
+  let by = 11;
+  let stretch = true;
+  let frX = 6;
+  let frY = 13;
+  let ffX = 10;
+  let ffY = 13;
+  let nrX = 5;
+  let nrY = 13;
+  let nfX = 9;
+  let nfY = 13;
+
+  if (sub === 0) {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 9; ffY = 13;
+    nfX = 8; nfY = 13;
+  } else if (sub === 1) {
+    by = 10;
+    frX = 4; frY = 13;
+    nrX = 5; nrY = 13;
+    ffX = 12; ffY = 12;
+    nfX = 11; nfY = 12;
+  } else if (sub === 2 || sub === 3) {
+    by = 10;
+    frX = 3; frY = 12;
+    nrX = 4; nrY = 12;
+    ffX = 12; ffY = 11;
+    nfX = 11; nfY = 12;
+  } else if (sub === 4) {
+    by = 11;
+    frX = 5; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 12; ffY = 13;
+    nfX = 11; nfY = 13;
+  } else if (sub === 5) {
+    by = 11;
+    frX = 7; frY = 12;
+    nrX = 6; nrY = 12;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 13;
+  } else if (sub === 6) {
+    by = 11;
+    stretch = false;
+    frX = 8; frY = 13;
+    nrX = 7; nrY = 13;
+    ffX = 10; ffY = 12;
+    nfX = 9; nfY = 13;
+  } else {
+    by = 11;
+    stretch = false;
+    frX = 7; frY = 13;
+    nrX = 6; nrY = 13;
+    ffX = 10; ffY = 13;
+    nfX = 9; nfY = 12;
+  }
+
+  drawFennecLeg(fg, p, 6, by + 1, frX, frY, true);
+  drawFennecLeg(fg, p, 9, by + 1, ffX, ffY, true);
+
+  drawFennecTail(fg, p, 5, by, 'stream');
+  drawFennecBody(fg, p, 7.5, by, { stretch });
+
+  drawFennecLeg(fg, p, 5, by + 1, nrX, nrY, false);
+  drawFennecLeg(fg, p, 8, by + 1, nfX, nfY, false);
+
+  drawFennecHead(fg, p, 10, by - 2, { ear: 'pinned', blink });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxFennecFeed(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // All 4 paws planted at y=13; lower dainty muzzle, take small bite, chew briefly, return cleanly
+  const by = 11;
+
+  drawFennecLeg(fg, p, 6, by + 1, 6, 13, true);
+  drawFennecLeg(fg, p, 9, by + 1, 9, 13, true);
+
+  const tailWag = frame >= 7 && frame <= 10 ? 'flick' : 'low';
+  drawFennecTail(fg, p, 5, by, tailWag);
+  drawFennecBody(fg, p, 7.5, by, { chestPuff: frame >= 8 && frame <= 10 });
+
+  drawFennecLeg(fg, p, 5, by + 1, 5, 13, false);
+  drawFennecLeg(fg, p, 9, by + 1, 8, 13, false);
+
+  let hx = 10;
+  let hy = 8;
+  let tiltDown = false;
+  let bite = false;
+  let blink = false;
+  let ear: FennecEarPose = 'alert';
+
+  if (frame === 1) {
+    hx = 10; hy = 9; ear = 'forward';
+  } else if (frame === 2) {
+    hx = 10; hy = 10; tiltDown = true; ear = 'forward';
+  } else if (frame === 3) {
+    hx = 11; hy = 10; tiltDown = true; bite = true;
+  } else if (frame === 4 || frame === 5) {
+    hx = 11; hy = 11; tiltDown = true; blink = frame === 5;
+  } else if (frame === 6) {
+    hx = 10; hy = 10; tiltDown = true;
+  } else if (frame === 7 || frame === 9) {
+    hx = 10; hy = 9; bite = true; ear = 'relaxed';
+  } else if (frame === 8 || frame === 10) {
+    hx = 10; hy = 9; blink = frame === 8; ear = 'relaxed';
+  } else if (frame === 11 || frame === 12) {
+    hx = 11; hy = 10; tiltDown = true; bite = frame === 11;
+  } else if (frame === 13) {
+    hx = 10; hy = 10; tiltDown = true;
+  } else if (frame === 14) {
+    hx = 10; hy = 9;
+  } else if (frame === 15) {
+    hx = 10; hy = 8; blink = true;
+  }
+
+  if (hy >= 10) {
+    fg.line(9, by, hx, hy, p.lit);
+  }
+  drawFennecHead(fg, p, hx, hy, { ear, blink, bite, tiltDown });
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawAnimalFoxFennecPounce(frame: number): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const p = WPAL.fennecFox;
+
+  // One-shot petite desert fox hop-and-dive pounce (ears kept inside y>=1 so outline stays in [0..15])
+  if (frame === 0 || frame === 14 || frame === 15) {
+    const by = 11;
+    drawFennecLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawFennecLeg(fg, p, 9, by + 1, 9, 13, true);
+    drawFennecTail(fg, p, 5, by, 'low');
+    drawFennecBody(fg, p, 7.5, by);
+    drawFennecLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawFennecLeg(fg, p, 9, by + 1, 8, 13, false);
+    drawFennecHead(fg, p, 10, 8, {
+      ear: frame === 0 ? 'forward' : 'alert',
+      blink: frame === 14,
+    });
+  } else if (frame === 1 || frame === 2) {
+    const by = 12;
+    drawFennecLeg(fg, p, 6, by, 5, 13, true);
+    drawFennecLeg(fg, p, 9, by, 9, 13, true);
+    drawFennecTail(fg, p, 5, by, 'low');
+    drawFennecBody(fg, p, 7.5, by, { compact: true });
+    drawFennecLeg(fg, p, 5, by, 4, 13, false);
+    drawFennecLeg(fg, p, 8, by, 8, 13, false);
+    drawFennecHead(fg, p, 10, 10, { ear: 'forward' });
+  } else if (frame === 3 || frame === 4) {
+    const lift = frame === 4 ? 1 : 0;
+    drawFennecLeg(fg, p, 6, 11 - lift, 5, 13 - lift, true);
+    drawFennecLeg(fg, p, 5, 11 - lift, 4, 13 - lift, false);
+    drawFennecTail(fg, p, 5, 11 - lift, 'low');
+    fg.ellipse(7.5, 9.5 - lift, 2.3, 1.3, p.mid);
+    fg.ellipse(7.5, 9.0 - lift, 1.8, 0.7, p.lit);
+    drawFennecLeg(fg, p, 9, 9 - lift, 11, 10 - lift, true);
+    drawFennecLeg(fg, p, 8, 10 - lift, 10, 11 - lift, false);
+    drawFennecHead(fg, p, 10, 7 - lift, { ear: 'forward' });
+  } else if (frame === 5 || frame === 6) {
+    const apexY = 8;
+    const pitch = frame === 6 ? 1 : 0;
+    drawFennecLeg(fg, p, 5, apexY + 1, 4, apexY + 3, true);
+    drawFennecLeg(fg, p, 5, apexY + 1, 3, apexY + 3, false);
+    drawFennecTail(fg, p, 5, apexY, 'high');
+    fg.ellipse(7.5, apexY, 2.3, 1.3, p.mid);
+    fg.ellipse(7.5, apexY - 0.5, 1.8, 0.7, p.lit);
+    drawFennecLeg(fg, p, 9, apexY + 1, 11, apexY + 2 + pitch, true);
+    drawFennecLeg(fg, p, 8, apexY + 1, 10, apexY + 3 + pitch, false);
+    drawFennecHead(fg, p, 10, apexY - 2 + pitch, { ear: 'forward', tiltDown: frame === 6 });
+  } else if (frame === 7 || frame === 8) {
+    const dy = frame === 8 ? 2 : 0;
+    drawFennecTail(fg, p, 5, 8 + dy, 'dive');
+    drawFennecLeg(fg, p, 5, 9 + dy, 4, 10 + dy, true);
+    drawFennecLeg(fg, p, 5, 9 + dy, 4, 11 + dy, false);
+    fg.ellipse(7.5, 9.0 + dy, 2.2, 1.3, p.mid);
+    fg.ellipse(7.8, 8.4 + dy, 1.7, 0.7, p.lit);
+    drawFennecLeg(fg, p, 9, 9 + dy, 11, 11 + dy, true);
+    drawFennecLeg(fg, p, 8, 10 + dy, 10, 12 + dy, false);
+    drawFennecHead(fg, p, 10, 9 + dy, { ear: 'pinned', tiltDown: true });
+  } else if (frame === 9 || frame === 10 || frame === 11) {
+    const wiggle = frame === 10 ? 1 : 0;
+    drawFennecTail(fg, p, 5, 10 - wiggle, 'dive');
+    drawFennecLeg(fg, p, 6, 11, 5, 13, true);
+    drawFennecLeg(fg, p, 5, 11, 4, 13, false);
+    fg.ellipse(7.2, 10.6, 2.2, 1.3, p.mid);
+    fg.ellipse(7.0, 10.0, 1.7, 0.7, p.lit);
+    drawFennecLeg(fg, p, 9, 11, 10, 13, true);
+    drawFennecLeg(fg, p, 8, 12, 9, 13, false);
+    drawFennecHead(fg, p, 10, 11, { ear: 'pinned', tiltDown: true, blink: true });
+  } else {
+    const pull = frame === 12 ? 1 : 0;
+    const by = 11;
+    drawFennecLeg(fg, p, 6, by + 1, 6, 13, true);
+    drawFennecLeg(fg, p, 9, by + 1, 9, 13, true);
+    drawFennecTail(fg, p, 5, by, 'low', pull ? -1 : 0);
+    drawFennecBody(fg, p, 7.5, by);
+    drawFennecLeg(fg, p, 5, by + 1, 5, 13, false);
+    drawFennecLeg(fg, p, 9, by + 1, 8, 13, false);
+    drawFennecHead(fg, p, 10, 8 + pull, { ear: 'alert', tiltDown: frame === 12 });
+  }
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
 }
 
 type HouseBiome = 'plains' | 'savanna' | 'desert' | 'snow';
@@ -16282,44 +22448,124 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: drawAnimalRobinLand,
       },
       {
-        name: 'animal_bunny_roam_4x4',
-        label: 'Bunny — Roam Hop (4×4)',
+        name: 'animal_bunny_snow_idle_4x4',
+        label: 'Snow Bunny — Idle Alert (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnyIdle,
+      },
+      {
+        name: 'animal_bunny_snow_roam_4x4',
+        label: 'Snow Bunny — Roam Hop (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
         fn: drawAnimalBunnyRoam,
       },
       {
-        name: 'animal_bunny_graze_4x4',
-        label: 'Bunny — Graze Nibble (4×4)',
+        name: 'animal_bunny_snow_graze_4x4',
+        label: 'Snow Bunny — Graze Nibble (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
         fn: drawAnimalBunnyGraze,
       },
       {
-        name: 'animal_bunny_rest_4x4',
-        label: 'Bunny — Rest Loaf (4×4)',
+        name: 'animal_bunny_snow_rest_4x4',
+        label: 'Snow Bunny — Rest Loaf (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
         fn: drawAnimalBunnyRest,
       },
       {
-        name: 'animal_bunny_flee_4x4',
-        label: 'Bunny — Flee Bound (4×4)',
+        name: 'animal_bunny_snow_flee_4x4',
+        label: 'Snow Bunny — Flee Bound (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
         fn: drawAnimalBunnyFlee,
       },
       {
-        name: 'animal_bunny_idle_4x4',
-        label: 'Bunny — Idle Alert (4×4)',
+        name: 'animal_bunny_meadow_idle_4x4',
+        label: 'Meadow Bunny — Idle Alert (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: drawAnimalBunnyIdle,
+        fn: drawAnimalBunnyMeadowIdle,
+      },
+      {
+        name: 'animal_bunny_meadow_roam_4x4',
+        label: 'Meadow Bunny — Roam Hop (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnyMeadowRoam,
+      },
+      {
+        name: 'animal_bunny_meadow_graze_4x4',
+        label: 'Meadow Bunny — Graze Nibble (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnyMeadowGraze,
+      },
+      {
+        name: 'animal_bunny_meadow_rest_4x4',
+        label: 'Meadow Bunny — Rest Loaf (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnyMeadowRest,
+      },
+      {
+        name: 'animal_bunny_meadow_flee_4x4',
+        label: 'Meadow Bunny — Flee Bound (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnyMeadowFlee,
+      },
+      {
+        name: 'animal_bunny_sand_idle_4x4',
+        label: 'Sand Bunny — Idle Alert (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnySandIdle,
+      },
+      {
+        name: 'animal_bunny_sand_roam_4x4',
+        label: 'Sand Bunny — Roam Hop (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnySandRoam,
+      },
+      {
+        name: 'animal_bunny_sand_graze_4x4',
+        label: 'Sand Bunny — Graze Nibble (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnySandGraze,
+      },
+      {
+        name: 'animal_bunny_sand_rest_4x4',
+        label: 'Sand Bunny — Rest Loaf (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnySandRest,
+      },
+      {
+        name: 'animal_bunny_sand_flee_4x4',
+        label: 'Sand Bunny — Flee Bound (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalBunnySandFlee,
       },
       {
         name: 'animal_deer_stag_roam_4x4',
@@ -16642,12 +22888,236 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: drawAnimalBearBrownAttack,
       },
       {
-        name: 'wildlife_butterfly_4x4',
-        label: 'Butterfly — Flutter (4×4)',
+        name: 'animal_bear_polar_idle_4x4',
+        label: 'Polar Bear — Idle (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarIdle,
+      },
+      {
+        name: 'animal_bear_polar_roam_4x4',
+        label: 'Polar Bear — Roam Walk (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarRoam,
+      },
+      {
+        name: 'animal_bear_polar_feed_4x4',
+        label: 'Polar Bear — Forage Feed (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarFeed,
+      },
+      {
+        name: 'animal_bear_polar_rest_4x4',
+        label: 'Polar Bear — Rest Low (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarRest,
+      },
+      {
+        name: 'animal_bear_polar_flee_4x4',
+        label: 'Polar Bear — Flee Run (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarFlee,
+      },
+      {
+        name: 'animal_bear_polar_charge_4x4',
+        label: 'Polar Bear — Charge Run (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarCharge,
+      },
+      {
+        name: 'animal_bear_polar_attack_4x4',
+        label: 'Polar Bear — Forepaw Swipe (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearPolarAttack,
+      },
+      {
+        name: 'animal_bear_black_idle_4x4',
+        label: 'Black Bear — Idle (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackIdle,
+      },
+      {
+        name: 'animal_bear_black_roam_4x4',
+        label: 'Black Bear — Roam Walk (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackRoam,
+      },
+      {
+        name: 'animal_bear_black_feed_4x4',
+        label: 'Black Bear — Forage Feed (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackFeed,
+      },
+      {
+        name: 'animal_bear_black_rest_4x4',
+        label: 'Black Bear — Rest Seated (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackRest,
+      },
+      {
+        name: 'animal_bear_black_flee_4x4',
+        label: 'Black Bear — Flee Run (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackFlee,
+      },
+      {
+        name: 'animal_bear_black_charge_4x4',
+        label: 'Black Bear — Charge Run (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackCharge,
+      },
+      {
+        name: 'animal_bear_black_attack_4x4',
+        label: 'Black Bear — Forepaw Swipe (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalBearBlackAttack,
+      },
+      {
+        name: 'animal_butterfly_monarch_roam_4x4',
+        label: 'Monarch Butterfly — Roam Flight (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: (i) => drawButterfly(WPAL.monarch, i),
+        fn: (i) => drawAnimalButterflyRoam('monarch', i),
+      },
+      {
+        name: 'animal_butterfly_monarch_idle_4x4',
+        label: 'Monarch Butterfly — Idle Perched (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyIdle('monarch', i),
+      },
+      {
+        name: 'animal_butterfly_monarch_rest_4x4',
+        label: 'Monarch Butterfly — Rest Settled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyRest('monarch', i),
+      },
+      {
+        name: 'animal_butterfly_monarch_takeoff_4x4',
+        label: 'Monarch Butterfly — Takeoff (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyTakeoff('monarch', i),
+      },
+      {
+        name: 'animal_butterfly_monarch_land_4x4',
+        label: 'Monarch Butterfly — Land (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyLand('monarch', i),
+      },
+      {
+        name: 'animal_butterfly_blue_roam_4x4',
+        label: 'Blue Butterfly — Roam Flight (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyRoam('blue', i),
+      },
+      {
+        name: 'animal_butterfly_blue_idle_4x4',
+        label: 'Blue Butterfly — Idle Perched (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyIdle('blue', i),
+      },
+      {
+        name: 'animal_butterfly_blue_rest_4x4',
+        label: 'Blue Butterfly — Rest Settled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyRest('blue', i),
+      },
+      {
+        name: 'animal_butterfly_blue_takeoff_4x4',
+        label: 'Blue Butterfly — Takeoff (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyTakeoff('blue', i),
+      },
+      {
+        name: 'animal_butterfly_blue_land_4x4',
+        label: 'Blue Butterfly — Land (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyLand('blue', i),
+      },
+      {
+        name: 'animal_butterfly_sulphur_roam_4x4',
+        label: 'Sulphur Butterfly — Roam Flight (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyRoam('sulphur', i),
+      },
+      {
+        name: 'animal_butterfly_sulphur_idle_4x4',
+        label: 'Sulphur Butterfly — Idle Perched (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyIdle('sulphur', i),
+      },
+      {
+        name: 'animal_butterfly_sulphur_rest_4x4',
+        label: 'Sulphur Butterfly — Rest Settled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyRest('sulphur', i),
+      },
+      {
+        name: 'animal_butterfly_sulphur_takeoff_4x4',
+        label: 'Sulphur Butterfly — Takeoff (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyTakeoff('sulphur', i),
+      },
+      {
+        name: 'animal_butterfly_sulphur_land_4x4',
+        label: 'Sulphur Butterfly — Land (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawAnimalButterflyLand('sulphur', i),
       },
       {
         name: 'animal_lion_savannah_idle_4x4',
@@ -16722,28 +23192,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: drawAnimalLionSavannahRoar,
       },
       {
-        name: 'wildlife_gazelle_walk_4x4',
-        label: 'Savanna Gazelle — Graceful Walk (4×4)',
+        name: 'animal_gazelle_idle_4x4',
+        label: 'Gazelle — Idle (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: drawGazelleWalk,
+        fn: drawAnimalGazelleIdle,
       },
       {
-        name: 'wildlife_gazelle_idle_4x4',
-        label: 'Savanna Gazelle — Idle & Alert (4×4)',
+        name: 'animal_gazelle_roam_4x4',
+        label: 'Gazelle — Roam Walk (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: drawGazelleIdle,
+        fn: drawAnimalGazelleRoam,
       },
       {
-        name: 'wildlife_gazelle_graze_4x4',
-        label: 'Savanna Gazelle — Graze & Alert (4×4)',
+        name: 'animal_gazelle_graze_4x4',
+        label: 'Gazelle — Graze (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: drawGazelleGraze,
+        fn: drawAnimalGazelleGraze,
+      },
+      {
+        name: 'animal_gazelle_rest_4x4',
+        label: 'Gazelle — Rest (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalGazelleRest,
+      },
+      {
+        name: 'animal_gazelle_flee_4x4',
+        label: 'Gazelle — Flee Gallop (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: drawAnimalGazelleFlee,
       },
       {
         name: 'animal_camel_arabian_idle_4x4',
@@ -16786,68 +23272,292 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: drawAnimalCamelArabianFlee,
       },
       {
-        name: 'wildlife_scorpion_walk_4x4',
-        label: 'Desert Scorpion — Scuttle Walk (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'animal_camel_bactrian_idle_4x4',
+        label: 'Bactrian Camel — Idle (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: drawScorpionWalk,
+        fn: drawAnimalCamelBactrianIdle,
       },
       {
-        name: 'wildlife_scorpion_idle_4x4',
-        label: 'Desert Scorpion — Idle & Poise (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'animal_camel_bactrian_roam_4x4',
+        label: 'Bactrian Camel — Roam Walk (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: drawScorpionIdle,
+        fn: drawAnimalCamelBactrianRoam,
       },
       {
-        name: 'wildlife_penguin_walk_4x4',
-        label: 'Snow Penguin — Waddle Walk (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'animal_camel_bactrian_graze_4x4',
+        label: 'Bactrian Camel — Graze (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: drawPenguinWalk,
+        fn: drawAnimalCamelBactrianGraze,
       },
       {
-        name: 'wildlife_penguin_idle_4x4',
-        label: 'Snow Penguin — Idle & Flap (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'animal_camel_bactrian_rest_4x4',
+        label: 'Bactrian Camel — Rest Kneeling (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: drawPenguinIdle,
+        fn: drawAnimalCamelBactrianRest,
       },
       {
-        name: 'wildlife_penguin_slide_4x4',
-        label: 'Snow Penguin — Belly Slide & Pop (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'animal_camel_bactrian_flee_4x4',
+        label: 'Bactrian Camel — Flee Run (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: drawPenguinSlide,
+        fn: drawAnimalCamelBactrianFlee,
       },
       {
-        name: 'wildlife_arctic_fox_walk_4x4',
-        label: 'Arctic Fox — Brisk Trot (4×4)',
+        name: 'animal_scorpion_idle_4x4',
+        label: 'Scorpion — Idle (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: drawArcticFoxWalk,
+        fn: drawAnimalScorpionIdle,
       },
       {
-        name: 'wildlife_arctic_fox_idle_4x4',
-        label: 'Arctic Fox — Idle & Tail Curl (4×4)',
+        name: 'animal_scorpion_roam_4x4',
+        label: 'Scorpion — Roam (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: drawArcticFoxIdle,
+        fn: drawAnimalScorpionRoam,
       },
       {
-        name: 'wildlife_arctic_fox_nap_4x4',
-        label: 'Arctic Fox — Curl & Nap (4×4)',
+        name: 'animal_scorpion_feed_4x4',
+        label: 'Scorpion — Feed (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: drawArcticFoxNap,
+        fn: drawAnimalScorpionFeed,
+      },
+      {
+        name: 'animal_scorpion_rest_4x4',
+        label: 'Scorpion — Rest (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalScorpionRest,
+      },
+      {
+        name: 'animal_scorpion_flee_4x4',
+        label: 'Scorpion — Flee (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalScorpionFlee,
+      },
+      {
+        name: 'animal_scorpion_attack_4x4',
+        label: 'Scorpion — Attack Sting (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalScorpionAttack,
+      },
+      {
+        name: 'animal_penguin_idle_4x4',
+        label: 'Penguin — Idle (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinIdle,
+      },
+      {
+        name: 'animal_penguin_roam_4x4',
+        label: 'Penguin — Roam Waddle (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinRoam,
+      },
+      {
+        name: 'animal_penguin_slide_4x4',
+        label: 'Penguin — Slide (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinSlide,
+      },
+      {
+        name: 'animal_penguin_feed_4x4',
+        label: 'Penguin — Feed (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinFeed,
+      },
+      {
+        name: 'animal_penguin_rest_4x4',
+        label: 'Penguin — Rest (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinRest,
+      },
+      {
+        name: 'animal_penguin_flee_4x4',
+        label: 'Penguin — Flee Scurry (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinFlee,
+      },
+      {
+        name: 'animal_penguin_swim_4x4',
+        label: 'Penguin — Swim (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalPenguinSwim,
+      },
+      {
+        name: 'animal_fox_snow_idle_4x4',
+        label: 'Snow Fox — Idle (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowIdle,
+      },
+      {
+        name: 'animal_fox_snow_roam_4x4',
+        label: 'Snow Fox — Roam Trot (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowRoam,
+      },
+      {
+        name: 'animal_fox_snow_rest_4x4',
+        label: 'Snow Fox — Rest Curled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowRest,
+      },
+      {
+        name: 'animal_fox_snow_flee_4x4',
+        label: 'Snow Fox — Flee Run (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowFlee,
+      },
+      {
+        name: 'animal_fox_snow_feed_4x4',
+        label: 'Snow Fox — Feed (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowFeed,
+      },
+      {
+        name: 'animal_fox_snow_pounce_4x4',
+        label: 'Snow Fox — Pounce (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxSnowPounce,
+      },
+      {
+        name: 'animal_fox_red_idle_4x4',
+        label: 'Red Fox — Idle (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedIdle,
+      },
+      {
+        name: 'animal_fox_red_roam_4x4',
+        label: 'Red Fox — Roam Trot (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedRoam,
+      },
+      {
+        name: 'animal_fox_red_rest_4x4',
+        label: 'Red Fox — Rest Curled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedRest,
+      },
+      {
+        name: 'animal_fox_red_flee_4x4',
+        label: 'Red Fox — Flee Run (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedFlee,
+      },
+      {
+        name: 'animal_fox_red_feed_4x4',
+        label: 'Red Fox — Feed (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedFeed,
+      },
+      {
+        name: 'animal_fox_red_pounce_4x4',
+        label: 'Red Fox — Pounce (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxRedPounce,
+      },
+      {
+        name: 'animal_fox_fennec_idle_4x4',
+        label: 'Fennec Fox — Idle (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecIdle,
+      },
+      {
+        name: 'animal_fox_fennec_roam_4x4',
+        label: 'Fennec Fox — Roam Trot (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecRoam,
+      },
+      {
+        name: 'animal_fox_fennec_rest_4x4',
+        label: 'Fennec Fox — Rest Curled (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecRest,
+      },
+      {
+        name: 'animal_fox_fennec_flee_4x4',
+        label: 'Fennec Fox — Flee Run (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecFlee,
+      },
+      {
+        name: 'animal_fox_fennec_feed_4x4',
+        label: 'Fennec Fox — Feed (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecFeed,
+      },
+      {
+        name: 'animal_fox_fennec_pounce_4x4',
+        label: 'Fennec Fox — Pounce (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: drawAnimalFoxFennecPounce,
       },
     ],
   },

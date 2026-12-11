@@ -16,7 +16,7 @@ export const SettlementBatchPreview: React.FC<SettlementBatchPreviewProps> = ({
   const [gateOpen, setGateOpen] = useState<boolean>(true);
   const [showTileGrid, setShowTileGrid] = useState<boolean>(false);
   const [showAnchor, setShowAnchor] = useState<boolean>(true);
-  const [campfirePlaying, setCampfirePlaying] = useState<boolean>(true);
+  const [campfirePlaying, setCampfirePlaying] = useState<boolean>(false);
   const [campfireFrame, setCampfireFrame] = useState<number>(0);
 
   const penNativeRef = useRef<HTMLCanvasElement | null>(null);

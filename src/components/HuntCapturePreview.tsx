@@ -26,12 +26,7 @@ export const HuntCapturePreview: React.FC<HuntCapturePreviewProps> = ({
   backdrop,
 }) => {
   const [oneShotFrame, setOneShotFrame] = useState<number>(0);
-  const [isPlayingOneShot, setIsPlayingOneShot] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return true;
-  });
+  const [isPlayingOneShot, setIsPlayingOneShot] = useState<boolean>(false);
   const [syncGlobal, setSyncGlobal] = useState<boolean>(false);
   const [mirrored, setMirrored] = useState<boolean>(false);
 

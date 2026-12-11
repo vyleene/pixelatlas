@@ -12,7 +12,6 @@ import {
   drawSettlementPathTile,
   drawShallowWaterTile,
   drawTerraceKitTile,
-  drawWoodStairsTile,
 } from '../pixel/worldSuite';
 
 const MAP_W = 12;
@@ -118,11 +117,13 @@ function resolveRoundedSlot(grid: number[][], tx: number, ty: number): RoundedSl
 
 const BIOME_OPTIONS: Array<{ id: BiomeId; label: string }> = [
   { id: 'plains', label: 'Plains' },
+  { id: 'birch', label: 'Birch' },
   { id: 'savanna', label: 'Savanna' },
   { id: 'desert', label: 'Desert' },
   { id: 'beach', label: 'Beach' },
   { id: 'snow', label: 'Tundra' },
   { id: 'mountain', label: 'Mountain' },
+  { id: 'mountain_snow', label: 'Mountain Snow' },
 ];
 
 const ELEVATION_OPTIONS: Array<{ id: ElevationTier; label: string }> = [
@@ -144,7 +145,7 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
   const [edgeStyle, setEdgeStyle] = useState<'rounded' | 'terrace'>('terrace');
   const [baseLayer, setBaseLayer] = useState<'ground' | 'water'>('ground');
   const [hillShading, setHillShading] = useState<boolean>(false);
-  const [showStairs, setShowStairs] = useState<boolean>(true);
+  const [showPathsAndHumans, setShowPathsAndHumans] = useState<boolean>(true);
   const [stepsCount, setStepsCount] = useState<1 | 2>(1);
   const [zoom, setZoom] = useState<1 | 2 | 3 | 4>(3);
   const [showTileGrid, setShowTileGrid] = useState<boolean>(false);
@@ -155,10 +156,13 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
   const dispW = rawW * zoom;
   const dispH = rawH * zoom;
 
+  const isMountainBiome = biome === 'mountain' || biome === 'mountain_snow';
+  const effectiveEdgeStyle = isMountainBiome ? 'rounded' : edgeStyle;
+
   const tileLookup = useMemo(() => {
     const out: string[][] = [];
     const describeCell = (grid: number[][], x: number, y: number, tier: string) => {
-      if (edgeStyle === 'rounded') {
+      if (effectiveEdgeStyle === 'rounded') {
         const slot = resolveRoundedSlot(grid, x, y);
         if (slot.kind === 'edge') {
           return `${tier} · ${ROUNDED_EDGE_FRAME_LABELS[slot.idx]}`;
@@ -182,13 +186,19 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
         } else if (PLATEAU_L1[y][x] === 1) {
           row.push(describeCell(PLATEAU_L1, x, y, 'Tier 1'));
         } else {
-          row.push(baseLayer === 'water' ? 'Shallow Water' : 'Lower Ground (Existing)');
+          row.push(
+            baseLayer === 'water'
+              ? 'Shallow Water'
+              : biome === 'mountain_snow'
+              ? 'Lower Mountain Rock'
+              : 'Lower Ground (Existing)'
+          );
         }
       }
       out.push(row);
     }
     return out;
-  }, [stepsCount, edgeStyle, baseLayer]);
+  }, [stepsCount, effectiveEdgeStyle, baseLayer]);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -205,7 +215,11 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
         const baseTile =
           baseLayer === 'water'
             ? drawShallowWaterTile((x * 3 + y * 5) % 16)
-            : drawBiomeGroundTile(biome, varIdx, elevation);
+            : drawBiomeGroundTile(
+                biome === 'mountain_snow' ? 'mountain' : biome,
+                varIdx,
+                elevation
+              );
         ctx.drawImage(baseTile, x * TILE_PX, y * TILE_PX);
       }
     }
@@ -239,7 +253,7 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
           if (grid[y][x] !== 1) continue;
           const varIdx = (x * 5 + y * 11 + 3) % 16;
 
-          if (edgeStyle === 'rounded') {
+          if (effectiveEdgeStyle === 'rounded') {
             const slot = resolveRoundedSlot(grid, x, y);
             if (slot.kind === 'edge') {
               const rTile = drawRoundedGroundEdgeTile(biome, slot.idx, {
@@ -274,90 +288,68 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
       }
     };
 
-    // 2.5 Optional ground-level settlement paths leading to L1 stairs
+    // 2.5 Optional ground-level settlement paths surrounding the plateau
     const pathBiome: PathBiomeId =
-      biome === 'snow' || biome === 'mountain'
+      biome === 'snow' || biome === 'mountain' || biome === 'mountain_snow'
         ? 'tundra'
+        : biome === 'birch'
+        ? 'birch'
         : biome === 'plains'
         ? 'plains'
         : 'savanna';
-    if (showStairs) {
+    if (showPathsAndHumans && baseLayer === 'ground') {
       const groundPaths: Array<{ x: number; y: number; idx: number }> = [
-        { x: 0, y: 3, idx: 5 }, // West entry path -> West stair (1,3)
-        { x: 11, y: 3, idx: 5 }, // East entry path -> East stair (10,3)
-        { x: 5, y: 0, idx: 6 }, // North notch path -> North stair (5,2)
+        { x: 0, y: 3, idx: 5 }, // West approach path
+        { x: 11, y: 3, idx: 5 }, // East approach path
+        { x: 5, y: 0, idx: 6 }, // North notch path
         { x: 5, y: 1, idx: 6 },
-        { x: 9, y: 6, idx: 6 }, // South single stair approach (9,5)
+        { x: 9, y: 6, idx: 6 }, // South single approach
         { x: 9, y: 7, idx: 6 },
-        { x: 2, y: 7, idx: 10 }, // Wide South stair approach -> (2..3, 6)
+        { x: 2, y: 7, idx: 10 }, // Wide South approach
         { x: 3, y: 7, idx: 11 },
       ];
       for (const gp of groundPaths) {
-        const tile =
-          baseLayer === 'water'
-            ? drawWoodStairsTile(gp.idx === 5 ? 14 : 15)
-            : drawSettlementPathTile(pathBiome, gp.idx);
-        ctx.drawImage(tile, gp.x * TILE_PX, gp.y * TILE_PX);
+        ctx.drawImage(drawSettlementPathTile(pathBiome, gp.idx), gp.x * TILE_PX, gp.y * TILE_PX);
       }
     }
 
     // 3. Tier 1 plateau
     drawPlateauLayer(PLATEAU_L1, baseLayer === 'water');
 
-    // 3.5 Wood stairs bridging ground <-> Tier 1 plateau
-    if (showStairs) {
-      const l1Stairs: Array<{ x: number; y: number; slot: number }> = [
-        { x: 1, y: 3, slot: 2 }, // West climb (W->E)
-        { x: 10, y: 3, slot: 3 }, // East climb (E->W)
-        { x: 5, y: 2, slot: 1 }, // North climb (N->S)
-        { x: 2, y: 6, slot: 4 }, // Wide South left cap
-        { x: 3, y: 6, slot: 6 }, // Wide South right cap
-        { x: 9, y: 5, slot: 0 }, // Single South climb (S->N)
-      ];
-      for (const st of l1Stairs) {
-        ctx.drawImage(drawWoodStairsTile(st.slot), st.x * TILE_PX, st.y * TILE_PX);
-      }
-    }
-
     // 4. Optional Tier 2 stacked step reusing the exact same kit
     if (stepsCount === 2) {
       drawPlateauLayer(PLATEAU_L2, false);
-      if (showStairs) {
-        ctx.drawImage(drawWoodStairsTile(0), 4 * TILE_PX, 4 * TILE_PX); // South Tier 1->2
-        ctx.drawImage(drawWoodStairsTile(3), 5 * TILE_PX, 3 * TILE_PX); // East Tier 1->2
-      }
     }
 
-    // 5. Reference animated humans walking along stairs & terraces
-    if (showStairs) {
+    // 5. Reference animated humans patrolling on plateaus
+    if (showPathsAndHumans) {
       const maleWalk = HUMAN_SECTION.items.find((i) => i.name === 'human_male_walk_4x4');
       const femaleWalk = HUMAN_SECTION.items.find((i) => i.name === 'human_female_walk_4x4');
       const boyRoam = HUMAN_SECTION.items.find((i) => i.name === 'human_boy_roam_4x4');
 
-      // Animated climb progression across stair spans
-      const climbPhase = (frame % 16) / 16;
+      const walkPhase = (frame % 16) / 16;
       const maleSprite = maleWalk?.fn(frame % 16, Math.floor((frame % 16) / 4), frame % 4);
       const femaleSprite = femaleWalk?.fn((frame + 4) % 16, Math.floor(((frame + 4) % 16) / 4), (frame + 4) % 4);
       const boySprite = boyRoam?.fn((frame + 8) % 16, Math.floor(((frame + 8) % 16) / 4), (frame + 8) % 4);
 
       const actors: Array<{ sprite?: HTMLCanvasElement; footX: number; footY: number }> = [
-        // Female crossing West stair (tx=1, ty=3) onto terrace
+        // Female patrolling East plateau terrace
         {
           sprite: femaleSprite,
-          footX: Math.round(14 + climbPhase * 12),
-          footY: 56 - Math.round(climbPhase * 2),
+          footX: Math.round(136 + Math.sin(walkPhase * Math.PI * 2) * 10),
+          footY: 56,
         },
-        // Boy patrolling near North/Tier-2 terrace
+        // Boy patrolling upper plateau
         {
           sprite: boySprite,
-          footX: Math.round(78 + Math.sin(climbPhase * Math.PI * 2) * 5),
+          footX: Math.round(62 + Math.cos(walkPhase * Math.PI * 2) * 8),
           footY: stepsCount === 2 ? 56 : 48,
         },
-        // Male climbing single South stair (tx=9, ty=5) from path onto terrace
+        // Male patrolling South-West plateau
         {
           sprite: maleSprite,
-          footX: 152,
-          footY: Math.round(98 - climbPhase * 12),
+          footX: Math.round(52 + Math.sin(walkPhase * Math.PI * 2) * 10),
+          footY: 90,
         },
       ];
 
@@ -368,7 +360,7 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
         }
       }
     }
-  }, [biome, elevation, edgeStyle, baseLayer, hillShading, showStairs, stepsCount, frame, rawW, rawH]);
+  }, [biome, elevation, effectiveEdgeStyle, baseLayer, hillShading, showPathsAndHumans, stepsCount, frame, rawW, rawH]);
 
   useEffect(() => {
     const ov = overlayRef.current;
@@ -445,7 +437,12 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
             <button
               key={opt.id}
               type="button"
-              onClick={() => setBiome(opt.id)}
+              onClick={() => {
+                setBiome(opt.id);
+                if (opt.id === 'mountain' || opt.id === 'mountain_snow') {
+                  setEdgeStyle('rounded');
+                }
+              }}
               className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 biome === opt.id
                   ? 'bg-[#2a3347] text-white'
@@ -487,7 +484,7 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
             type="button"
             onClick={() => setEdgeStyle('rounded')}
             className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              edgeStyle === 'rounded'
+              effectiveEdgeStyle === 'rounded'
                 ? 'bg-[#2a3347] text-white'
                 : 'text-[#98a4be] hover:text-white'
             }`}
@@ -496,11 +493,19 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
           </button>
           <button
             type="button"
+            disabled={isMountainBiome}
+            title={
+              isMountainBiome
+                ? 'Mountain uses 60° tall rounded cliff edges only'
+                : undefined
+            }
             onClick={() => setEdgeStyle('terrace')}
-            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              edgeStyle === 'terrace'
-                ? 'bg-[#2a3347] text-white'
-                : 'text-[#98a4be] hover:text-white'
+            className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+              isMountainBiome
+                ? 'text-[#5c6782] opacity-50 cursor-not-allowed'
+                : effectiveEdgeStyle === 'terrace'
+                ? 'bg-[#2a3347] text-white cursor-pointer'
+                : 'text-[#98a4be] hover:text-white cursor-pointer'
             }`}
           >
             Terrace Earth
@@ -538,15 +543,15 @@ export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 
 
         <button
           type="button"
-          aria-pressed={showStairs}
-          onClick={() => setShowStairs((v) => !v)}
+          aria-pressed={showPathsAndHumans}
+          onClick={() => setShowPathsAndHumans((v) => !v)}
           className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            showStairs
+            showPathsAndHumans
               ? 'bg-[#24422a] text-[#8ee69c] border-[#3c7046]'
               : 'bg-[#131720] text-[#98a4be] border-[#262e40] hover:text-white'
           }`}
         >
-          Wood Stairs &amp; Humans: {showStairs ? 'On' : 'Off'}
+          Paths &amp; Humans: {showPathsAndHumans ? 'On' : 'Off'}
         </button>
 
         <button

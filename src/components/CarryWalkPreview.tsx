@@ -18,7 +18,7 @@ export const CarryWalkPreview: React.FC<CarryWalkPreviewProps> = ({
   backdrop,
 }) => {
   const [frame, setFrame] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [attachBundle, setAttachBundle] = useState<boolean>(true);
   const [compareWalk, setCompareWalk] = useState<boolean>(true);
   const [mirrored, setMirrored] = useState<boolean>(false);

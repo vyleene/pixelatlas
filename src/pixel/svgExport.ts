@@ -318,11 +318,13 @@ function buildCategoryVariations(
   ) {
     const biomeLabels: Record<BiomeId, string> = {
       plains: 'Plains Grass & Earth',
+      birch: 'Birch Woods & Loam',
       savanna: 'Savanna & Dry Soil',
       desert: 'Desert & Sandstone',
       beach: 'Beach & Coastal Sand',
       snow: 'Tundra & Muted Earth',
       mountain: 'Mountain Rock & Cliff',
+      mountain_snow: 'Mountain Snow & Cliff',
     };
     const elevLabels: Record<ElevationTier, string> = {
       low: 'Low Elevation (Lighter)',
@@ -342,7 +344,7 @@ function buildCategoryVariations(
     };
 
     const allCombos = (
-      ['plains', 'savanna', 'desert', 'beach', 'snow', 'mountain'] as BiomeId[]
+      ['plains', 'birch', 'savanna', 'desert', 'beach', 'snow', 'mountain', 'mountain_snow'] as BiomeId[]
     ).flatMap((b) =>
       (['low', 'normal', 'high'] as ElevationTier[]).map((e) =>
         toKeyLists(b, e)
@@ -390,7 +392,7 @@ function buildCategoryVariations(
       });
 
       const biomePresets: SvgVariationPreset[] = (
-        ['plains', 'savanna', 'desert', 'beach', 'snow', 'mountain'] as BiomeId[]
+        ['plains', 'birch', 'savanna', 'desert', 'beach', 'snow', 'mountain', 'mountain_snow'] as BiomeId[]
       ).map((b) => {
         const target = toKeyLists(b, src.elevation);
         return {
@@ -746,10 +748,7 @@ function buildCategoryVariations(
     }
   }
 
-  if (
-    assetName.startsWith('res_wood') ||
-    assetName.startsWith('terrain_wood_stairs')
-  ) {
+  if (assetName.startsWith('res_wood')) {
     const srcKeys = ['#4f311f', '#734a30', '#996745', '#cca06c', '#edd09d'];
     if (srcKeys.some((h) => varsByHex.has(h))) {
       const mk = (target: string[]) => {
@@ -872,6 +871,7 @@ export function canvasToSvg(
     assetName.startsWith('prop_') ||
     assetName.startsWith('shelter_') ||
     assetName.startsWith('house_') ||
+    assetName.startsWith('town_hall_') ||
     assetName.startsWith('fence_') ||
     assetName.startsWith('campfire_') ||
     assetName.startsWith('terrain_tilled_') ||

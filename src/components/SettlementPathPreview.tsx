@@ -53,6 +53,7 @@ function resolvePathIndex(grid: number[][], tx: number, ty: number): number {
 
 const BIOME_TABS: Array<{ id: PathBiomeId; groundBiome: BiomeId; label: string }> = [
   { id: 'plains', groundBiome: 'plains', label: 'Plains' },
+  { id: 'birch', groundBiome: 'birch', label: 'Birch' },
   { id: 'savanna', groundBiome: 'savanna', label: 'Savanna' },
   { id: 'tundra', groundBiome: 'snow', label: 'Tundra' },
 ];
@@ -157,7 +158,7 @@ export const SettlementPathPreview: React.FC<SettlementPathPreviewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-[#e6ebf5]">
-            Settlement Path Network Preview (Plains, Savanna &amp; Tundra · 16×16)
+            Settlement Path Network Preview (Plains, Birch, Savanna &amp; Tundra · 16×16)
           </h3>
           <p className="text-xs text-[#94a0b8]">
             Autotiled village footpaths connecting the stone-footed house, timber

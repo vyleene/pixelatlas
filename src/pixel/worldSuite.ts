@@ -594,7 +594,15 @@ function addSoftPatches(g: PixelGrid, colA: RGBA, colB: RGBA, seed: number) {
   }
 }
 
-export type BiomeId = 'plains' | 'savanna' | 'desert' | 'beach' | 'snow' | 'mountain';
+export type BiomeId =
+  | 'plains'
+  | 'birch'
+  | 'savanna'
+  | 'desert'
+  | 'beach'
+  | 'snow'
+  | 'mountain'
+  | 'mountain_snow';
 export type ElevationTier = 'low' | 'normal' | 'high';
 
 export interface TerrainHexPalette {
@@ -646,6 +654,41 @@ export const TERRAIN_ELEVATION_HEX_PRESETS: Record<
       earthLit: '#754b30',
       earthMid: '#52321e',
       earthDark: '#361f12',
+    },
+  },
+  birch: {
+    low: {
+      base: '#5fc486',
+      sub: '#54b87a',
+      litPatch: '#6ed194',
+      dark: '#3f9c63',
+      lit: '#82e0a5',
+      lipDeep: '#2e7d4d',
+      earthLit: '#966e56',
+      earthMid: '#73503d',
+      earthDark: '#4f3527',
+    },
+    normal: {
+      base: '#4aad70',
+      sub: '#429e65',
+      litPatch: '#57ba7d',
+      dark: '#328250',
+      lit: '#69cc8f',
+      lipDeep: '#23633b',
+      earthLit: '#805b45',
+      earthMid: '#5e402f',
+      earthDark: '#3e281d',
+    },
+    high: {
+      base: '#398f5a',
+      sub: '#328050',
+      litPatch: '#449c66',
+      dark: '#25693f',
+      lit: '#52ad75',
+      lipDeep: '#194d2c',
+      earthLit: '#694836',
+      earthMid: '#4a3123',
+      earthDark: '#2f1d14',
     },
   },
   savanna: {
@@ -823,6 +866,41 @@ export const TERRAIN_ELEVATION_HEX_PRESETS: Record<
       earthDark: '#1a1c20',
     },
   },
+  mountain_snow: {
+    low: {
+      base: '#eef5fc',
+      sub: '#d7e6f5',
+      litPatch: '#f7fbff',
+      dark: '#b4cce3',
+      lit: '#ffffff',
+      lipDeep: '#2e3138',
+      earthLit: '#5b6069',
+      earthMid: '#454952',
+      earthDark: '#2e3138',
+    },
+    normal: {
+      base: '#e4eef8',
+      sub: '#c9dced',
+      litPatch: '#f3f8ff',
+      dark: '#9db9d4',
+      lit: '#ffffff',
+      lipDeep: '#24272c',
+      earthLit: '#4b5059',
+      earthMid: '#373b42',
+      earthDark: '#24272c',
+    },
+    high: {
+      base: '#d2e2f0',
+      sub: '#b6cce0',
+      litPatch: '#e8f2fc',
+      dark: '#88a4c2',
+      lit: '#f7fbff',
+      lipDeep: '#1a1c20',
+      earthLit: '#3c4047',
+      earthMid: '#2a2d33',
+      earthDark: '#1a1c20',
+    },
+  },
 };
 
 function getGroundCorePalette(biome: BiomeId, elevation: ElevationTier = 'normal') {
@@ -840,6 +918,8 @@ function getGroundCorePalette(biome: BiomeId, elevation: ElevationTier = 'normal
 type GroundCorePal = ReturnType<typeof getGroundCorePalette>;
 
 const MOUNTAIN_MOSS = hex('#4d6142');
+const BIRCH_LEAF_GOLD = hex('#d4a13b');
+const BIRCH_LEAF_AMBER = hex('#bd6e33');
 
 function paintBiomeBase(
   g: PixelGrid,
@@ -851,16 +931,31 @@ function paintBiomeBase(
   g.fill(p.base);
   const biomeSaltMap: Record<BiomeId, number> = {
     plains: 11,
+    birch: 17,
     savanna: 23,
     desert: 37,
     beach: 41,
     snow: 53,
     mountain: 67,
+    mountain_snow: 79,
   };
   const biomeSalt = biomeSaltMap[biome];
   addSoftPatches(g, p.sub, p.litPatch, 1000 + idx * 73 + biomeSalt * 19);
 
-  if (biome === 'mountain') {
+  if (biome === 'birch') {
+    const rng = mulberry32(1600 + idx * 89);
+    // Quiet woodland moss flecks & sparse fallen golden/amber birch leaves in tile interiors
+    if (idx % 2 === 0) {
+      const lx = 4 + Math.floor(rng() * 8);
+      const ly = 4 + Math.floor(rng() * 8);
+      g.set(lx, ly, idx % 4 === 0 ? BIRCH_LEAF_GOLD : BIRCH_LEAF_AMBER);
+    }
+    if (idx % 5 === 2) {
+      const fx = 4 + Math.floor(rng() * 8);
+      const fy = 4 + Math.floor(rng() * 8);
+      g.set(fx, fy, p.dark);
+    }
+  } else if (biome === 'mountain') {
     const rng = mulberry32(2100 + idx * 97);
     // Craggy fractured stone speckles & rare highland moss flecks
     for (let i = 0; i < 6; i++) {
@@ -872,6 +967,20 @@ function paintBiomeBase(
       const mx = 2 + Math.floor(rng() * 11);
       const my = 2 + Math.floor(rng() * 11);
       g.set(mx, my, MOUNTAIN_MOSS);
+    }
+  } else if (biome === 'mountain_snow') {
+    const rng = mulberry32(2300 + idx * 103);
+    const rock = getGroundCorePalette('mountain', elevation);
+    // Wind-carved glacial shadow pockets & sparse exposed slate rock flecks
+    for (let i = 0; i < 5; i++) {
+      const sx = 2 + Math.floor(rng() * 12);
+      const sy = 2 + Math.floor(rng() * 12);
+      g.set(sx, sy, i % 2 === 0 ? p.lit : p.dark);
+    }
+    for (let i = 0; i < 3; i++) {
+      const rx = 3 + Math.floor(rng() * 10);
+      const ry = 3 + Math.floor(rng() * 10);
+      g.set(rx, ry, i === 0 ? rock.dark : rock.sub);
     }
   }
 }
@@ -1063,6 +1172,127 @@ function paintGroundElevationShadows(
   }
 }
 
+function paintSnowRockCrag(
+  g: PixelGrid,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  snow: GroundCorePal,
+  rock: GroundCorePal
+) {
+  // Drifted snow bank crowning a jagged dark-slate rock outcrop poking through snow
+  for (let x = x0; x < x0 + w; x++) {
+    const crestY = y0 + (x === x0 || x === x0 + w - 1 ? 1 : 0);
+    g.set(x, crestY - 1, snow.lit);
+    g.set(x, crestY, x === x0 ? snow.sub : snow.dark);
+  }
+  for (let dy = 1; dy <= h; dy++) {
+    for (let dx = 0; dx < w; dx++) {
+      const px = x0 + dx;
+      const py = y0 + dy;
+      if ((dx === 0 || dx === w - 1) && dy === h) continue;
+      g.set(
+        px,
+        py,
+        dy === 1
+          ? dx === 0
+            ? rock.base
+            : rock.dark
+          : dy === h
+          ? rock.lipDeep
+          : rock.dark
+      );
+    }
+  }
+}
+
+function paintMountainSnowGroundElevation(
+  g: PixelGrid,
+  snow: GroundCorePal,
+  rock: GroundCorePal,
+  variant: number
+) {
+  // Windswept alpine snowdrifts, glacial shadow folds & exposed dark mountain crags
+  switch (variant % 16) {
+    case 0:
+      paintSnowRockCrag(g, 3, 5, 4, 2, snow, rock);
+      paintSnowRockCrag(g, 9, 10, 4, 2, snow, rock);
+      break;
+    case 1:
+      // Exposed rocky slope pocket on left + crisp snow shelf
+      paintSnowRockCrag(g, 2, 4, 5, 3, snow, rock);
+      paintRockLedgeStep(g, 8, 9, 5, snow, 1);
+      break;
+    case 2:
+      // Heavy sunlit drift ridge with small dark rock tooth
+      paintRockLedgeStep(g, 4, 4, 7, snow, 2);
+      paintSnowRockCrag(g, 8, 10, 3, 2, snow, rock);
+      break;
+    case 3:
+      paintSnowRockCrag(g, 4, 4, 4, 2, snow, rock);
+      paintRockLedgeStep(g, 7, 10, 6, snow, 2);
+      break;
+    case 4:
+      // Craggy slate fissure cutting through snow cap
+      paintSnowRockCrag(g, 6, 4, 5, 2, snow, rock);
+      paintSnowRockCrag(g, 3, 10, 4, 2, snow, rock);
+      break;
+    case 5:
+      // Broad windswept snow bank with dual rock outcrops
+      for (let y = 3; y <= 11; y++) {
+        for (let x = 2; x <= 5; x++) {
+          g.set(x, y, x === 5 ? snow.sub : snow.dark);
+        }
+      }
+      paintSnowRockCrag(g, 7, 7, 5, 3, snow, rock);
+      break;
+    case 6:
+      paintSnowRockCrag(g, 4, 6, 5, 2, snow, rock);
+      paintRockLedgeStep(g, 8, 11, 4, snow, 1);
+      break;
+    case 7:
+      // Full-interior alpine ridge: balanced snowdrifts & dark crag crevices
+      paintSnowRockCrag(g, 3, 4, 4, 2, snow, rock);
+      paintRockLedgeStep(g, 7, 7, 5, snow, 2);
+      paintSnowRockCrag(g, 5, 11, 4, 2, snow, rock);
+      break;
+    case 8:
+      paintRockLedgeStep(g, 4, 5, 6, snow, 1);
+      paintSnowRockCrag(g, 7, 9, 5, 2, snow, rock);
+      break;
+    case 9:
+      paintSnowRockCrag(g, 8, 4, 4, 3, snow, rock);
+      paintSnowRockCrag(g, 3, 8, 5, 2, snow, rock);
+      break;
+    case 10:
+      paintSnowRockCrag(g, 4, 8, 6, 2, snow, rock);
+      paintRockLedgeStep(g, 7, 4, 5, snow, 1);
+      break;
+    case 11:
+      paintSnowRockCrag(g, 3, 5, 3, 2, snow, rock);
+      paintSnowRockCrag(g, 9, 5, 4, 2, snow, rock);
+      paintRockLedgeStep(g, 5, 11, 6, snow, 1);
+      break;
+    case 12:
+      paintRockLedgeStep(g, 3, 5, 7, snow, 2);
+      paintSnowRockCrag(g, 8, 10, 4, 2, snow, rock);
+      break;
+    case 13:
+      paintSnowRockCrag(g, 5, 4, 5, 3, snow, rock);
+      paintSnowRockCrag(g, 4, 10, 3, 2, snow, rock);
+      break;
+    case 14:
+      paintRockLedgeStep(g, 3, 4, 5, snow, 1);
+      paintSnowRockCrag(g, 7, 8, 5, 2, snow, rock);
+      break;
+    case 15:
+      paintSnowRockCrag(g, 4, 5, 4, 2, snow, rock);
+      paintRockLedgeStep(g, 6, 10, 6, snow, 2);
+      break;
+  }
+}
+
 function drawBiomeGroundVariant(
   biome: BiomeId,
   idx: number,
@@ -1074,6 +1304,8 @@ function drawBiomeGroundVariant(
   const p = getGroundCorePalette(biome, elevation);
   if (biome === 'mountain') {
     paintMountainGroundElevation(g, p, v);
+  } else if (biome === 'mountain_snow') {
+    paintMountainSnowGroundElevation(g, p, getGroundCorePalette('mountain', elevation), v);
   } else {
     paintGroundElevationShadows(g, p, v);
   }
@@ -1165,6 +1397,169 @@ export function inRoundedGroundField(
   return true;
 }
 
+export const MOUNTAIN_CLIFF_H = 7;
+
+export function inMountainRoundedTop(
+  conn: { n?: boolean; e?: boolean; s?: boolean; w?: boolean },
+  x: number,
+  y: number
+): boolean {
+  const xMin = conn.w ? -16 : 2;
+  const xMax = conn.e ? 31 : 13;
+  const yMin = conn.n ? -16 : 1;
+  const yMax = conn.s ? 31 : 6;
+  if (x < xMin || x > xMax || y < yMin || y > yMax) return false;
+
+  // 3px rounded rocky bevel on exposed corners so top plateau foreshortens cleanly into tall 60° cliffs
+  if (!conn.n && !conn.w) {
+    const dx = x - xMin;
+    const dy = y - yMin;
+    if (dx < 3 && dy < 3 && (3 - dx) ** 2 + (3 - dy) ** 2 >= 10) return false;
+  }
+  if (!conn.n && !conn.e) {
+    const dx = xMax - x;
+    const dy = y - yMin;
+    if (dx < 3 && dy < 3 && (3 - dx) ** 2 + (3 - dy) ** 2 >= 10) return false;
+  }
+  if (!conn.s && !conn.w) {
+    const dx = x - xMin;
+    const dy = yMax - y;
+    if (dx < 3 && dy < 3 && (3 - dx) ** 2 + (3 - dy) ** 2 >= 10) return false;
+  }
+  if (!conn.s && !conn.e) {
+    const dx = xMax - x;
+    const dy = yMax - y;
+    if (dx < 3 && dy < 3 && (3 - dx) ** 2 + (3 - dy) ** 2 >= 10) return false;
+  }
+  return true;
+}
+
+function paintMountainCliffWallPixel(
+  g: PixelGrid,
+  pal: ReturnType<typeof getTerracePalette>,
+  x: number,
+  y: number,
+  d: number,
+  isEastFlank: boolean,
+  isInnerRecess: boolean
+): void {
+  // Deterministic seamless vertical fissures (depends only on x mod 4/8 so horizontal tiles join cleanly)
+  const isFissure = x % 4 === 1;
+  const isMinorCrack = x % 8 === 6;
+
+  if (d === 1) {
+    // Immediate undercut shadow beneath sunlit plateau rim
+    g.set(
+      x,
+      y,
+      isEastFlank || isInnerRecess || isFissure ? pal.lipDeep : pal.lipDark
+    );
+  } else if (d === 2) {
+    // Upper protruding rock strata catching 60° overhead light
+    g.set(
+      x,
+      y,
+      isEastFlank
+        ? pal.earthDark
+        : isFissure
+        ? pal.lipDeep
+        : x % 3 === 0
+        ? pal.earthLit
+        : pal.earthMid
+    );
+  } else if (d === 3) {
+    // Mid-upper sheer cliff facets
+    g.set(
+      x,
+      y,
+      isEastFlank
+        ? y % 2 === 0
+          ? pal.earthDark
+          : pal.lipDeep
+        : isFissure
+        ? pal.earthDark
+        : x % 5 === 2
+        ? pal.earthLit
+        : pal.earthMid
+    );
+  } else if (d === 4) {
+    // Mid-cliff stepped ledge break emphasizing high elevation
+    g.set(
+      x,
+      y,
+      isEastFlank || isInnerRecess
+        ? pal.lipDeep
+        : x % 6 === 3
+        ? pal.earthMid
+        : pal.earthDark
+    );
+  } else if (d === 5) {
+    // Lower vertical rock columns
+    g.set(
+      x,
+      y,
+      isEastFlank
+        ? pal.lipDeep
+        : isFissure || isMinorCrack
+        ? pal.lipDeep
+        : x % 3 === 1
+        ? pal.earthMid
+        : pal.earthDark
+    );
+  } else if (d === 6) {
+    // Deep lower cliff shadow
+    g.set(
+      x,
+      y,
+      isEastFlank || isFissure
+        ? pal.lipDeep
+        : x % 4 === 0
+        ? pal.earthDark
+        : pal.lipDeep
+    );
+  } else {
+    // d === 7: Craggy cliff base footing
+    g.set(
+      x,
+      y,
+      isEastFlank ? pal.lipDeep : x % 3 === 1 ? pal.earthDark : pal.lipDeep
+    );
+  }
+}
+
+function paintMountainSnowCliffWallPixel(
+  g: PixelGrid,
+  pal: ReturnType<typeof getTerracePalette>,
+  x: number,
+  y: number,
+  d: number,
+  isEastFlank: boolean,
+  isInnerRecess: boolean
+): void {
+  // Deterministic x-only snow cap overhang thickness (0, 1, or 2px) so tiles join seamlessly
+  const xm = ((x % 16) + 16) % 16;
+  const snowLipDepth =
+    xm % 7 === 1 || xm % 5 === 3 ? 2 : xm % 4 === 2 ? 0 : 1;
+
+  if (!isEastFlank && !isInnerRecess && d <= snowLipDepth) {
+    // Scalloped snow-cap overhang clinging to top of dark slate cliff
+    if (d === 1 && snowLipDepth === 2) {
+      g.set(x, y, xm % 2 === 0 ? pal.topSub : pal.lipDark);
+    } else {
+      g.set(x, y, xm % 3 === 0 ? pal.topSub : pal.lipDark);
+    }
+    return;
+  }
+
+  if (!isEastFlank && !isInnerRecess && d === snowLipDepth + 1) {
+    // Crisp dark slate undercut shadow right underneath the overhanging snow drift
+    g.set(x, y, pal.lipDeep);
+    return;
+  }
+
+  paintMountainCliffWallPixel(g, pal, x, y, d, isEastFlank, isInnerRecess);
+}
+
 export function drawRoundedGroundEdgeTile(
   biome: BiomeId,
   idx: number,
@@ -1184,28 +1579,139 @@ export function drawRoundedGroundEdgeTile(
     return [tex.data[k], tex.data[k + 1], tex.data[k + 2], tex.data[k + 3]];
   };
 
-  const isMountain = biome === 'mountain';
-  // Darker extended cast shadows when rendered over water or for high-elevation mountain cliffs
-  const castSouth1: RGBA = overWater
-    ? [10, 18, 32, 168]
-    : isMountain
-    ? [10, 12, 16, 152]
-    : [12, 18, 10, 118];
-  const castSouth2: RGBA = overWater
-    ? [10, 18, 32, 92]
-    : isMountain
-    ? [10, 12, 16, 68]
-    : [12, 18, 10, 44];
-  const castEast1: RGBA = overWater
-    ? [10, 18, 32, 64]
-    : isMountain
-    ? [10, 12, 16, 52]
-    : [12, 18, 10, 32];
-  const castEast2: RGBA = overWater
-    ? [10, 18, 32, 22]
-    : isMountain
-    ? [10, 12, 16, 20]
-    : [12, 18, 10, 10];
+  if (biome === 'mountain' || biome === 'mountain_snow') {
+    const isSnowCap = biome === 'mountain_snow';
+    const pal = getTerracePalette(biome, elevation);
+    const castSouth1: RGBA = overWater
+      ? [10, 18, 32, 188]
+      : [10, 12, 16, 168];
+    const castSouth2: RGBA = overWater
+      ? [10, 18, 32, 98]
+      : [10, 12, 16, 76];
+    const castEast1: RGBA = overWater
+      ? [10, 18, 32, 86]
+      : [10, 12, 16, 72];
+    const castEast2: RGBA = overWater
+      ? [10, 18, 32, 34]
+      : [10, 12, 16, 28];
+
+    const cliffDist = (x: number, y: number): number => {
+      if (inMountainRoundedTop(conn, x, y)) return 0;
+      for (let d = 1; d <= MOUNTAIN_CLIFF_H; d++) {
+        if (inMountainRoundedTop(conn, x, y - d)) return d;
+      }
+      return 0;
+    };
+
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        if (inMountainRoundedTop(conn, x, y)) {
+          const hasN1 = inMountainRoundedTop(conn, x, y - 1);
+          const hasS1 = inMountainRoundedTop(conn, x, y + 1);
+          const hasS2 = inMountainRoundedTop(conn, x, y + 2);
+          const hasW1 = inMountainRoundedTop(conn, x - 1, y);
+          const hasE1 = inMountainRoundedTop(conn, x + 1, y);
+          const hasE2 = inMountainRoundedTop(conn, x + 2, y);
+
+          if (!hasS1) {
+            // Sunlit jagged 60° cliff crest lip (shaded along east-turning curve)
+            if (!hasE1 && hasN1 && !conn.e && x >= 11) {
+              g.set(x, y, pal.lipDark);
+            } else if (isSnowCap && x % 4 === 2) {
+              // Brief slate crag notch breaking the south snow crest
+              g.set(x, y, pal.earthLit);
+            } else {
+              g.set(x, y, x % 5 === 2 ? pal.topQuiet : pal.lipLit);
+            }
+          } else if (!hasE1 && hasN1) {
+            // Shaded east slope outer rim
+            g.set(
+              x,
+              y,
+              isSnowCap
+                ? y % 3 === 1
+                  ? pal.lipDark
+                  : pal.topSub
+                : y % 3 === 1
+                ? pal.lipDeep
+                : pal.lipDark
+            );
+          } else if (!hasN1 || !hasW1) {
+            // Sunlit north & west plateau rims
+            g.set(x, y, (x + y) % 5 === 2 ? pal.topQuiet : pal.lipLit);
+          } else if (!hasE2) {
+            // Inner east slope bevel
+            g.set(x, y, y % 4 === 2 ? pal.lipDark : pal.topSub);
+          } else if (!hasS2) {
+            // 1px plateau crest transition band behind cliff rim
+            g.set(x, y, x % 4 === 1 ? pal.topQuiet : readTex(x, y));
+          } else {
+            g.set(x, y, readTex(x, y));
+          }
+          continue;
+        }
+
+        const d = cliffDist(x, y);
+        if (d > 0) {
+          // Curved East-facing cliff flank turns away from NW light
+          const isEastFlank =
+            !conn.e &&
+            x >= 11 &&
+            !inMountainRoundedTop(conn, x + 1, y - d) &&
+            !inMountainRoundedTop(conn, x + 1, y);
+          if (isSnowCap) {
+            paintMountainSnowCliffWallPixel(g, pal, x, y, d, isEastFlank, false);
+          } else {
+            paintMountainCliffWallPixel(g, pal, x, y, d, isEastFlank, false);
+          }
+          continue;
+        }
+
+        // Ground cast shadow below the 7px cliff wall and off the shaded East flank
+        const above1 =
+          inMountainRoundedTop(conn, x, y - 1) || cliffDist(x, y - 1) > 0;
+        const above2 =
+          inMountainRoundedTop(conn, x, y - 2) || cliffDist(x, y - 2) > 0;
+        const left1 =
+          inMountainRoundedTop(conn, x - 1, y) || cliffDist(x - 1, y) > 0;
+        const left2 =
+          inMountainRoundedTop(conn, x - 2, y) || cliffDist(x - 2, y) > 0;
+        const diagNW =
+          inMountainRoundedTop(conn, x - 1, y - 1) ||
+          cliffDist(x - 1, y - 1) > 0;
+
+        if (above1) {
+          g.set(x, y, castSouth1);
+        } else if (above2) {
+          g.set(x, y, castSouth2);
+        } else if (left1 || (overWater && diagNW)) {
+          g.set(x, y, castEast1);
+        } else if (left2) {
+          g.set(x, y, castEast2);
+        }
+      }
+    }
+
+    if (idx === 7) {
+      if (isSnowCap) {
+        paintMountainSnowGroundElevation(
+          g,
+          p,
+          getGroundCorePalette('mountain', elevation),
+          7
+        );
+      } else {
+        paintMountainGroundElevation(g, p, 7);
+      }
+    }
+    return g.toCanvas();
+  }
+
+  // Darker extended cast shadows when rendered over water
+  const castSouth1: RGBA = overWater ? [10, 18, 32, 168] : [12, 18, 10, 118];
+  const castSouth2: RGBA = overWater ? [10, 18, 32, 92] : [12, 18, 10, 44];
+  const castEast1: RGBA = overWater ? [10, 18, 32, 64] : [12, 18, 10, 32];
+  const castEast2: RGBA = overWater ? [10, 18, 32, 22] : [12, 18, 10, 10];
 
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
@@ -1235,7 +1741,6 @@ export function drawRoundedGroundEdgeTile(
       const hasS1 = inRoundedGroundField(conn, x, y + 1);
       const hasS2 = inRoundedGroundField(conn, x, y + 2);
       const hasS3 = inRoundedGroundField(conn, x, y + 3);
-      const hasS4 = inRoundedGroundField(conn, x, y + 4);
       const hasN1 = inRoundedGroundField(conn, x, y - 1);
       const hasW1 = inRoundedGroundField(conn, x - 1, y);
       const hasE1 = inRoundedGroundField(conn, x + 1, y);
@@ -1243,21 +1748,7 @@ export function drawRoundedGroundEdgeTile(
       const isCornerNW = !hasN1 && !hasW1;
       const isEastEdgeLine = !hasE1 && (hasN1 || x >= 13);
 
-      if (isMountain) {
-        if (!hasS1) {
-          g.set(x, y, x % 3 === 1 ? p.lipDeep : p.dark);
-        } else if (!hasS2 || !hasS3) {
-          g.set(x, y, (x + y) % 4 === 1 ? p.lipDeep : p.dark);
-        } else if (!hasS4) {
-          g.set(x, y, x % 4 === 2 ? p.lit : p.sub);
-        } else if (isEastEdgeLine) {
-          g.set(x, y, y % 3 === 1 ? p.dark : p.sub);
-        } else if (!hasN1 || !hasW1) {
-          g.set(x, y, !hasE1 && !isCornerNW ? readTex(x, y) : p.lit);
-        } else {
-          g.set(x, y, readTex(x, y));
-        }
-      } else if (!hasS1 || !hasS2) {
+      if (!hasS1 || !hasS2) {
         // Bold 2px dark south ledge drop
         g.set(x, y, p.dark);
       } else if (isEastEdgeLine) {
@@ -1277,11 +1768,7 @@ export function drawRoundedGroundEdgeTile(
 
   // Subtle elevation shadow cue on full interior tile without height silhouettes
   if (idx === 7) {
-    if (isMountain) {
-      paintMountainGroundElevation(g, p, 7);
-    } else {
-      drawGroundSlopeShadow(g, 6, 8, 4, p, 0);
-    }
+    drawGroundSlopeShadow(g, 6, 8, 4, p, 0);
   }
 
   return g.toCanvas();
@@ -1299,9 +1786,100 @@ export function drawRoundedGroundNotchTile(
   const v = varIdx % 16;
   const overWater = Boolean(options?.overWater);
   paintBiomeBase(g, biome, v, elevation);
-  paintGroundElevationShadows(g, p, v);
+  if (biome === 'mountain') {
+    paintMountainGroundElevation(g, p, v);
+  } else if (biome === 'mountain_snow') {
+    paintMountainSnowGroundElevation(g, p, getGroundCorePalette('mountain', elevation), v);
+  } else {
+    paintGroundElevationShadows(g, p, v);
+  }
 
   const clear: RGBA = [0, 0, 0, 0];
+  if (biome === 'mountain' || biome === 'mountain_snow') {
+    const isSnowCap = biome === 'mountain_snow';
+    const pal = getTerracePalette(biome, elevation);
+    const paintCliff = isSnowCap
+      ? paintMountainSnowCliffWallPixel
+      : paintMountainCliffWallPixel;
+    const castSouth1: RGBA = overWater
+      ? [10, 18, 32, 188]
+      : [10, 12, 16, 168];
+    const castSouth2: RGBA = overWater
+      ? [10, 18, 32, 98]
+      : [10, 12, 16, 76];
+    const castEast1: RGBA = overWater
+      ? [10, 18, 32, 86]
+      : [10, 12, 16, 72];
+    const castEast2: RGBA = overWater
+      ? [10, 18, 32, 34]
+      : [10, 12, 16, 28];
+
+    if (notch === 'nw') {
+      g.set(0, 0, clear);
+      g.set(1, 0, clear);
+      g.set(2, 0, pal.lipLit);
+      g.set(0, 1, pal.lipLit);
+      g.set(1, 1, pal.lipLit);
+      g.set(2, 1, pal.lipLit);
+    } else if (notch === 'ne') {
+      g.set(14, 0, castEast1);
+      g.set(15, 0, castEast2);
+      g.set(13, 0, pal.lipDark);
+      g.set(13, 1, pal.lipDark);
+      g.set(14, 1, pal.lipLit);
+      g.set(15, 1, pal.lipLit);
+    } else if (notch === 'sw') {
+      // Top plateau row 6 meets South Edge crest; rows 7..13 match 7px vertical cliff at x=0..1
+      g.set(0, 6, pal.lipLit);
+      g.set(1, 6, pal.lipLit);
+      g.set(2, 6, pal.lipLit);
+      for (let d = 1; d <= MOUNTAIN_CLIFF_H; d++) {
+        const yy = 6 + d;
+        paintCliff(g, pal, 0, yy, d, false, false);
+        paintCliff(g, pal, 1, yy, d, false, true);
+        // Sunlit west inner cliff rim along x=2..3
+        g.set(2, yy, yy % 4 === 2 ? pal.topQuiet : pal.lipLit);
+      }
+      g.set(0, 14, castSouth1);
+      g.set(1, 14, castSouth1);
+      g.set(0, 15, castSouth2);
+      g.set(1, 15, castSouth2);
+      g.set(2, 14, pal.lipLit);
+      g.set(2, 15, pal.lipLit);
+    } else {
+      // notch === 'se': matches South Edge on right (x=14..15) and shaded East Edge below (x=12..13)
+      g.set(14, 6, pal.lipLit);
+      g.set(15, 6, pal.lipLit);
+      g.set(13, 6, pal.lipDark);
+      for (let d = 1; d <= MOUNTAIN_CLIFF_H; d++) {
+        const yy = 6 + d;
+        g.set(12, yy, yy % 4 === 2 ? pal.lipDark : pal.topSub);
+        g.set(
+          13,
+          yy,
+          isSnowCap
+            ? yy % 3 === 1
+              ? pal.lipDark
+              : pal.topSub
+            : yy % 3 === 1
+            ? pal.lipDeep
+            : pal.lipDark
+        );
+        paintCliff(g, pal, 14, yy, d, false, true);
+        paintCliff(g, pal, 15, yy, d, false, false);
+      }
+      g.set(12, 14, pal.topSub);
+      g.set(12, 15, pal.topSub);
+      g.set(13, 14, pal.lipDark);
+      g.set(13, 15, pal.lipDark);
+      g.set(14, 14, castSouth1);
+      g.set(15, 14, castSouth1);
+      g.set(14, 15, castSouth2);
+      g.set(15, 15, castSouth2);
+    }
+    return g.toCanvas();
+  }
+
   const castSouth1: RGBA = overWater ? [10, 18, 32, 168] : [12, 18, 10, 118];
   const castSouth2: RGBA = overWater ? [10, 18, 32, 92] : [12, 18, 10, 44];
   const castEast1: RGBA = overWater ? [10, 18, 32, 64] : [12, 18, 10, 32];
@@ -1865,11 +2443,11 @@ export function drawRoundedTilledEdgeTile(idx: number): HTMLCanvasElement {
 }
 
 // =============================================================================
-// SETTLEMENT PATH TILES (Plains, Savanna, Tundra — 16x16 4x4 Autotile Kits)
+// SETTLEMENT PATH TILES (Plains, Birch, Savanna, Tundra — 16x16 4x4 Autotile Kits)
 // Connects houses, shelters, campfires, and farms across village footprints.
 // =============================================================================
 
-export type PathBiomeId = 'plains' | 'savanna' | 'tundra';
+export type PathBiomeId = 'plains' | 'birch' | 'savanna' | 'tundra';
 
 export const PATH_FRAME_LABELS: string[] = [
   '00 Isolated Pad',
@@ -1919,6 +2497,16 @@ const PATH_BIOME_PALS: Record<
     stoneMid: hex('#8994ad'),
     stoneDark: hex('#5b6478'),
     feather: [48, 72, 26, 92],
+  },
+  birch: {
+    treadLit: hex('#916b52'),
+    treadMid: hex('#785540'),
+    treadSub: hex('#614231'),
+    borderDark: hex('#422a1e'),
+    stoneLit: hex('#dfd9cc'),
+    stoneMid: hex('#ada79c'),
+    stoneDark: hex('#787269'),
+    feather: [35, 99, 59, 92],
   },
   savanna: {
     treadLit: hex('#cf9559'),
@@ -1977,7 +2565,8 @@ export function drawSettlementPathTile(
   const g = new PixelGrid(16, 16);
   const p = PATH_BIOME_PALS[biome];
   const conn = ROUNDED_EDGE_CONNECTIONS[idx] ?? {};
-  const biomeSalt = biome === 'plains' ? 17 : biome === 'savanna' ? 43 : 71;
+  const biomeSalt =
+    biome === 'plains' ? 17 : biome === 'birch' ? 29 : biome === 'savanna' ? 43 : 71;
   const rng = mulberry32(6200 + idx * 131 + biomeSalt * 29);
 
   // 1. Base path silhouette, directional cross-section wear, and grass/snow contact feather
@@ -2118,443 +2707,19 @@ export function drawSettlementPathTile(
         g.set(fx, fy, i % 2 === 0 ? p.treadSub : p.treadLit);
       }
     }
+    // Sparse fallen golden/amber birch leaf specks along woodland path shoulders
+    if (biome === 'birch') {
+      for (let i = 0; i < 2; i++) {
+        const lx = 3 + Math.floor(rng() * 10);
+        const ly = 3 + Math.floor(rng() * 10);
+        if (canPlaceStoneAt(lx, ly, 1, 1, false)) {
+          g.set(lx, ly, (idx + i) % 2 === 0 ? BIRCH_LEAF_GOLD : BIRCH_LEAF_AMBER);
+        }
+      }
+    }
   }
 
   return g.toCanvas();
-}
-
-// =============================================================================
-// TOP-DOWN WOOD STAIRS FOR TERRACE & GROUND CONNECTIONS (16x16 · 4x4 Kit)
-// ~60° top-down front-oblique oak planks, vertical risers, handrails & posts.
-// Designed to bridge both Terrace Earth (4px cliff) & Rounded Edges (2px lip)
-// cleanly while aligning to 12px Settlement Paths (x=2..13 / y=2..13).
-// =============================================================================
-
-export const WOOD_STAIRS_FRAME_LABELS: string[] = [
-  '00 South Climb (S→N)',
-  '01 North Climb (N→S)',
-  '02 West Climb (W→E)',
-  '03 East Climb (E→W)',
-  '04 South Wide — Left Cap',
-  '05 South Wide — Center Span',
-  '06 South Wide — Right Cap',
-  '07 South Open (No Rails)',
-  '08 North Wide — Left Cap',
-  '09 North Wide — Center Span',
-  '10 North Wide — Right Cap',
-  '11 North Open (No Rails)',
-  '12 West Open (No Rails)',
-  '13 East Open (No Rails)',
-  '14 Wood Boardwalk (W–E)',
-  '15 Wood Boardwalk (N–S)',
-];
-
-export const WOOD_STAIRS_ROW_SUMMARY: string[] = [
-  '00–03 Single: S, N, W, E',
-  '04–07 South Wide & Open',
-  '08–11 North Wide & Open',
-  '12–15 W/E Open & Walks',
-];
-
-const WOOD_STAIR_PAL = {
-  outline: hex('#1f1510'),
-  riserShadow: hex('#3b2416'),
-  barkDark: hex('#4f311f'),
-  barkMid: hex('#734a30'),
-  barkLit: hex('#996745'),
-  plankDark: hex('#9e744b'),
-  plankMid: hex('#cca06c'),
-  plankLit: hex('#edd09d'),
-  shadowMain: [12, 18, 10, 96] as RGBA,
-  shadowSoft: [12, 18, 10, 48] as RGBA,
-};
-
-function drawSouthStairsVariant(
-  out: PixelGrid,
-  fg: PixelGrid,
-  xStart: number,
-  xEnd: number,
-  leftRail: boolean,
-  rightRail: boolean
-): void {
-  const c = WOOD_STAIR_PAL;
-  const treadX0 = leftRail ? xStart + 1 : xStart;
-  const treadX1 = rightRail ? xEnd - 1 : xEnd;
-
-  // 4 stepped 60° oak treads ascending South→North (y=2..13, 2px plank + 1px riser)
-  const stepTops = [2, 5, 8, 11];
-  stepTops.forEach((sy, sIdx) => {
-    for (let x = treadX0; x <= treadX1; x++) {
-      const plankSeam = (x + sIdx * 3) % 5 === 2;
-      const plankGrain = (x + sIdx * 2) % 4 === 1;
-      // Top bevel highlight + mid plank tread + front vertical riser face
-      fg.set(x, sy, plankSeam ? c.plankMid : c.plankLit);
-      fg.set(x, sy + 1, plankSeam ? c.plankDark : plankGrain ? c.plankLit : c.plankMid);
-      fg.set(x, sy + 2, sIdx === 3 ? c.riserShadow : c.barkDark);
-    }
-  });
-
-  // Left & Right 60° sloped handrails + top/bottom newel posts
-  const drawRail = (rx: number, isRight: boolean) => {
-    // Top newel post anchored on plateau (y=1..4)
-    fg.set(rx, 1, c.plankLit);
-    fg.set(rx, 2, isRight ? c.barkMid : c.barkLit);
-    fg.set(rx, 3, isRight ? c.barkDark : c.barkMid);
-    fg.set(rx, 4, c.barkMid);
-
-    // Sloped stringer beam bridging cliff face (y=5..10)
-    for (let y = 5; y <= 10; y++) {
-      const col = isRight
-        ? y % 3 === 1
-          ? c.barkDark
-          : c.barkMid
-        : y % 3 === 2
-        ? c.barkMid
-        : c.barkLit;
-      fg.set(rx, y, col);
-    }
-
-    // Bottom newel post grounded at cliff base (y=11..14)
-    fg.set(rx, 11, c.plankLit);
-    fg.set(rx, 12, isRight ? c.barkMid : c.barkLit);
-    fg.set(rx, 13, isRight ? c.barkDark : c.barkMid);
-    fg.set(rx, 14, c.barkDark);
-  };
-
-  if (leftRail) drawRail(xStart, false);
-  if (rightRail) drawRail(xEnd, true);
-
-  // Ground-contact shadow below bottom riser & cast shadow to the East
-  const shX0 = Math.max(0, treadX0);
-  const shX1 = Math.min(15, treadX1);
-  for (let x = shX0; x <= shX1; x++) {
-    out.set(x, 14, c.shadowMain);
-    out.set(x, 15, c.shadowSoft);
-  }
-  if (rightRail && xEnd + 2 <= 15) {
-    for (let y = 3; y <= 14; y++) {
-      out.set(xEnd + 2, y, c.shadowSoft);
-    }
-  }
-}
-
-function drawNorthStairsVariant(
-  out: PixelGrid,
-  fg: PixelGrid,
-  xStart: number,
-  xEnd: number,
-  leftRail: boolean,
-  rightRail: boolean
-): void {
-  const c = WOOD_STAIR_PAL;
-  const treadX0 = leftRail ? xStart + 1 : xStart;
-  const treadX1 = rightRail ? xEnd - 1 : xEnd;
-
-  // Climbing North→South onto plateau (low at top y=2, high at bottom y=13):
-  // Risers face away from camera, so treads step brighter/forward toward plateau lip.
-  const stepTops = [2, 5, 8, 11];
-  stepTops.forEach((sy, sIdx) => {
-    for (let x = treadX0; x <= treadX1; x++) {
-      const plankSeam = (x + sIdx * 3) % 5 === 2;
-      const isLowest = sIdx === 0;
-      const isHighest = sIdx === 3;
-      fg.set(x, sy, isLowest ? c.plankDark : plankSeam ? c.plankDark : c.plankMid);
-      fg.set(
-        x,
-        sy + 1,
-        isHighest ? c.plankLit : plankSeam ? c.plankMid : isLowest ? c.plankMid : c.plankLit
-      );
-      fg.set(x, sy + 2, isHighest ? c.plankDark : c.barkDark);
-    }
-  });
-
-  const drawRail = (rx: number, isRight: boolean) => {
-    // Tall lower-ground North entry post rising vertically from y=5 up to y=1
-    fg.set(rx, 1, c.plankLit);
-    fg.set(rx, 2, isRight ? c.barkMid : c.barkLit);
-    fg.set(rx, 3, isRight ? c.barkDark : c.barkMid);
-    fg.set(rx, 4, isRight ? c.barkDark : c.barkMid);
-    fg.set(rx, 5, c.barkLit);
-
-    // Rising handrail up to plateau landing
-    for (let y = 6; y <= 10; y++) {
-      fg.set(rx, y, isRight ? c.barkMid : c.barkLit);
-    }
-
-    // Plateau landing post (y=11..13)
-    fg.set(rx, 11, c.plankLit);
-    fg.set(rx, 12, isRight ? c.barkMid : c.barkLit);
-    fg.set(rx, 13, c.barkDark);
-  };
-
-  if (leftRail) drawRail(xStart, false);
-  if (rightRail) drawRail(xEnd, true);
-
-  // Subtle North entry cast shadow & East drop shadow
-  for (let x = Math.max(0, treadX0); x <= Math.min(15, treadX1); x++) {
-    out.set(x, 1, c.shadowSoft);
-  }
-  if (rightRail && xEnd + 2 <= 15) {
-    for (let y = 2; y <= 13; y++) {
-      out.set(xEnd + 2, y, c.shadowSoft);
-    }
-  }
-}
-
-function drawWestStairsVariant(
-  out: PixelGrid,
-  fg: PixelGrid,
-  hasRails: boolean
-): void {
-  const c = WOOD_STAIR_PAL;
-  const stepXs = [2, 5, 8, 11];
-
-  if (hasRails) {
-    // Treads inside rails (y=4..10) climbing Left (x=2) → Right (x=13)
-    stepXs.forEach((sx, sIdx) => {
-      // Gently slope tread band upward 1px on upper East side for 60° incline feel
-      const yTop = sIdx >= 2 ? 3 : 4;
-      const yBot = sIdx >= 2 ? 9 : 10;
-      for (let y = yTop; y <= yBot; y++) {
-        const grain = (y + sIdx * 2) % 3 === 1;
-        fg.set(sx, y, sIdx === 0 ? c.riserShadow : c.barkDark);
-        fg.set(sx + 1, y, grain ? c.plankMid : c.plankLit);
-        fg.set(sx + 2, y, grain ? c.plankDark : c.plankMid);
-      }
-    });
-
-    // North handrail (angled gently up toward East)
-    fg.set(2, 2, c.plankLit);
-    fg.set(2, 3, c.barkMid);
-    fg.line(3, 3, 7, 3, c.barkLit);
-    fg.line(8, 2, 12, 2, c.barkLit);
-    fg.line(8, 3, 12, 3, c.barkDark);
-    fg.set(13, 1, c.plankLit);
-    fg.set(13, 2, c.barkMid);
-    fg.set(13, 3, c.barkDark);
-
-    // Front South handrail & exposed vertical stringer side face (60° oblique depth!)
-    // SW lower post (x=2..3, y=11..14)
-    fg.set(2, 11, c.plankLit);
-    fg.set(3, 11, c.plankLit);
-    fg.set(2, 12, c.barkMid);
-    fg.set(3, 12, c.barkDark);
-    fg.set(2, 13, c.barkDark);
-    fg.set(3, 13, c.riserShadow);
-    fg.set(2, 14, c.barkDark);
-    fg.set(3, 14, c.riserShadow);
-
-    // Sloped South stringer beam stepping up from y=11..13 down-left to y=10..13 up-right
-    for (let x = 4; x <= 7; x++) {
-      fg.set(x, 11, c.plankLit);
-      fg.set(x, 12, c.barkLit);
-      fg.set(x, 13, c.barkDark);
-    }
-    for (let x = 8; x <= 11; x++) {
-      fg.set(x, 10, c.plankLit);
-      fg.set(x, 11, c.barkLit);
-      fg.set(x, 12, c.barkMid);
-      fg.set(x, 13, c.barkDark);
-    }
-
-    // SE upper post on plateau (x=12..13, y=10..12)
-    fg.set(12, 10, c.plankLit);
-    fg.set(13, 10, c.plankLit);
-    fg.set(12, 11, c.barkMid);
-    fg.set(13, 11, c.barkDark);
-    fg.set(12, 12, c.barkDark);
-    fg.set(13, 12, c.riserShadow);
-
-    // Ground shadows under West entry & South stringer
-    for (let y = 4; y <= 14; y++) out.set(1, y, c.shadowSoft);
-    for (let x = 3; x <= 13; x++) out.set(x, 14, c.shadowMain);
-  } else {
-    // Open rail-free W→E steps (y=3..12, outline y=2..13 matching paths)
-    stepXs.forEach((sx, sIdx) => {
-      for (let y = 3; y <= 12; y++) {
-        const grain = (y + sIdx * 2) % 4 === 1;
-        fg.set(sx, y, sIdx === 0 ? c.riserShadow : c.barkDark);
-        fg.set(sx + 1, y, grain ? c.plankMid : c.plankLit);
-        fg.set(sx + 2, y, grain ? c.plankDark : c.plankMid);
-      }
-    });
-    for (let x = 2; x <= 13; x++) out.set(x, 14, c.shadowMain);
-  }
-}
-
-function drawEastStairsVariant(
-  out: PixelGrid,
-  fg: PixelGrid,
-  hasRails: boolean
-): void {
-  const c = WOOD_STAIR_PAL;
-  // Climbs Right (x=13) → Left (x=2): top tread on left, shaded East-facing riser on right
-  const stepXs = [2, 5, 8, 11];
-
-  if (hasRails) {
-    stepXs.forEach((sx, sIdx) => {
-      const yTop = sIdx <= 1 ? 3 : 4;
-      const yBot = sIdx <= 1 ? 9 : 10;
-      for (let y = yTop; y <= yBot; y++) {
-        const grain = (y + sIdx * 2) % 3 === 1;
-        fg.set(sx, y, grain ? c.plankMid : c.plankLit);
-        fg.set(sx + 1, y, grain ? c.plankDark : c.plankMid);
-        fg.set(sx + 2, y, sIdx === 3 ? c.riserShadow : c.barkDark);
-      }
-    });
-
-    // North handrail sloping downward toward East (x=2..13)
-    fg.set(2, 1, c.plankLit);
-    fg.set(2, 2, c.barkMid);
-    fg.set(2, 3, c.barkDark);
-    fg.line(3, 2, 7, 2, c.barkLit);
-    fg.line(3, 3, 7, 3, c.barkDark);
-    fg.line(8, 3, 12, 3, c.barkLit);
-    fg.set(13, 2, c.plankLit);
-    fg.set(13, 3, c.barkDark);
-
-    // Front South handrail & exposed vertical stringer sloping down to East
-    // SW upper post on plateau (x=2..3, y=10..12)
-    fg.set(2, 10, c.plankLit);
-    fg.set(3, 10, c.plankLit);
-    fg.set(2, 11, c.barkMid);
-    fg.set(3, 11, c.barkDark);
-    fg.set(2, 12, c.barkDark);
-    fg.set(3, 12, c.riserShadow);
-
-    for (let x = 4; x <= 7; x++) {
-      fg.set(x, 10, c.plankLit);
-      fg.set(x, 11, c.barkLit);
-      fg.set(x, 12, c.barkMid);
-      fg.set(x, 13, c.barkDark);
-    }
-    for (let x = 8; x <= 11; x++) {
-      fg.set(x, 11, c.plankLit);
-      fg.set(x, 12, c.barkLit);
-      fg.set(x, 13, c.barkDark);
-    }
-
-    // SE lower post grounded on East ground (x=12..13, y=11..14)
-    fg.set(12, 11, c.plankLit);
-    fg.set(13, 11, c.plankLit);
-    fg.set(12, 12, c.barkMid);
-    fg.set(13, 12, c.barkDark);
-    fg.set(12, 13, c.barkDark);
-    fg.set(13, 13, c.riserShadow);
-    fg.set(12, 14, c.barkDark);
-    fg.set(13, 14, c.riserShadow);
-
-    for (let y = 4; y <= 14; y++) out.set(14, y, c.shadowSoft);
-    for (let x = 2; x <= 12; x++) out.set(x, 14, c.shadowMain);
-  } else {
-    stepXs.forEach((sx, sIdx) => {
-      for (let y = 3; y <= 12; y++) {
-        const grain = (y + sIdx * 2) % 4 === 1;
-        fg.set(sx, y, grain ? c.plankMid : c.plankLit);
-        fg.set(sx + 1, y, grain ? c.plankDark : c.plankMid);
-        fg.set(sx + 2, y, sIdx === 3 ? c.riserShadow : c.barkDark);
-      }
-    });
-    for (let x = 2; x <= 13; x++) out.set(x, 14, c.shadowMain);
-  }
-}
-
-function drawWoodBoardwalkTile(out: PixelGrid, fg: PixelGrid, axis: 'h' | 'v'): void {
-  const c = WOOD_STAIR_PAL;
-  if (axis === 'h') {
-    // Horizontal plank walkway (y=3..12, outline y=2..13 matching W-E paths)
-    for (let x = 0; x <= 15; x++) {
-      fg.set(x, 3, c.barkLit);
-      fg.set(x, 11, c.barkMid);
-      fg.set(x, 12, c.barkDark);
-      const isGap = x % 3 === 2;
-      for (let y = 4; y <= 10; y++) {
-        if (isGap) {
-          fg.set(x, y, c.plankDark);
-        } else {
-          fg.set(x, y, y === 4 ? c.plankLit : (x + y) % 5 === 0 ? c.plankLit : c.plankMid);
-        }
-      }
-      out.set(x, 14, c.shadowMain);
-    }
-  } else {
-    // Vertical plank walkway (x=3..12, outline x=2..13 matching N-S paths)
-    for (let y = 0; y <= 15; y++) {
-      fg.set(3, y, c.barkLit);
-      fg.set(12, y, c.barkDark);
-      const isGap = y % 3 === 2;
-      for (let x = 4; x <= 11; x++) {
-        if (isGap) {
-          fg.set(x, y, c.plankDark);
-        } else {
-          fg.set(x, y, x === 4 ? c.plankLit : (x + y) % 5 === 0 ? c.plankLit : c.plankMid);
-        }
-      }
-      out.set(14, y, c.shadowSoft);
-    }
-  }
-}
-
-export function drawWoodStairsTile(idx: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const slot = ((idx % 16) + 16) % 16;
-
-  switch (slot) {
-    case 0:
-      drawSouthStairsVariant(out, fg, 3, 12, true, true);
-      break;
-    case 1:
-      drawNorthStairsVariant(out, fg, 3, 12, true, true);
-      break;
-    case 2:
-      drawWestStairsVariant(out, fg, true);
-      break;
-    case 3:
-      drawEastStairsVariant(out, fg, true);
-      break;
-    case 4:
-      drawSouthStairsVariant(out, fg, 3, 15, true, false);
-      break;
-    case 5:
-      drawSouthStairsVariant(out, fg, 0, 15, false, false);
-      break;
-    case 6:
-      drawSouthStairsVariant(out, fg, 0, 12, false, true);
-      break;
-    case 7:
-      drawSouthStairsVariant(out, fg, 3, 12, false, false);
-      break;
-    case 8:
-      drawNorthStairsVariant(out, fg, 3, 15, true, false);
-      break;
-    case 9:
-      drawNorthStairsVariant(out, fg, 0, 15, false, false);
-      break;
-    case 10:
-      drawNorthStairsVariant(out, fg, 0, 12, false, true);
-      break;
-    case 11:
-      drawNorthStairsVariant(out, fg, 3, 12, false, false);
-      break;
-    case 12:
-      drawWestStairsVariant(out, fg, false);
-      break;
-    case 13:
-      drawEastStairsVariant(out, fg, false);
-      break;
-    case 14:
-      drawWoodBoardwalkTile(out, fg, 'h');
-      break;
-    case 15:
-      drawWoodBoardwalkTile(out, fg, 'v');
-      break;
-  }
-
-  fg.outline(WOOD_STAIR_PAL.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
 }
 
 export function drawShallowWaterTile(_idx: number): HTMLCanvasElement {
@@ -5768,53 +5933,138 @@ function drawDesertScrub(frame: number): HTMLCanvasElement {
   return res;
 }
 
+function shadeBushUndersideRim60(
+  fg: PixelGrid,
+  dark: RGBA,
+  mid: RGBA,
+  xMin = 3,
+  xMax = 12,
+  yMin = 10
+): void {
+  for (let x = xMin; x <= xMax; x++) {
+    let bottomY = -1;
+    for (let y = 14; y >= yMin; y--) {
+      const idx = (y * fg.w + x) * 4;
+      if (fg.data[idx + 3] > 180) {
+        bottomY = y;
+        break;
+      }
+    }
+    if (bottomY >= yMin) {
+      fg.set(x, bottomY, dark);
+      if (bottomY - 1 >= yMin && x >= xMin + 1 && x <= xMax - 1) {
+        const idxAbove = ((bottomY - 1) * fg.w + x) * 4;
+        // Soften bright specks near the curved lower overhang into shaded mid/dark
+        if (fg.data[idxAbove] === dark[0] && fg.data[idxAbove + 1] === dark[1]) continue;
+        if (Math.abs(x - 8) <= 3 && bottomY >= 11) {
+          fg.set(x, bottomY - 1, mid);
+        }
+      }
+    }
+  }
+}
+
+function paintBushCanopy60(
+  fg: PixelGrid,
+  pal: { dark: RGBA; mid: RGBA; lit: RGBA; hi: RGBA },
+  rng: () => number,
+  midDx: number,
+  crownDx: number,
+  dy: number,
+  options?: {
+    rxBase?: number;
+    ryBase?: number;
+    rxCrown?: number;
+    ryCrown?: number;
+    cyBase?: number;
+    cyCrown?: number;
+  }
+): void {
+  const rxBase = options?.rxBase ?? 5.0;
+  const ryBase = options?.ryBase ?? 2.8;
+  const cyBase = options?.cyBase ?? 9.5;
+  const rxCrown = options?.rxCrown ?? 4.0;
+  const ryCrown = options?.ryCrown ?? 2.6;
+  const cyCrown = options?.cyCrown ?? 6.2;
+
+  // Anchored 60° lower-front & perimeter skirt (kept in mid/dark tones so top crown owns the sun crest)
+  const skirtPal = { dark: pal.dark, mid: pal.dark, lit: pal.mid, hi: pal.mid };
+  fg.blob(8, cyBase, rxBase, ryBase, skirtPal, rng);
+  fg.blob(8.0 + Math.round(midDx * 0.5), cyBase + 0.5, rxBase * 0.72, ryBase * 0.72, skirtPal, rng);
+
+  // Left & right mid-canopy cushions catching mid/lit light on their upper shoulders
+  fg.blob(5.4 + midDx, 7.7 + dy, rxBase * 0.62, ryBase * 0.84, pal, rng);
+  fg.blob(10.6 + midDx, 8.0 + dy, rxBase * 0.60, ryBase * 0.80, {
+    dark: pal.dark,
+    mid: pal.mid,
+    lit: pal.lit,
+    hi: pal.lit,
+  }, rng);
+
+  // Shaded curved 60° underside rim before stamping the sunlit top crown
+  shadeBushUndersideRim60(fg, pal.dark, pal.mid, 3, 12, 10);
+
+  // Prominent sunlit 60° overhead crown cap overlapping the mid canopy
+  fg.blob(7.7 + crownDx, cyCrown + dy, rxCrown, ryCrown, pal, rng);
+  // Crisp top-left crown highlight cluster catching 60° overhead sun
+  fg.set(6 + crownDx, Math.round(cyCrown - 1 + dy), pal.hi);
+  fg.set(7 + crownDx, Math.round(cyCrown - 1 + dy), pal.hi);
+  fg.set(8 + crownDx, Math.round(cyCrown + dy), pal.lit);
+}
+
 function drawBushSprite(type: string, frame = 0, seed = 900): HTMLCanvasElement {
   const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
   const rng = mulberry32(seed);
   const t = (frame / 16) * Math.PI * 2;
-  const dx = Math.round(Math.sin(t) * 0.75);
-  const dy = Math.round(Math.cos(t * 2) * 0.35);
+  const midDx = Math.round(Math.sin(t - 0.45) * 0.45);
+  const crownDx = Math.round(Math.sin(t) * 0.85);
+  const dy = Math.round(Math.cos(t * 2) * 0.25);
 
-  out.ellipse(8, 12.5, 5, 1.8, [14, 20, 14, 90], true);
+  // Broad 60° oblique cast shadow + tighter contact occlusion under front rim
+  out.ellipse(8.2, 11.4, 5.2, 2.5, [14, 20, 14, 78], true);
+  out.ellipse(8.0, 11.7, 4.1, 1.7, [10, 16, 10, 52], true);
 
   if (type === 'dry') {
-    fg.blob(
-      8 + dx,
-      9 + dy,
-      4.5,
-      3.5,
-      { dark: PAL.bush.dryDark, mid: PAL.bush.dryMid, lit: PAL.bush.dryLit, hi: PAL.bush.dryLit },
-      rng
-    );
-    fg.set(5 + dx, 7 + dy, PAL.bush.dryDark);
-    fg.set(11 + dx, 7 + dy, PAL.bush.dryDark);
+    const dryPal = {
+      dark: PAL.bush.dryDark,
+      mid: PAL.bush.dryMid,
+      lit: PAL.bush.dryLit,
+      hi: PAL.bush.dryLit,
+    };
+    paintBushCanopy60(fg, dryPal, rng, midDx, crownDx, dy, {
+      rxBase: 4.5,
+      ryBase: 2.7,
+      rxCrown: 3.6,
+      ryCrown: 2.4,
+    });
+    fg.set(7, 12, PAL.bush.dryDark);
+    fg.set(8, 12, PAL.bush.dryDark);
   } else {
-    fg.blob(8 + dx, 9.5 + dy, 5, 3.5, PAL.bush, rng);
-    fg.blob(6.5 + dx, 8.5 + dy, 3, 2.5, PAL.bush, rng);
-    fg.blob(9.5 + dx, 8.5 + dy, 3, 2.5, PAL.bush, rng);
+    paintBushCanopy60(fg, PAL.bush, rng, midDx, crownDx, dy);
   }
 
   if (type === 'flower') {
-    fg.set(6 + dx, 8 + dy, PAL.grass.flower1);
-    fg.set(10 + dx, 9 + dy, PAL.grass.flower2);
-    fg.set(8 + dx, 7 + dy, PAL.grass.flower3);
+    fg.set(6 + crownDx, 5 + dy, PAL.grass.flower1);
+    fg.set(10 + crownDx, 6 + dy, PAL.grass.flower2);
+    fg.set(7 + midDx, 8 + dy, PAL.grass.flower3);
   } else if (type === 'red' || type === 'blue' || type === 'gold') {
     const c = type === 'red' ? PAL.bush.red : type === 'blue' ? PAL.bush.blue : PAL.bush.gold;
     const hi = type === 'red' ? PAL.bush.redHi : type === 'blue' ? PAL.bush.blueHi : PAL.bush.goldHi;
     const glint = frame % 8 === 0 || frame % 8 === 1;
-    const pts = [
-      [5, 9],
-      [8, 7],
-      [10, 10],
-      [7, 11],
-      [11, 8],
+    // Staggered across the 60° top & upper-front hemisphere of the crown
+    const pts: Array<[number, number, number]> = [
+      [6, 5, crownDx],
+      [10, 6, crownDx],
+      [8, 7, crownDx],
+      [5, 8, midDx],
+      [10, 9, midDx],
     ];
-    pts.forEach(([bx, by], i) => {
-      fg.set(bx + dx, by + dy, glint && i === frame >> 2 ? hi : c);
+    pts.forEach(([bx, by, sx], i) => {
+      fg.set(bx + sx, by + dy, glint && i === frame >> 2 ? hi : c);
     });
   } else if (type === 'rock') {
-    fg.blob(10, 11, 2.5, 2, PAL.stone, rng);
+    fg.blob(10, 10.8, 2.4, 1.8, PAL.stone, rng);
   }
 
   fg.outline(PAL.bush.outline);
@@ -5827,69 +6077,93 @@ function drawBiomeBush(biome: 'savanna' | 'desert' | 'snow' | 'autumn', frame: n
   const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
   const t = (frame / 16) * Math.PI * 2;
-  const dx = Math.round(Math.sin(t) * 0.75);
-  const dy = Math.round(Math.cos(t * 2) * 0.35);
+  const midDx = Math.round(Math.sin(t - 0.45) * 0.45);
+  const crownDx = Math.round(Math.sin(t) * 0.85);
+  const dy = Math.round(Math.cos(t * 2) * 0.25);
 
-  out.ellipse(8, 12.6, 5.0, 1.7, [16, 18, 14, 88], true);
+  out.ellipse(8.2, 11.4, 5.2, 2.5, [16, 18, 14, 76], true);
+  out.ellipse(8.0, 11.7, 4.1, 1.7, [12, 14, 10, 50], true);
 
   if (biome === 'savanna') {
     const p = PAL.biomeBush.savanna;
     const rng = mulberry32(6101);
-    fg.line(7, 13, 6, 10, p.twig);
-    fg.line(9, 13, 10, 10, p.twig);
-    fg.blob(8 + dx, 9.2 + dy, 5.2, 2.5, p, rng);
-    fg.blob(6 + dx, 8.6 + dy, 3.0, 2.0, p, rng);
-    fg.blob(10 + dx, 8.8 + dy, 3.0, 2.0, p, rng);
+    const skirtPal = { dark: p.dark, mid: p.dark, lit: p.mid, hi: p.mid };
+    // Broad 60° flat-topped acacia scrub crown overhanging a tiny tucked woody root fork
+    fg.blob(8.0, 9.7, 4.3, 2.2, skirtPal, rng);
+    fg.blob(5.1 + midDx, 8.1 + dy, 2.8, 2.0, p, rng);
+    fg.blob(10.9 + midDx, 8.3 + dy, 2.8, 2.0, {
+      dark: p.dark,
+      mid: p.mid,
+      lit: p.lit,
+      hi: p.lit,
+    }, rng);
+    shadeBushUndersideRim60(fg, p.dark, p.mid, 4, 11, 10);
+    // Tucked foreshortened woody base right under the front lip (no side-view tall sticks)
+    fg.set(7, 12, p.twig);
+    fg.set(8, 12, p.twig);
+    // Wide sunlit upper acacia pad viewed from 60° above
+    fg.blob(7.9 + crownDx, 6.4 + dy, 4.7, 2.3, p, rng);
     const glint = frame % 8 < 2;
-    fg.set(5 + dx, 8 + dy, glint ? p.glint : p.hi);
-    fg.set(10 + dx, 7 + dy, glint ? p.glint : p.hi);
+    fg.set(6 + crownDx, 5 + dy, glint ? p.glint : p.hi);
+    fg.set(9 + crownDx, 6 + dy, glint ? p.glint : p.hi);
+    fg.set(10 + crownDx, 5 + dy, p.lit);
     fg.outline(p.outline);
   } else if (biome === 'desert') {
     const p = PAL.biomeBush.desert;
     const rng = mulberry32(6203);
-    fg.line(8, 13, 6, 10, p.wood);
-    fg.line(8, 13, 10, 10, p.wood);
-    fg.blob(8 + dx, 9.6 + dy, 4.6, 3.1, p, rng);
-    fg.blob(6.5 + dx, 8.6 + dy, 2.7, 2.2, p, rng);
-    fg.blob(9.5 + dx, 8.8 + dy, 2.7, 2.2, p, rng);
+    paintBushCanopy60(fg, p, rng, midDx, crownDx, dy, {
+      rxBase: 4.6,
+      ryBase: 2.7,
+      rxCrown: 3.7,
+      ryCrown: 2.5,
+      cyBase: 9.4,
+      cyCrown: 6.2,
+    });
+    // Tiny gnarled woody root knot tucked under the front-center overhang
+    fg.set(7, 12, p.wood);
+    fg.set(8, 12, p.wood);
+    fg.set(8, 11, p.wood);
     const bloom = frame % 8 < 3;
-    fg.set(6 + dx, 8 + dy, bloom ? p.flowerHi : p.flower);
-    fg.set(9 + dx, 7 + dy, bloom ? p.flowerHi : p.flower);
-    fg.set(11 + dx, 9 + dy, p.flower);
+    // Marigold blooms perched across the sunlit upper crown hemisphere
+    fg.set(6 + crownDx, 5 + dy, bloom ? p.flowerHi : p.flower);
+    fg.set(10 + crownDx, 6 + dy, bloom ? p.flowerHi : p.flower);
+    fg.set(7 + midDx, 8 + dy, bloom ? p.flower : p.flowerHi);
+    fg.set(10 + midDx, 9 + dy, p.flower);
     fg.outline(p.outline);
   } else if (biome === 'snow') {
     const p = PAL.biomeBush.snow;
     const rng = mulberry32(6307);
-    fg.blob(8 + dx, 9.8 + dy, 5.0, 3.4, p, rng);
-    fg.blob(6.5 + dx, 8.8 + dy, 2.9, 2.3, p, rng);
-    fg.blob(9.5 + dx, 8.8 + dy, 2.9, 2.3, p, rng);
-    // Crisp snow cap clinging to top canopy
-    fg.ellipse(8 + dx, 7.6 + dy, 3.8, 1.3, p.snowMid);
-    fg.ellipse(7.3 + dx, 7.0 + dy, 2.7, 0.9, p.snowLit);
-    fg.set(10 + dx, 8 + dy, p.snowDark);
+    paintBushCanopy60(fg, p, rng, midDx, crownDx, dy);
+    // Broad 60° top-down snow blanket clinging cleanly across the upper crown cap
+    fg.ellipse(7.7 + crownDx, 5.9 + dy, 3.8, 2.2, p.snowMid);
+    fg.ellipse(7.3 + crownDx, 5.3 + dy, 3.0, 1.6, p.snowLit);
+    // Scalloped shaded lower snow lip along the front of the crown
+    fg.set(5 + crownDx, 7 + dy, p.snowDark);
+    fg.set(8 + crownDx, 8 + dy, p.snowDark);
+    fg.set(10 + crownDx, 7 + dy, p.snowDark);
     fg.outline(p.outline);
-    // Shaken snowflake motes
-    const fy1 = 8 + Math.floor((frame / 16) * 6);
-    if (frame % 4 < 3) out.blend(4 + dx, fy1, [238, 247, 255, 195]);
-    if (frame > 7) out.blend(12 + dx, 9 + Math.floor(((frame - 7) / 9) * 5), [205, 226, 242, 180]);
+    // Gentle falling frost motes
+    const fy1 = 7 + Math.floor((frame / 16) * 6);
+    if (frame % 4 < 3) out.blend(4 + crownDx, fy1, [238, 247, 255, 195]);
+    if (frame > 7) out.blend(12 + crownDx, 8 + Math.floor(((frame - 7) / 9) * 5), [205, 226, 242, 180]);
   } else {
     const p = PAL.biomeBush.autumn;
     const rng = mulberry32(6409);
-    fg.blob(8 + dx, 9.5 + dy, 5.0, 3.4, p, rng);
-    fg.blob(6.5 + dx, 8.5 + dy, 3.0, 2.4, p, rng);
-    fg.blob(9.5 + dx, 8.5 + dy, 3.0, 2.4, p, rng);
+    paintBushCanopy60(fg, p, rng, midDx, crownDx, dy);
     const glint = frame % 8 < 2;
-    [
-      [6, 9],
-      [9, 7],
-      [10, 10],
-      [7, 11],
-    ].forEach(([bx, by], i) => {
-      fg.set(bx + dx, by + dy, glint && i === frame >> 2 ? p.berryHi : p.berry);
+    const pts: Array<[number, number, number]> = [
+      [6, 5, crownDx],
+      [10, 6, crownDx],
+      [8, 7, crownDx],
+      [5, 8, midDx],
+      [10, 9, midDx],
+    ];
+    pts.forEach(([bx, by, sx], i) => {
+      fg.set(bx + sx, by + dy, glint && i === frame >> 2 ? p.berryHi : p.berry);
     });
     fg.outline(p.outline);
-    const ly = 10 + Math.floor((frame / 16) * 4);
-    fg.set(13 + dx, ly, frame % 2 === 0 ? p.hi : p.lit);
+    const ly = 9 + Math.floor((frame / 16) * 4);
+    fg.set(13 + crownDx, ly, frame % 2 === 0 ? p.hi : p.lit);
   }
 
   const res = out.toCanvas();
@@ -5927,373 +6201,464 @@ function mergeShadowAndFg(out: PixelGrid, fg: PixelGrid): HTMLCanvasElement {
   return res;
 }
 
-// 1. veg_grass_plains_meadow_4x4 — Clean, straight 60° top-down meadow grass tufts
-function drawPlainsMeadowGrass(variant: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+// 1. veg_grass_{plains,birch}_meadow_4x4 — Lush fanned 60° top-down meadow tufts with crisp root occlusion & sunlit tips
+function drawPlainsMeadowGrass(
+  variant: number,
+  biome: 'plains' | 'birch' = 'plains'
+): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
-  const sh: RGBA = [14, 24, 10, 42];
-  const dark = hex('#3b7028');
-  const mid = hex('#4e8a36');
-  const lit = hex('#65a347');
-  const tip = hex('#78b556');
+  const root = biome === 'birch' ? hex('#1c4f34') : hex('#2d611f');
+  const dark = biome === 'birch' ? hex('#276b45') : hex('#3d7d28');
+  const mid = biome === 'birch' ? hex('#3a8f5b') : hex('#58a334');
+  const lit = biome === 'birch' ? hex('#5ec272') : hex('#79c944');
+  const tip = biome === 'birch' ? hex('#8fe382') : hex('#a4e356');
 
-  type Blade = { dx: number; dy?: number; h: number; lean?: number; bright?: boolean };
+  type Blade = {
+    dx: number;
+    dy?: number;
+    h: number;
+    lean?: number;
+    wide?: boolean;
+    bright?: boolean;
+  };
+
+  const paintCurvedBlade = (
+    cx: number,
+    cy: number,
+    b: Blade,
+    frontPass: boolean
+  ) => {
+    const bx = cx + b.dx;
+    const by = cy + (b.dy ?? 0);
+    const lean = b.lean ?? 0;
+    const tx = bx + lean;
+    const ty = by - b.h;
+    const midX = bx + Math.round(lean * 0.35);
+    const midY = by - Math.floor(b.h * 0.5);
+
+    // Tapered 2px lower/mid thickness on fuller blades so tufts never look like 1px toothpicks
+    if (b.wide && b.h >= 3) {
+      const widenDir = lean < 0 ? 1 : -1;
+      fg.line(bx + widenDir, by, midX + widenDir, midY, frontPass ? mid : dark);
+      fg.set(bx + widenDir, by, root);
+    }
+
+    // Lower stalk -> mid -> sunlit tip
+    fg.line(bx, by, midX, midY, frontPass ? mid : dark);
+    fg.line(midX, midY, tx, ty, frontPass ? lit : mid);
+    fg.set(bx, by, frontPass ? dark : root);
+
+    if (b.h >= 4) {
+      fg.set(midX, midY, frontPass ? lit : mid);
+      fg.set(tx, ty + 1, b.bright ? lit : mid);
+    }
+    fg.set(tx, ty, b.bright ? tip : lit);
+  };
 
   const paintTuft = (cx: number, cy: number, rx: number, blades: Blade[]) => {
-    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
-    fg.line(cx - Math.max(1, Math.floor(rx * 0.5)), cy, cx + Math.max(1, Math.floor(rx * 0.5)), cy, dark);
-
-    const sorted = [...blades].sort((a, b) => (a.dy ?? 0) - (b.dy ?? 0));
-    for (const b of sorted) {
-      const bx = cx + b.dx;
-      const by = cy + (b.dy ?? 0);
-      const tx = bx + (b.lean ?? 0);
-      const ty = by - b.h;
-      fg.line(bx, by, tx, ty, mid);
-      fg.set(bx, by, dark);
-      if (b.h >= 3) {
-        fg.set(Math.round((bx + tx) * 0.5), by - Math.floor(b.h * 0.5), (b.dy ?? 0) > 0 ? lit : mid);
-      }
-      fg.set(tx, ty, b.bright ? tip : lit);
+    const halfW = Math.max(1, Math.floor(rx * 0.65));
+    // Crisp root-pocket occlusion directly beneath tuft center (no blurry alpha halo)
+    fg.line(cx - halfW, cy, cx + halfW, cy, root);
+    if (halfW >= 2) {
+      fg.line(cx - halfW + 1, cy + 1, cx + halfW - 1, cy + 1, dark);
     }
+
+    const backBlades = blades.filter((b) => (b.dy ?? 0) <= 0);
+    const frontBlades = blades.filter((b) => (b.dy ?? 0) > 0);
+
+    backBlades.forEach((b) => paintCurvedBlade(cx, cy, b, false));
+    // Warm mid-core cluster tying back and front blades together
+    fg.line(cx - Math.max(1, halfW - 1), cy, cx + Math.max(1, halfW - 1), cy, dark);
+    frontBlades.forEach((b) => paintCurvedBlade(cx, cy, b, true));
   };
 
   const recipes: Array<() => void> = [
-    // 0: neat 5-blade staggered straight clump
+    // 0: full 7-blade fanned meadow crown
     () =>
-      paintTuft(8, 11, 3.6, [
-        { dx: -3, dy: 0, h: 3 },
-        { dx: -1, dy: -1, h: 4, bright: true },
-        { dx: 1, dy: -1, h: 5, bright: true },
-        { dx: 3, dy: 0, h: 3 },
-        { dx: 0, dy: 1, h: 3, bright: true },
+      paintTuft(8, 12, 4.2, [
+        { dx: -3, dy: 0, h: 3, lean: -2 },
+        { dx: -2, dy: -1, h: 4, lean: -1, wide: true, bright: true },
+        { dx: 0, dy: -1, h: 5, wide: true, bright: true },
+        { dx: 2, dy: -1, h: 4, lean: 1, wide: true },
+        { dx: 3, dy: 0, h: 3, lean: 2, bright: true },
+        { dx: -1, dy: 1, h: 3, lean: -1, bright: true },
+        { dx: 1, dy: 1, h: 3, lean: 1 },
       ]),
-    // 1: twin small straight tufts (back-left + front-right)
+    // 1: twin lush fanned tufts (back-left + front-right)
     () => {
-      paintTuft(5, 8, 2.2, [
-        { dx: -1, dy: 0, h: 3 },
-        { dx: 1, dy: -1, h: 4, bright: true },
-        { dx: 0, dy: 1, h: 2 },
+      paintTuft(5, 8, 2.4, [
+        { dx: -1, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 2, dy: 0, h: 3, lean: 1 },
+        { dx: 0, dy: 1, h: 2, bright: true },
       ]);
-      paintTuft(10, 12, 2.5, [
-        { dx: -2, dy: 0, h: 3 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 2, dy: 0, h: 3 },
+      paintTuft(10, 12, 2.9, [
+        { dx: -2, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 2, dy: 0, h: 3, lean: 1, bright: true },
         { dx: -1, dy: 1, h: 2, bright: true },
+        { dx: 1, dy: 1, h: 2 },
       ]);
     },
-    // 2: twin small straight tufts (back-right + front-left)
+    // 2: twin lush fanned tufts (back-right + front-left)
     () => {
-      paintTuft(10, 8, 2.2, [
-        { dx: -1, dy: -1, h: 4, bright: true },
-        { dx: 1, dy: 0, h: 3 },
+      paintTuft(10, 8, 2.4, [
+        { dx: -2, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
         { dx: 0, dy: 1, h: 2 },
       ]);
-      paintTuft(5, 12, 2.5, [
-        { dx: -2, dy: 0, h: 3 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 2, dy: 0, h: 3 },
+      paintTuft(5, 12, 2.9, [
+        { dx: -2, dy: 0, h: 3, lean: -1, bright: true },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 2, dy: 0, h: 3, lean: 1 },
+        { dx: -1, dy: 1, h: 2 },
         { dx: 1, dy: 1, h: 2, bright: true },
       ]);
     },
-    // 3: straight tuft with gentle 1px right breeze on tall tips
+    // 3: wind-swept right meadow fan
     () =>
-      paintTuft(8, 11, 3.5, [
-        { dx: -3, dy: 0, h: 3 },
-        { dx: -1, dy: -1, h: 4, lean: 1, bright: true },
-        { dx: 1, dy: -1, h: 4, lean: 1 },
-        { dx: 3, dy: 0, h: 3, lean: 1 },
-        { dx: 0, dy: 1, h: 3, bright: true },
+      paintTuft(7, 12, 4.0, [
+        { dx: -2, dy: 0, h: 3, lean: 0 },
+        { dx: -1, dy: -1, h: 4, lean: 1, wide: true, bright: true },
+        { dx: 1, dy: -1, h: 5, lean: 2, wide: true, bright: true },
+        { dx: 3, dy: 0, h: 3, lean: 2 },
+        { dx: 0, dy: 1, h: 3, lean: 1, bright: true },
+        { dx: 2, dy: 1, h: 2, lean: 1 },
       ]),
-    // 4: straight tuft with gentle 1px left breeze on tall tips
+    // 4: wind-swept left meadow fan
     () =>
-      paintTuft(8, 11, 3.5, [
-        { dx: -3, dy: 0, h: 3, lean: -1 },
-        { dx: -1, dy: -1, h: 4, lean: -1 },
-        { dx: 1, dy: -1, h: 4, lean: -1, bright: true },
-        { dx: 3, dy: 0, h: 3 },
-        { dx: 0, dy: 1, h: 3, bright: true },
+      paintTuft(9, 12, 4.0, [
+        { dx: -3, dy: 0, h: 3, lean: -2 },
+        { dx: -1, dy: -1, h: 5, lean: -2, wide: true, bright: true },
+        { dx: 1, dy: -1, h: 4, lean: -1, wide: true },
+        { dx: 2, dy: 0, h: 3, lean: 0, bright: true },
+        { dx: -2, dy: 1, h: 2, lean: -1 },
+        { dx: 0, dy: 1, h: 3, lean: -1, bright: true },
       ]),
-    // 5: 3-point subtle meadow patch
+    // 5: 3-point clustered meadow turf triangle
     () => {
-      paintTuft(8, 7, 1.9, [
-        { dx: -1, dy: 0, h: 2 },
-        { dx: 1, dy: 0, h: 3, bright: true },
+      paintTuft(8, 7, 2.2, [
+        { dx: -1, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: 0, h: 3, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
       ]);
-      paintTuft(5, 12, 2.0, [
-        { dx: -1, dy: 0, h: 3, bright: true },
-        { dx: 1, dy: 0, h: 2 },
+      paintTuft(5, 12, 2.3, [
+        { dx: -1, dy: 0, h: 3, lean: -1, bright: true },
+        { dx: 0, dy: 0, h: 3, wide: true },
+        { dx: 1, dy: 0, h: 2, lean: 1, bright: true },
       ]);
-      paintTuft(11, 12, 2.0, [
-        { dx: -1, dy: 0, h: 2 },
-        { dx: 1, dy: 0, h: 3, bright: true },
+      paintTuft(11, 12, 2.3, [
+        { dx: -1, dy: 0, h: 2, lean: -1 },
+        { dx: 0, dy: 0, h: 3, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
       ]);
     },
-    // 6: wide low lawn strip
+    // 6: broad low ground-hugging clover-turf cushion
     () =>
-      paintTuft(8, 11, 4.0, [
-        { dx: -3, dy: 0, h: 2 },
-        { dx: -1, dy: -1, h: 3, bright: true },
-        { dx: 1, dy: -1, h: 3 },
-        { dx: 3, dy: 0, h: 2 },
+      paintTuft(8, 12, 4.8, [
+        { dx: -4, dy: 0, h: 2, lean: -1, bright: true },
+        { dx: -2, dy: -1, h: 3, lean: -1, wide: true },
+        { dx: 0, dy: -1, h: 3, wide: true, bright: true },
+        { dx: 2, dy: -1, h: 3, lean: 1, wide: true },
+        { dx: 4, dy: 0, h: 2, lean: 1, bright: true },
         { dx: -2, dy: 1, h: 2, bright: true },
-        { dx: 2, dy: 1, h: 2 },
-      ]),
-    // 7: tall central blade + straight side shoots
-    () =>
-      paintTuft(8, 11, 3.2, [
-        { dx: -2, dy: 0, h: 3 },
-        { dx: 0, dy: -1, h: 5, bright: true },
-        { dx: 2, dy: 0, h: 3 },
-        { dx: -1, dy: 1, h: 2 },
-        { dx: 1, dy: 1, h: 2 },
-      ]),
-    // 8: paired 3-blade straight tufts
-    () => {
-      paintTuft(5, 11, 2.1, [
-        { dx: -1, dy: 0, h: 3 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 1, dy: 1, h: 2 },
-      ]);
-      paintTuft(11, 11, 2.1, [
-        { dx: -1, dy: 1, h: 2 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 1, dy: 0, h: 3 },
-      ]);
-    },
-    // 9: even upright meadow row
-    () =>
-      paintTuft(8, 11, 3.6, [
-        { dx: -3, dy: 0, h: 3 },
-        { dx: -1, dy: -1, h: 4, bright: true },
-        { dx: 1, dy: -1, h: 4, bright: true },
-        { dx: 3, dy: 0, h: 3 },
         { dx: 0, dy: 1, h: 2 },
+        { dx: 2, dy: 1, h: 2, bright: true },
       ]),
-    // 10: tall-left + short-right pair
+    // 7: tall central spire with flared side wings
+    () =>
+      paintTuft(8, 12, 3.8, [
+        { dx: -3, dy: 0, h: 3, lean: -2 },
+        { dx: -1, dy: -1, h: 4, lean: -1, wide: true },
+        { dx: 0, dy: -1, h: 6, wide: true, bright: true },
+        { dx: 2, dy: -1, h: 4, lean: 1, wide: true },
+        { dx: 3, dy: 0, h: 3, lean: 2 },
+        { dx: -1, dy: 1, h: 2, bright: true },
+        { dx: 1, dy: 1, h: 2, bright: true },
+      ]),
+    // 8: paired balanced 4-blade rosettes
     () => {
-      paintTuft(6, 10, 2.4, [
-        { dx: -2, dy: 0, h: 4, bright: true },
-        { dx: 0, dy: -1, h: 4 },
-        { dx: 1, dy: 1, h: 2 },
+      paintTuft(5, 11, 2.3, [
+        { dx: -1, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
+        { dx: 0, dy: 1, h: 2, bright: true },
       ]);
-      paintTuft(11, 12, 1.8, [
-        { dx: -1, dy: 0, h: 2, bright: true },
-        { dx: 1, dy: 0, h: 2 },
+      paintTuft(11, 11, 2.3, [
+        { dx: -1, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
+        { dx: 0, dy: 1, h: 2, bright: true },
       ]);
     },
-    // 11: short-left + tall-right pair
+    // 9: lush wide meadow band
+    () =>
+      paintTuft(8, 12, 4.6, [
+        { dx: -3, dy: 0, h: 3, lean: -2 },
+        { dx: -1, dy: -1, h: 4, lean: -1, wide: true, bright: true },
+        { dx: 1, dy: -1, h: 4, lean: 1, wide: true, bright: true },
+        { dx: 3, dy: 0, h: 3, lean: 2 },
+        { dx: -2, dy: 1, h: 2, lean: -1, bright: true },
+        { dx: 0, dy: 1, h: 3, bright: true },
+        { dx: 2, dy: 1, h: 2, lean: 1 },
+      ]),
+    // 10: tall-left + low-right nested pair
     () => {
-      paintTuft(5, 12, 1.8, [
-        { dx: -1, dy: 0, h: 2 },
-        { dx: 1, dy: 0, h: 2, bright: true },
+      paintTuft(6, 11, 2.7, [
+        { dx: -2, dy: 0, h: 3, lean: -1, bright: true },
+        { dx: 0, dy: -1, h: 5, wide: true, bright: true },
+        { dx: 2, dy: 0, h: 3, lean: 1 },
+        { dx: 0, dy: 1, h: 2 },
       ]);
-      paintTuft(10, 10, 2.4, [
+      paintTuft(11, 13, 2.0, [
+        { dx: -1, dy: 0, h: 2, lean: -1, bright: true },
+        { dx: 0, dy: 0, h: 3, wide: true },
+        { dx: 1, dy: 0, h: 2, lean: 1 },
+      ]);
+    },
+    // 11: low-left + tall-right nested pair
+    () => {
+      paintTuft(5, 13, 2.0, [
+        { dx: -1, dy: 0, h: 2, lean: -1 },
+        { dx: 0, dy: 0, h: 3, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 2, lean: 1 },
+      ]);
+      paintTuft(10, 11, 2.7, [
+        { dx: -2, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 5, wide: true, bright: true },
+        { dx: 2, dy: 0, h: 3, lean: 1, bright: true },
+        { dx: 0, dy: 1, h: 2 },
+      ]);
+    },
+    // 12: deep two-tier 60° turf bank
+    () =>
+      paintTuft(8, 12, 4.1, [
+        { dx: -3, dy: -1, h: 3, lean: -2 },
+        { dx: -1, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: -1, h: 4, wide: true },
+        { dx: 3, dy: -1, h: 3, lean: 2 },
+        { dx: -2, dy: 1, h: 3, lean: -1, bright: true },
+        { dx: 0, dy: 1, h: 3, bright: true },
+        { dx: 2, dy: 1, h: 3, lean: 1 },
+      ]),
+    // 13: diagonal twin meadow tufts
+    () => {
+      paintTuft(6, 12, 2.4, [
+        { dx: -1, dy: 0, h: 3, lean: -1, bright: true },
+        { dx: 0, dy: -1, h: 4, wide: true },
+        { dx: 1, dy: 0, h: 3, lean: 1, bright: true },
+      ]);
+      paintTuft(10, 8, 2.4, [
+        { dx: -1, dy: 0, h: 3, lean: -1 },
+        { dx: 0, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: 0, h: 3, lean: 1 },
+      ]);
+    },
+    // 14: low broad grazed lawn mound
+    () =>
+      paintTuft(8, 12, 4.3, [
+        { dx: -3, dy: 0, h: 2, lean: -1, bright: true },
+        { dx: -1, dy: -1, h: 3, wide: true },
+        { dx: 1, dy: -1, h: 3, wide: true, bright: true },
+        { dx: 3, dy: 0, h: 2, lean: 1, bright: true },
         { dx: -1, dy: 1, h: 2 },
-        { dx: 0, dy: -1, h: 4 },
-        { dx: 2, dy: 0, h: 4, bright: true },
-      ]);
-    },
-    // 12: staggered 2-row 60° turf
-    () =>
-      paintTuft(8, 11, 3.5, [
-        { dx: -3, dy: -1, h: 3 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 3, dy: -1, h: 3 },
-        { dx: -2, dy: 1, h: 3, bright: true },
-        { dx: 2, dy: 1, h: 3 },
+        { dx: 1, dy: 1, h: 2, bright: true },
       ]),
-    // 13: twin compact straight sprigs
-    () => {
-      paintTuft(6, 12, 2.0, [
-        { dx: -1, dy: 0, h: 3, bright: true },
-        { dx: 1, dy: 0, h: 3 },
-      ]);
-      paintTuft(10, 9, 2.0, [
-        { dx: -1, dy: 0, h: 3 },
-        { dx: 1, dy: 0, h: 3, bright: true },
-      ]);
-    },
-    // 14: short trimmed meadow patch
+    // 15: compact crisp 5-blade sprout
     () =>
-      paintTuft(8, 11, 3.6, [
-        { dx: -3, dy: 0, h: 2, bright: true },
-        { dx: -1, dy: -1, h: 3 },
-        { dx: 1, dy: -1, h: 3 },
-        { dx: 3, dy: 0, h: 2, bright: true },
-      ]),
-    // 15: minimal 3-blade upright sprout
-    () =>
-      paintTuft(8, 11, 2.4, [
-        { dx: -2, dy: 0, h: 3 },
-        { dx: 0, dy: -1, h: 4, bright: true },
-        { dx: 2, dy: 0, h: 2 },
+      paintTuft(8, 12, 2.8, [
+        { dx: -2, dy: 0, h: 3, lean: -1 },
+        { dx: -1, dy: -1, h: 4, wide: true, bright: true },
+        { dx: 1, dy: -1, h: 4, lean: 1, wide: true },
+        { dx: 2, dy: 0, h: 2, lean: 1 },
+        { dx: 0, dy: 1, h: 2, bright: true },
       ]),
   ];
 
   recipes[variant % recipes.length]();
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
-// 2. veg_grass_savanna_bunchgrass_4x4 — Straight, low-contrast 60° top-down dry olive & straw clumps
+// 2. veg_grass_savanna_bunchgrass_4x4 — Fanned 60° top-down dry olive & golden straw clumps
 function drawSavannaBunchgrass(variant: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
-  const sh: RGBA = [28, 22, 10, 44];
-  const olive = hex('#636125');
-  const ochre = hex('#858032');
-  const straw = hex('#ab9e48');
-  const head = hex('#c7b55c');
+  const root = hex('#4f4c1a');
+  const olive = hex('#6b6625');
+  const ochre = hex('#948c36');
+  const straw = hex('#bfa94b');
+  const tip = hex('#dec768');
+  const head = hex('#f0dca0');
 
-  type Stalk = { dx: number; topY: number; lean?: number; plume?: boolean };
+  type Stalk = { dx: number; topY: number; lean?: number; wide?: boolean; plume?: boolean };
 
   const paintBunch = (
     cx: number,
     cy: number,
     rx: number,
     stalks: Stalk[],
-    frontBlades: number[]
+    frontBlades: Array<{ dx: number; lean?: number; h?: number }>
   ) => {
-    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
-    fg.line(cx - Math.max(1, Math.floor(rx * 0.55)), cy, cx + Math.max(1, Math.floor(rx * 0.55)), cy, olive);
+    const halfW = Math.max(1, Math.floor(rx * 0.65));
+    fg.line(cx - halfW, cy, cx + halfW, cy, root);
+    if (halfW >= 2) fg.line(cx - halfW + 1, cy + 1, cx + halfW - 1, cy + 1, olive);
 
     for (const s of stalks) {
       const bx = cx + s.dx;
-      const tx = bx + (s.lean ?? 0);
+      const lean = s.lean ?? 0;
+      const tx = bx + lean;
       const h = Math.max(2, cy - s.topY);
+      const midX = bx + Math.round(lean * 0.35);
+      const midY = cy - Math.floor(h * 0.5);
+
+      if (s.wide && h >= 4) {
+        const wDir = lean < 0 ? 1 : -1;
+        fg.line(bx + wDir, cy, midX + wDir, midY, olive);
+        fg.set(bx + wDir, cy, root);
+      }
+
       for (let step = 0; step <= h; step++) {
         const p = step / h;
-        const x = Math.round(bx + (tx - bx) * p);
-        fg.set(x, cy - step, p < 0.38 ? olive : p < 0.78 ? ochre : straw);
+        const x = Math.round(bx + lean * Math.pow(p, 1.3));
+        fg.set(
+          x,
+          cy - step,
+          step === 0 ? root : p < 0.32 ? olive : p < 0.66 ? ochre : p < 0.92 ? straw : tip
+        );
       }
       if (s.plume) {
         fg.set(tx, s.topY, head);
-        fg.set(tx + (s.lean && s.lean < 0 ? -1 : 1), s.topY, straw);
+        fg.set(tx + (lean < 0 ? -1 : 1), s.topY, tip);
+        fg.set(tx, s.topY + 1, tip);
       }
     }
 
-    for (const fdx of frontBlades) {
-      const fx = cx + fdx;
+    for (const fb of frontBlades) {
+      const fx = cx + fb.dx;
+      const fh = fb.h ?? 2;
+      const fl = fb.lean ?? 0;
       fg.set(fx, cy + 1, olive);
       fg.set(fx, cy, ochre);
-      fg.set(fx, cy - 1, straw);
+      fg.set(fx + fl, cy - 1, straw);
+      if (fh >= 3) fg.set(fx + fl, cy - 2, tip);
     }
   };
 
   const recipes: Array<() => void> = [
     () =>
-      paintBunch(8, 12, 3.4, [
-        { dx: -2, topY: 6, plume: true },
-        { dx: 0, topY: 8 },
-        { dx: 2, topY: 6, plume: true },
-      ], [-1, 1]),
-    () =>
-      paintBunch(8, 12, 3.1, [
-        { dx: -2, topY: 8 },
-        { dx: 0, topY: 5, plume: true },
-        { dx: 2, topY: 8 },
-      ], [-1, 1]),
-    () =>
-      paintBunch(8, 12, 3.5, [
-        { dx: -3, topY: 8 },
-        { dx: -1, topY: 7 },
-        { dx: 1, topY: 7 },
-        { dx: 3, topY: 8 },
-      ], [-2, 0, 2]),
+      paintBunch(8, 12, 4.0, [
+        { dx: -3, topY: 7, lean: -1 },
+        { dx: -1, topY: 5, lean: -1, wide: true, plume: true },
+        { dx: 1, topY: 6, lean: 1, wide: true, plume: true },
+        { dx: 3, topY: 8, lean: 1 },
+      ], [{ dx: -2, lean: -1 }, { dx: 0, h: 3 }, { dx: 2, lean: 1 }]),
     () =>
       paintBunch(8, 12, 3.6, [
-        { dx: -3, topY: 7, plume: true },
-        { dx: 0, topY: 5, plume: true },
-        { dx: 3, topY: 7, plume: true },
-      ], [-1, 2]),
+        { dx: -2, topY: 8, lean: -1, wide: true },
+        { dx: 0, topY: 5, wide: true, plume: true },
+        { dx: 2, topY: 8, lean: 1, wide: true },
+      ], [{ dx: -1, lean: -1, h: 3 }, { dx: 1, lean: 1, h: 3 }]),
     () =>
-      paintBunch(8, 12, 3.4, [
-        { dx: -2, topY: 8 },
-        { dx: 0, topY: 6, lean: 1, plume: true },
-        { dx: 2, topY: 7, lean: 1, plume: true },
-      ], [-1, 1]),
+      paintBunch(8, 12, 4.2, [
+        { dx: -3, topY: 8, lean: -2 },
+        { dx: -1, topY: 6, lean: -1, wide: true },
+        { dx: 1, topY: 6, lean: 1, wide: true },
+        { dx: 3, topY: 8, lean: 2 },
+      ], [{ dx: -2, lean: -1 }, { dx: 0, h: 3 }, { dx: 2, lean: 1 }]),
     () =>
-      paintBunch(8, 12, 3.4, [
-        { dx: -2, topY: 7, lean: -1, plume: true },
-        { dx: 0, topY: 6, lean: -1, plume: true },
-        { dx: 2, topY: 8 },
-      ], [-1, 1]),
+      paintBunch(8, 12, 4.0, [
+        { dx: -3, topY: 7, lean: -1, plume: true },
+        { dx: 0, topY: 5, wide: true, plume: true },
+        { dx: 3, topY: 7, lean: 1, plume: true },
+      ], [{ dx: -1, lean: -1 }, { dx: 1, lean: 1, h: 3 }]),
+    () =>
+      paintBunch(7, 12, 3.8, [
+        { dx: -2, topY: 8, lean: 0 },
+        { dx: 0, topY: 6, lean: 2, wide: true, plume: true },
+        { dx: 2, topY: 7, lean: 2, plume: true },
+      ], [{ dx: -1 }, { dx: 1, lean: 1, h: 3 }]),
+    () =>
+      paintBunch(9, 12, 3.8, [
+        { dx: -2, topY: 7, lean: -2, plume: true },
+        { dx: 0, topY: 6, lean: -2, wide: true, plume: true },
+        { dx: 2, topY: 8, lean: 0 },
+      ], [{ dx: -1, lean: -1, h: 3 }, { dx: 1 }]),
     () => {
-      paintBunch(5, 9, 2.0, [
-        { dx: -1, topY: 5, plume: true },
-        { dx: 1, topY: 6 },
-      ], [0]);
-      paintBunch(10, 13, 2.2, [
-        { dx: -1, topY: 9 },
-        { dx: 1, topY: 8, plume: true },
-      ], [0]);
+      paintBunch(5, 9, 2.2, [
+        { dx: -1, topY: 5, lean: -1, plume: true },
+        { dx: 1, topY: 6, lean: 1, wide: true },
+      ], [{ dx: 0 }]);
+      paintBunch(10, 13, 2.5, [
+        { dx: -1, topY: 9, lean: -1 },
+        { dx: 1, topY: 8, lean: 1, wide: true, plume: true },
+      ], [{ dx: 0, h: 3 }]);
     },
     () =>
-      paintBunch(8, 12, 3.9, [
-        { dx: -3, topY: 8, plume: true },
-        { dx: 0, topY: 8 },
-        { dx: 3, topY: 8, plume: true },
-      ], [-2, 0, 2]),
+      paintBunch(8, 12, 4.4, [
+        { dx: -3, topY: 7, lean: -1, plume: true },
+        { dx: 0, topY: 8, wide: true },
+        { dx: 3, topY: 7, lean: 1, plume: true },
+      ], [{ dx: -2, lean: -1 }, { dx: 0, h: 3 }, { dx: 2, lean: 1 }]),
     () =>
-      paintBunch(8, 12, 2.9, [
-        { dx: -2, topY: 8 },
-        { dx: 0, topY: 6, plume: true },
-        { dx: 2, topY: 8 },
-      ], [-1, 1]),
+      paintBunch(8, 12, 3.4, [
+        { dx: -2, topY: 8, lean: -1 },
+        { dx: 0, topY: 5, wide: true, plume: true },
+        { dx: 2, topY: 8, lean: 1 },
+      ], [{ dx: -1, lean: -1 }, { dx: 1, lean: 1 }]),
     () => {
-      paintBunch(5, 12, 2.0, [
-        { dx: -1, topY: 6, plume: true },
-        { dx: 1, topY: 8 },
-      ], [0]);
-      paintBunch(11, 12, 2.0, [
-        { dx: -1, topY: 8 },
-        { dx: 1, topY: 6, plume: true },
-      ], [0]);
+      paintBunch(5, 12, 2.2, [
+        { dx: -1, topY: 6, lean: -1, plume: true },
+        { dx: 1, topY: 8, lean: 1 },
+      ], [{ dx: 0 }]);
+      paintBunch(11, 12, 2.2, [
+        { dx: -1, topY: 8, lean: -1 },
+        { dx: 1, topY: 6, lean: 1, plume: true },
+      ], [{ dx: 0 }]);
     },
     () =>
-      paintBunch(8, 12, 3.3, [
-        { dx: -2, topY: 8 },
-        { dx: 0, topY: 5, plume: true },
-        { dx: 2, topY: 8 },
-      ], [-2, 1]),
+      paintBunch(8, 12, 3.8, [
+        { dx: -2, topY: 8, lean: -1, wide: true },
+        { dx: 0, topY: 5, wide: true, plume: true },
+        { dx: 2, topY: 8, lean: 1, wide: true },
+      ], [{ dx: -2, lean: -1 }, { dx: 1, lean: 1, h: 3 }]),
+    () =>
+      paintBunch(8, 12, 4.2, [
+        { dx: -3, topY: 8, lean: -2 },
+        { dx: 0, topY: 6, wide: true, plume: true },
+        { dx: 3, topY: 8, lean: 2 },
+      ], [{ dx: -2, lean: -1 }, { dx: 0, h: 3 }, { dx: 2, lean: 1 }]),
     () =>
       paintBunch(8, 12, 3.6, [
-        { dx: -3, topY: 9 },
-        { dx: 0, topY: 6, plume: true },
-        { dx: 3, topY: 9 },
-      ], [-2, 0, 2]),
+        { dx: -2, topY: 8, lean: 0 },
+        { dx: 0, topY: 6, lean: 1, wide: true, plume: true },
+        { dx: 2, topY: 6, lean: 2, plume: true },
+      ], [{ dx: -1 }, { dx: 2, lean: 1 }]),
     () =>
-      paintBunch(8, 12, 3.2, [
-        { dx: -2, topY: 8 },
-        { dx: 0, topY: 6, lean: 1, plume: true },
-        { dx: 2, topY: 6, lean: 1, plume: true },
-      ], [-1, 2]),
+      paintBunch(8, 12, 4.0, [
+        { dx: -3, topY: 8, lean: -1 },
+        { dx: -1, topY: 6, wide: true, plume: true },
+        { dx: 1, topY: 7, lean: 1, wide: true },
+        { dx: 3, topY: 8, lean: 1 },
+      ], [{ dx: -2, lean: -1 }, { dx: 2, lean: 1 }]),
     () =>
       paintBunch(8, 12, 3.4, [
-        { dx: -3, topY: 8 },
-        { dx: -1, topY: 6, plume: true },
-        { dx: 1, topY: 7 },
-        { dx: 3, topY: 8 },
-      ], [-2, 2]),
-    () =>
-      paintBunch(8, 12, 3.0, [
-        { dx: -2, topY: 6, plume: true },
-        { dx: 2, topY: 7, plume: true },
-      ], [-1, 1]),
+        { dx: -2, topY: 6, lean: -1, wide: true, plume: true },
+        { dx: 2, topY: 7, lean: 1, wide: true, plume: true },
+      ], [{ dx: -1, lean: -1 }, { dx: 1, lean: 1 }]),
     () => {
-      paintBunch(5, 11, 1.9, [
-        { dx: -1, topY: 7, plume: true },
-        { dx: 1, topY: 8 },
-      ], [0]);
-      paintBunch(11, 12, 1.9, [
-        { dx: 0, topY: 8 },
-        { dx: 2, topY: 9 },
-      ], [1]);
+      paintBunch(5, 11, 2.1, [
+        { dx: -1, topY: 7, lean: -1, plume: true },
+        { dx: 1, topY: 8, lean: 1 },
+      ], [{ dx: 0 }]);
+      paintBunch(11, 12, 2.1, [
+        { dx: 0, topY: 8, wide: true },
+        { dx: 2, topY: 9, lean: 1 },
+      ], [{ dx: 1 }]);
     },
   ];
 
   recipes[variant % recipes.length]();
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
 // 3. veg_undergrowth_woodland_fern_4x4 — Clean, low-contrast 60° top-down ferns & simple broadleaf rosettes
@@ -6408,28 +6773,179 @@ function drawWoodlandFern(variant: number): HTMLCanvasElement {
   return mergeShadowAndFg(out, fg);
 }
 
-// 4. veg_flowers_plains_wildflower_4x4 — Delicate, muted 60° top-down wildflowers (small low-contrast accents)
-function drawPlainsWildflower(variant: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
+// 3b–3d. veg_undergrowth_{savanna_scrub,birch_fern,tundra_lichen}_4x4 — Biome-specific 60° top-down ferns & rosettes
+function drawBiomeUndergrowth(
+  biome: 'savanna' | 'birch' | 'tundra',
+  variant: number
+): HTMLCanvasElement {
   const fg = new PixelGrid(16, 16);
-  const sh: RGBA = [14, 22, 10, 38];
-  const leafDark = hex('#3b6928');
-  const leafMid = hex('#528538');
-  const creamSh = hex('#bfb699');
-  const cream = hex('#e3dbc0');
-  const warmSh = hex('#a3783d');
-  const warm = hex('#d4a96b');
-  const eye = hex('#94682e');
+  const pal =
+    biome === 'savanna'
+      ? {
+          root: hex('#4f4c1a'),
+          dark: hex('#6b6625'),
+          mid: hex('#8f8034'),
+          lit: hex('#bfa94b'),
+          accent: hex('#a65a2e'),
+        }
+      : biome === 'birch'
+      ? {
+          root: hex('#1c4f34'),
+          dark: hex('#296944'),
+          mid: hex('#42945e'),
+          lit: hex('#75cf78'),
+          accent: hex('#c78838'),
+        }
+      : {
+          root: hex('#2a3a38'),
+          dark: hex('#435952'),
+          mid: hex('#688276'),
+          lit: hex('#b8bfa3'),
+          accent: hex('#ebf3fa'),
+        };
+
+  const drawFrond = (
+    cx: number,
+    cy: number,
+    ang: number,
+    len: number,
+    tipped = false
+  ) => {
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang) * 0.62;
+    const isFront = Math.sin(ang) > 0.1;
+
+    for (let s = 1; s <= len; s++) {
+      const p = s / len;
+      const fx = Math.round(cx + ux * s);
+      const fy = Math.round(cy + uy * s);
+      let col = isFront ? pal.lit : pal.mid;
+      if (p < 0.34) col = pal.dark;
+      else if (s === len && tipped) col = pal.accent;
+      fg.set(fx, fy, col);
+      if (s >= 2 && s < len) {
+        fg.set(
+          fx + (Math.abs(ux) < 0.5 ? 1 : 0),
+          fy + (Math.abs(ux) >= 0.5 ? 1 : 0),
+          isFront ? pal.mid : pal.dark
+        );
+      }
+    }
+  };
+
+  const drawRosetteLeaf = (
+    cx: number,
+    cy: number,
+    ang: number,
+    len: number,
+    tipped = false
+  ) => {
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang) * 0.62;
+    const nx = -Math.sin(ang);
+    const ny = Math.cos(ang) * 0.62;
+    const isFront = Math.sin(ang) >= 0;
+
+    for (let s = 1; s <= len; s++) {
+      const p = s / len;
+      const w = p > 0.25 && p < 0.85 ? 1 : 0;
+      for (let side = -w; side <= w; side++) {
+        const lx = Math.round(cx + ux * s + nx * side);
+        const ly = Math.round(cy + uy * s + ny * side);
+        let col = isFront ? pal.lit : pal.mid;
+        if (p < 0.32) col = pal.dark;
+        else if (tipped && p > 0.78) col = pal.accent;
+        else if (side > 0) col = pal.mid;
+        fg.set(lx, ly, col);
+      }
+    }
+  };
+
+  const paintFern = (
+    cx: number,
+    cy: number,
+    angles: number[],
+    len: number,
+    tipped = false
+  ) => {
+    fg.line(cx - 2, cy, cx + 2, cy, pal.root);
+    fg.line(cx - 1, cy + 1, cx + 1, cy + 1, pal.dark);
+    const sorted = [...angles].sort((a, b) => Math.sin(a) - Math.sin(b));
+    sorted.forEach((a, i) => drawFrond(cx, cy, a, len, tipped && i % 2 === 0));
+    fg.set(cx, cy, pal.root);
+  };
+
+  const paintRosette = (
+    cx: number,
+    cy: number,
+    angles: number[],
+    len: number,
+    tipped = false
+  ) => {
+    fg.line(cx - 2, cy, cx + 2, cy, pal.root);
+    fg.line(cx - 1, cy + 1, cx + 1, cy + 1, pal.dark);
+    const sorted = [...angles].sort((a, b) => Math.sin(a) - Math.sin(b));
+    sorted.forEach((a, i) => drawRosetteLeaf(cx, cy, a, len, tipped && i % 2 === 1));
+    fg.set(cx, cy, pal.root);
+  };
+
+  const recipes: Array<() => void> = [
+    () => paintFern(8, 9, [-2.5, -1.5, -0.5, 0.5, 1.6, 2.6], 4.7, biome !== 'birch'),
+    () => paintRosette(8, 9, [-2.4, -1.2, 0.0, 1.2, 2.4], 4.1, biome === 'tundra'),
+    () => paintFern(8, 9, [-2.8, -1.8, -0.7, 0.4, 2.3], 4.9, true),
+    () => paintRosette(8, 9, [-2.2, -0.9, 0.4, 1.9], 3.8, true),
+    () => paintFern(8, 9, [-2.6, -1.4, -0.3, 0.9, 2.2], 4.5, true),
+    () => {
+      paintFern(5, 8, [-2.4, -1.1, 0.4, 2.1], 3.2, biome === 'tundra');
+      paintFern(11, 11, [-2.5, -1.0, 0.5, 2.2], 3.2, true);
+    },
+    () => paintRosette(8, 9, [-2.6, -1.6, -0.5, 0.6, 1.8], 4.1, true),
+    () => paintFern(8, 10, [-2.8, -1.7, -0.6, 0.6], 4.7, biome === 'savanna'),
+    () => paintRosette(8, 9, [-2.9, -1.9, -0.8, 0.3, 1.5, 2.5], 4.2, biome === 'tundra'),
+    () => {
+      paintRosette(5, 10, [-2.2, -0.8, 0.8, 2.3], 3.1, true);
+      paintFern(10, 8, [-2.4, -1.1, 0.3, 1.9], 3.4);
+    },
+    () => paintFern(7, 9, [-2.7, -1.5, -0.4, 0.8, 2.1], 4.5, true),
+    () => paintRosette(8, 9, [-2.6, -1.7, -0.8, 0.2, 1.2, 2.2], 3.9, biome !== 'birch'),
+    () => paintFern(8, 9, [-2.8, -2.0, -1.1, -0.2, 0.9, 2.1], 4.2),
+    () => paintRosette(8, 9, [-2.3, -0.7, 0.8, 2.3], 4.2, true),
+    () => paintFern(8, 10, [-2.5, -1.3, -0.2, 1.4], 3.8, biome === 'tundra'),
+    () => {
+      paintRosette(6, 8, [-2.3, -0.9, 0.6, 2.1], 3.0);
+      paintRosette(10, 11, [-2.4, -0.8, 0.7, 2.2], 3.1, true);
+    },
+  ];
+
+  recipes[variant % recipes.length]();
+  return fg.toCanvas();
+}
+
+// 4. veg_flowers_{plains,birch}_wildflower_4x4 — Crisp 60° top-down wildflowers rooted in leafy tufts
+function drawPlainsWildflower(
+  variant: number,
+  biome: 'plains' | 'birch' = 'plains'
+): HTMLCanvasElement {
+  const fg = new PixelGrid(16, 16);
+  const leafDark = biome === 'birch' ? hex('#1c4f34') : hex('#2d611f');
+  const leafMid = biome === 'birch' ? hex('#388a57') : hex('#529934');
+  const leafLit = biome === 'birch' ? hex('#75cf78') : hex('#88d149');
+  const creamSh = biome === 'birch' ? hex('#cfc9b8') : hex('#d4cbb0');
+  const cream = biome === 'birch' ? hex('#f2efe4') : hex('#f5efdb');
+  const warmSh = biome === 'birch' ? hex('#6f85b8') : hex('#b88946');
+  const warm = biome === 'birch' ? hex('#a5bce8') : hex('#ebd078');
+  const eye = biome === 'birch' ? hex('#c48633') : hex('#a66e26');
 
   const paintBase = (cx: number, cy: number, w = 2) => {
-    out.ellipse(cx, cy + 0.4, w + 0.6, 1.4, sh, true);
     fg.line(cx - w, cy, cx + w, cy, leafDark);
     fg.set(cx - 1, cy - 1, leafMid);
     fg.set(cx + 1, cy - 1, leafMid);
+    fg.set(cx - w, cy - 1, leafLit);
+    fg.set(cx + w, cy - 1, leafLit);
   };
 
   const paintBloom = (bx: number, by: number, sx: number, sy: number, kind: 'cream' | 'warm', cross = false) => {
-    fg.line(sx, sy, bx, by + 1, leafDark);
+    fg.line(sx, sy, bx, by + 1, leafMid);
     const main = kind === 'cream' ? cream : warm;
     const shade = kind === 'cream' ? creamSh : warmSh;
     if (cross) {
@@ -6464,7 +6980,7 @@ function drawPlainsWildflower(variant: number): HTMLCanvasElement {
   ];
 
   recipes[variant % recipes.length]();
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
 // 5. veg_groundcover_desert_dry_stems_4x4 — Clean sparse 60° top-down dry stems
@@ -6521,252 +7037,339 @@ function drawDesertDryStems(variant: number): HTMLCanvasElement {
   return mergeShadowAndFg(out, fg);
 }
 
-// 6. veg_groundcover_tundra_tussock_4x4 — Straight, low-contrast 60° top-down snow-dusted tussocks
+// 6. veg_groundcover_tundra_tussock_4x4 — Fanned 60° top-down snow-dusted alpine tussocks
 function drawTundraTussock(variant: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
-  const sh: RGBA = [18, 26, 34, 44];
-  const sageDark = hex('#4d5e57');
-  const sageMid = hex('#697d73');
-  const cream = hex('#bdb9a0');
-  const snow = hex('#dce6f0');
+  const root = hex('#3a4a45');
+  const sageDark = hex('#4e635b');
+  const sageMid = hex('#6b8579');
+  const cream = hex('#c2c7ad');
+  const snow = hex('#ebf3fa');
 
-  type Spike = { dx: number; dy?: number; h: number; lean?: number; cream?: boolean; frost?: boolean };
+  type Spike = {
+    dx: number;
+    dy?: number;
+    h: number;
+    lean?: number;
+    wide?: boolean;
+    cream?: boolean;
+    frost?: boolean;
+  };
 
   const paintTussock = (cx: number, cy: number, rx: number, spikes: Spike[], snowTop = true) => {
-    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
-    fg.line(cx - Math.max(1, Math.floor(rx * 0.55)), cy, cx + Math.max(1, Math.floor(rx * 0.55)), cy, sageDark);
+    const halfW = Math.max(1, Math.floor(rx * 0.65));
+    fg.line(cx - halfW, cy, cx + halfW, cy, root);
+    if (halfW >= 2) fg.line(cx - halfW + 1, cy + 1, cx + halfW - 1, cy + 1, sageDark);
 
-    const drawSpike = (s: Spike) => {
+    const drawSpike = (s: Spike, front: boolean) => {
       const bx = cx + s.dx;
       const by = cy + (s.dy ?? 0);
-      const tx = bx + (s.lean ?? 0);
+      const lean = s.lean ?? 0;
+      const tx = bx + lean;
       const ty = by - s.h;
-      fg.line(bx, by, tx, ty, s.cream ? cream : sageMid);
-      fg.set(bx, by, sageDark);
+      const mx = bx + Math.round(lean * 0.35);
+      const my = by - Math.floor(s.h * 0.5);
+
+      if (s.wide && s.h >= 3) {
+        const wDir = lean < 0 ? 1 : -1;
+        fg.line(bx + wDir, by, mx + wDir, my, sageDark);
+        fg.set(bx + wDir, by, root);
+      }
+
+      fg.line(bx, by, mx, my, front ? sageMid : sageDark);
+      fg.line(mx, my, tx, ty, s.cream ? cream : sageMid);
+      fg.set(bx, by, front ? sageDark : root);
       fg.set(tx, ty, s.frost ? snow : s.cream ? cream : sageMid);
     };
 
-    spikes.filter((s) => (s.dy ?? 0) <= 0).forEach(drawSpike);
+    spikes.filter((s) => (s.dy ?? 0) <= 0).forEach((s) => drawSpike(s, false));
     if (snowTop) {
+      fg.set(cx - 1, cy, snow);
       fg.set(cx, cy, snow);
-      fg.set(cx + 1, cy, snow);
+      fg.set(cx + 1, cy, sageMid);
     }
-    spikes.filter((s) => (s.dy ?? 0) > 0).forEach(drawSpike);
+    spikes.filter((s) => (s.dy ?? 0) > 0).forEach((s) => drawSpike(s, true));
   };
 
   const recipes: Array<() => void> = [
-    () => paintTussock(8, 11, 3.6, [{ dx: -3, h: 3, frost: true }, { dx: -1, dy: -1, h: 4, cream: true, frost: true }, { dx: 1, dy: -1, h: 4 }, { dx: 3, h: 3 }, { dx: 0, dy: 1, h: 3, cream: true }]),
-    () => paintTussock(8, 11, 3.5, [{ dx: -2, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true }, { dx: 3, h: 3, frost: true }, { dx: -1, dy: 1, h: 3 }, { dx: 2, dy: 1, h: 2, cream: true }]),
-    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 3, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
-    () => paintTussock(8, 12, 3.4, [{ dx: -2, h: 3, cream: true }, { dx: 0, dy: -1, h: 5, frost: true }, { dx: 2, h: 3, frost: true }, { dx: -1, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 4.0, [{ dx: -3, h: 3, lean: -2, frost: true }, { dx: -1, dy: -1, h: 4, lean: -1, wide: true, cream: true, frost: true }, { dx: 1, dy: -1, h: 4, lean: 1, wide: true }, { dx: 3, h: 3, lean: 2 }, { dx: 0, dy: 1, h: 3, cream: true }]),
+    () => paintTussock(8, 12, 3.8, [{ dx: -2, h: 3, lean: -1, frost: true }, { dx: 0, dy: -1, h: 5, wide: true, cream: true }, { dx: 3, h: 3, lean: 1, frost: true }, { dx: -1, dy: 1, h: 3, lean: -1 }, { dx: 2, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, lean: -2, frost: true }, { dx: 0, dy: -1, h: 4, wide: true, frost: true }, { dx: 3, h: 3, lean: 2, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 3.6, [{ dx: -2, h: 3, lean: -1, cream: true }, { dx: 0, dy: -1, h: 5, wide: true, frost: true }, { dx: 2, h: 3, lean: 1, frost: true }, { dx: -1, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
     () => {
-      paintTussock(5, 10, 2.1, [{ dx: -1, h: 3, frost: true }, { dx: 1, dy: -1, h: 3, cream: true }, { dx: 0, dy: 1, h: 2 }], false);
-      paintTussock(11, 12, 2.1, [{ dx: -1, h: 2, frost: true }, { dx: 1, h: 3, cream: true }, { dx: 0, dy: 1, h: 2 }]);
+      paintTussock(5, 10, 2.3, [{ dx: -1, h: 3, lean: -1, frost: true }, { dx: 0, dy: -1, h: 3, wide: true, cream: true }, { dx: 1, h: 2, lean: 1 }], false);
+      paintTussock(11, 13, 2.3, [{ dx: -1, h: 2, lean: -1, frost: true }, { dx: 0, dy: -1, h: 3, wide: true, cream: true }, { dx: 1, h: 2, lean: 1 }]);
     },
-    () => paintTussock(8, 11, 3.2, [{ dx: -2, h: 3, cream: true, frost: true }, { dx: 2, h: 3, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
-    () => paintTussock(8, 11, 3.6, [{ dx: -3, h: 2, frost: true }, { dx: -1, dy: -1, h: 4, cream: true }, { dx: 1, dy: -1, h: 4, frost: true }, { dx: 3, h: 2 }, { dx: 0, dy: 1, h: 2 }], false),
-    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 3 }, { dx: -2, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }]),
-    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, cream: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 2, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
-    () => paintTussock(8, 11, 3.5, [{ dx: -3, h: 3, lean: -1, frost: true }, { dx: -1, dy: -1, h: 4, cream: true, frost: true }, { dx: 2, h: 3 }, { dx: -2, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
-    () => paintTussock(8, 12, 2.7, [{ dx: -2, h: 3, frost: true }, { dx: 1, dy: -1, h: 4, cream: true }, { dx: 0, dy: 1, h: 2 }], false),
-    () => paintTussock(8, 11, 3.5, [{ dx: -3, h: 3, cream: true }, { dx: 0, dy: -1, h: 4, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }]),
-    () => paintTussock(8, 11, 3.4, [{ dx: -2, h: 4, frost: true }, { dx: 2, h: 4, frost: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2, cream: true }]),
-    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, cream: true }, { dx: 1, dy: -1, h: 4, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -1, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }], false),
-    () => paintTussock(8, 11, 3.7, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 3, frost: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2 }]),
-    () => paintTussock(8, 11, 3.2, [{ dx: -2, h: 3, frost: true }, { dx: 0, dy: -1, h: 5, cream: true, frost: true }, { dx: 2, h: 3 }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
+    () => paintTussock(8, 12, 3.5, [{ dx: -2, h: 3, lean: -1, cream: true, frost: true }, { dx: 0, dy: -1, h: 4, wide: true }, { dx: 2, h: 3, lean: 1, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
+    () => paintTussock(8, 12, 4.0, [{ dx: -3, h: 2, lean: -1, frost: true }, { dx: -1, dy: -1, h: 4, wide: true, cream: true }, { dx: 1, dy: -1, h: 4, wide: true, frost: true }, { dx: 3, h: 2, lean: 1 }, { dx: 0, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 4.2, [{ dx: -3, h: 3, lean: -2, frost: true }, { dx: 0, dy: -1, h: 4, wide: true, cream: true, frost: true }, { dx: 3, h: 3, lean: 2 }, { dx: -2, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }]),
+    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, lean: -1, cream: true }, { dx: 0, dy: -1, h: 4, wide: true, cream: true, frost: true }, { dx: 3, h: 2, lean: 1, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, lean: -2, frost: true }, { dx: -1, dy: -1, h: 4, lean: -1, wide: true, cream: true, frost: true }, { dx: 2, h: 3, lean: 1 }, { dx: -2, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 3.0, [{ dx: -2, h: 3, lean: -1, frost: true }, { dx: 0, dy: -1, h: 4, wide: true, cream: true }, { dx: 2, h: 3, lean: 1 }, { dx: 0, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 3.9, [{ dx: -3, h: 3, lean: -2, cream: true }, { dx: 0, dy: -1, h: 4, wide: true, frost: true }, { dx: 3, h: 3, lean: 2, cream: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 3.6, [{ dx: -2, h: 4, lean: -1, wide: true, frost: true }, { dx: 0, dy: -1, h: 4, cream: true }, { dx: 2, h: 4, lean: 1, wide: true, frost: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, lean: -1, cream: true }, { dx: 1, dy: -1, h: 4, wide: true, frost: true }, { dx: 3, h: 3, lean: 1, cream: true }, { dx: -1, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }], false),
+    () => paintTussock(8, 12, 4.1, [{ dx: -3, h: 3, lean: -2, frost: true }, { dx: 0, dy: -1, h: 4, wide: true, cream: true, frost: true }, { dx: 3, h: 3, lean: 2, frost: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2 }]),
+    () => paintTussock(8, 12, 3.5, [{ dx: -2, h: 3, lean: -1, frost: true }, { dx: 0, dy: -1, h: 5, wide: true, cream: true, frost: true }, { dx: 2, h: 3, lean: 1 }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
   ];
 
   recipes[variant % recipes.length]();
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
-// 7–9. veg_grass_{plains,savanna,tundra}_sway_4x4 — Straight, low-contrast 60° top-down animated biome grass
+// 7–10. veg_grass_{plains,birch,savanna,tundra}_sway_4x4 — Fanned, crisp-rooted 60° animated grass with curved breeze shimmer
 function drawBiomeGrassSway(
-  biome: 'plains' | 'savanna' | 'tundra',
+  biome: 'plains' | 'birch' | 'savanna' | 'tundra',
   frame: number
 ): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
   const t = (frame / 16) * Math.PI * 2;
 
   const pal =
     biome === 'plains'
       ? {
-          sh: [14, 24, 10, 42] as RGBA,
-          dark: hex('#376b24'),
-          mid: hex('#4c8733'),
-          lit: hex('#64a345'),
-          tip: hex('#78b856'),
-          accent: hex('#82bf5e'),
+          root: hex('#2d611f'),
+          dark: hex('#3d7d28'),
+          mid: hex('#58a334'),
+          lit: hex('#79c944'),
+          tip: hex('#a4e356'),
+          accent: hex('#bdf06e'),
+        }
+      : biome === 'birch'
+      ? {
+          root: hex('#1c4f34'),
+          dark: hex('#276b45'),
+          mid: hex('#3a8f5b'),
+          lit: hex('#5ec272'),
+          tip: hex('#8fe382'),
+          accent: hex('#bbf299'),
         }
       : biome === 'savanna'
       ? {
-          sh: [28, 22, 10, 42] as RGBA,
-          dark: hex('#615e24'),
-          mid: hex('#827d30'),
-          lit: hex('#a89b45'),
-          tip: hex('#c7b55c'),
-          accent: hex('#d6c672'),
+          root: hex('#4f4c1a'),
+          dark: hex('#6b6625'),
+          mid: hex('#948c36'),
+          lit: hex('#bfa94b'),
+          tip: hex('#dec768'),
+          accent: hex('#f0dca0'),
         }
       : {
-          sh: [18, 26, 34, 42] as RGBA,
-          dark: hex('#4a5c54'),
-          mid: hex('#667a70'),
-          lit: hex('#8d9987'),
-          tip: hex('#b5b199'),
-          accent: hex('#d9e3ed'),
+          root: hex('#3a4a45'),
+          dark: hex('#4e635b'),
+          mid: hex('#6b8579'),
+          lit: hex('#93ab97'),
+          tip: hex('#c2c7ad'),
+          accent: hex('#ebf3fa'),
         };
 
-  out.ellipse(8, 12.2, 4.4, 1.5, pal.sh, true);
-  fg.line(5, 11, 11, 11, pal.dark);
+  // Tight crisp root pocket grounding the clump without fuzzy alpha drop-shadow
+  fg.line(5, 12, 11, 12, pal.root);
+  fg.line(6, 13, 10, 13, pal.dark);
 
-  const drawStraightBlade = (
+  const drawFannedSwayBlade = (
     bx: number,
     by: number,
     height: number,
+    baseLean: number,
     phase: number,
     swayAmp: number,
-    opts: { front?: boolean; frosted?: boolean; plume?: boolean } = {}
+    opts: { front?: boolean; wide?: boolean; frosted?: boolean; plume?: boolean } = {}
   ) => {
-    const wave = Math.round(Math.sin(t + phase) * swayAmp);
-    const ty = by - height;
-    const tx = bx + wave;
+    const breeze = Math.sin(t + phase);
+    const wave = Math.round(breeze * swayAmp);
+    const tipBend = baseLean + wave;
+    const dipY = Math.abs(wave) >= 1 && height >= 5 ? 1 : 0;
+    const ty = by - height + dipY;
+    const tx = bx + tipBend;
+    const mx = bx + Math.round(tipBend * 0.35);
     const my = Math.round((by + ty) * 0.5);
-    const mx = bx + Math.round(wave * 0.4);
+
+    if (opts.wide && height >= 4) {
+      const wDir = tipBend < 0 ? 1 : -1;
+      fg.line(bx + wDir, by, mx + wDir, my, opts.front ? pal.mid : pal.dark);
+      fg.set(bx + wDir, by, pal.root);
+    }
 
     fg.line(bx, by, mx, my, opts.front ? pal.mid : pal.dark);
     fg.line(mx, my, tx, ty, opts.front ? pal.lit : pal.mid);
-    fg.set(bx, by, pal.dark);
-    fg.set(tx, ty, opts.frosted ? pal.accent : opts.front ? pal.tip : pal.lit);
+    fg.set(bx, by, opts.front ? pal.dark : pal.root);
+
+    const sunCrest = breeze > 0.55;
+    fg.set(
+      tx,
+      ty,
+      opts.frosted
+        ? pal.accent
+        : sunCrest
+        ? pal.accent
+        : opts.front
+        ? pal.tip
+        : pal.lit
+    );
 
     if (opts.plume) {
-      fg.set(tx + (wave < 0 ? -1 : 1), ty, pal.accent);
+      fg.set(tx + (tipBend < 0 ? -1 : 1), ty, pal.accent);
       fg.set(tx, ty + 1, pal.tip);
     }
   };
 
-  if (biome === 'plains') {
-    // Staggered straight upright blades (back row y=10, front row y=12) — zero outward claw hooks
-    drawStraightBlade(5, 10, 4, 0.0, 0.65);
-    drawStraightBlade(8, 10, 6, 0.45, 0.75);
-    drawStraightBlade(11, 10, 4, 0.9, 0.65);
-    drawStraightBlade(6, 12, 4, 0.35, 0.6, { front: true });
-    drawStraightBlade(10, 12, 5, 0.8, 0.65, { front: true });
+  if (biome === 'plains' || biome === 'birch') {
+    // 7-blade overlapping fanned meadow clump (back fan -> core -> bright front shoots)
+    drawFannedSwayBlade(5, 11, 3, -2, 0.0, 0.7);
+    drawFannedSwayBlade(7, 11, 5, -1, 0.35, 0.85, { wide: true });
+    drawFannedSwayBlade(9, 11, 5, 1, 0.7, 0.85, { wide: true });
+    drawFannedSwayBlade(11, 11, 3, 2, 1.05, 0.7);
+    fg.line(6, 12, 10, 12, pal.dark);
+    drawFannedSwayBlade(6, 13, 3, -1, 0.25, 0.7, { front: true });
+    drawFannedSwayBlade(8, 13, 4, 0, 0.6, 0.75, { front: true, wide: true });
+    drawFannedSwayBlade(10, 13, 3, 1, 0.95, 0.7, { front: true });
   } else if (biome === 'savanna') {
-    drawStraightBlade(5, 10, 4, 0.0, 0.65);
-    drawStraightBlade(8, 10, 6, 0.45, 0.8, { plume: true });
-    drawStraightBlade(11, 10, 5, 0.9, 0.75, { plume: true });
-    drawStraightBlade(6, 12, 4, 0.35, 0.6, { front: true });
-    drawStraightBlade(10, 12, 4, 0.8, 0.6, { front: true });
+    drawFannedSwayBlade(5, 11, 4, -2, 0.0, 0.7);
+    drawFannedSwayBlade(8, 11, 6, 0, 0.45, 0.9, { wide: true, plume: true });
+    drawFannedSwayBlade(10, 11, 5, 2, 0.85, 0.85, { wide: true, plume: true });
+    fg.line(6, 12, 10, 12, pal.dark);
+    drawFannedSwayBlade(6, 13, 3, -1, 0.3, 0.65, { front: true });
+    drawFannedSwayBlade(9, 13, 4, 1, 0.75, 0.7, { front: true });
   } else {
-    drawStraightBlade(5, 10, 4, 0.0, 0.6, { frosted: true });
-    drawStraightBlade(8, 10, 6, 0.45, 0.7, { frosted: true });
-    drawStraightBlade(11, 10, 4, 0.9, 0.6);
-    fg.set(7, 11, pal.accent);
-    fg.set(9, 11, pal.accent);
-    drawStraightBlade(6, 12, 4, 0.35, 0.55, { front: true });
-    drawStraightBlade(10, 12, 4, 0.8, 0.55, { front: true, frosted: true });
+    drawFannedSwayBlade(5, 11, 3, -2, 0.0, 0.65, { frosted: true });
+    drawFannedSwayBlade(8, 11, 5, 0, 0.45, 0.8, { wide: true, frosted: true });
+    drawFannedSwayBlade(11, 11, 3, 2, 0.9, 0.65);
+    fg.set(7, 12, pal.accent);
+    fg.set(9, 12, pal.accent);
+    drawFannedSwayBlade(6, 13, 3, -1, 0.35, 0.6, { front: true });
+    drawFannedSwayBlade(10, 13, 3, 1, 0.8, 0.6, { front: true, frosted: true });
   }
 
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
-// 10–12. veg_grass_{plains,savanna,tundra}_tall_4x4 — Straight, low-contrast 24×24 60° top-down tall grass
+// 11–14. veg_grass_{plains,birch,savanna,tundra}_tall_4x4 — Lush 24×24 60° top-down fanned tall grass with arching tips
 function drawBiomeTallGrassSway(
-  biome: 'plains' | 'savanna' | 'tundra',
+  biome: 'plains' | 'birch' | 'savanna' | 'tundra',
   frame: number
 ): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
 
   const pal =
     biome === 'plains'
       ? {
-          sh: [14, 24, 10, 44] as RGBA,
-          dark: hex('#376b24'),
-          mid: hex('#4c8733'),
-          lit: hex('#64a345'),
-          tip: hex('#78b856'),
-          accent: hex('#82bf5e'),
+          root: hex('#2d611f'),
+          dark: hex('#3d7d28'),
+          mid: hex('#58a334'),
+          lit: hex('#79c944'),
+          tip: hex('#a4e356'),
+          accent: hex('#bdf06e'),
+        }
+      : biome === 'birch'
+      ? {
+          root: hex('#1c4f34'),
+          dark: hex('#276b45'),
+          mid: hex('#3a8f5b'),
+          lit: hex('#5ec272'),
+          tip: hex('#8fe382'),
+          accent: hex('#bbf299'),
         }
       : biome === 'savanna'
       ? {
-          sh: [28, 22, 10, 44] as RGBA,
-          dark: hex('#615e24'),
-          mid: hex('#827d30'),
-          lit: hex('#a89b45'),
-          tip: hex('#c7b55c'),
-          accent: hex('#d6c672'),
+          root: hex('#4f4c1a'),
+          dark: hex('#6b6625'),
+          mid: hex('#948c36'),
+          lit: hex('#bfa94b'),
+          tip: hex('#dec768'),
+          accent: hex('#f0dca0'),
         }
       : {
-          sh: [18, 26, 34, 44] as RGBA,
-          dark: hex('#4a5c54'),
-          mid: hex('#667a70'),
-          lit: hex('#8d9987'),
-          tip: hex('#b5b199'),
-          accent: hex('#d9e3ed'),
+          root: hex('#3a4a45'),
+          dark: hex('#4e635b'),
+          mid: hex('#6b8579'),
+          lit: hex('#93ab97'),
+          tip: hex('#c2c7ad'),
+          accent: hex('#ebf3fa'),
         };
 
-  out.ellipse(12, 19.6, 5.8, 1.8, pal.sh, true);
-  fg.line(7, 19, 17, 19, pal.dark);
+  // Crisp grounded root cluster without blurred drop shadow
+  fg.line(7, 19, 17, 19, pal.root);
+  fg.line(8, 20, 16, 20, pal.dark);
 
-  const drawStraightTallBlade = (
+  const drawArchingTallBlade = (
     bx: number,
     by: number,
     height: number,
+    baseLean: number,
     phase: number,
     swayAmp: number,
     opts: { front?: boolean; frosted?: boolean; plume?: boolean; thick?: boolean } = {}
   ) => {
-    const wave = Math.round(Math.sin(t + phase) * swayAmp);
-    const ty = by - height;
-    const tx = bx + wave;
+    const breeze = Math.sin(t + phase);
+    const wave = Math.round(breeze * swayAmp);
+    const tipLean = baseLean + wave;
+    const dipY = Math.abs(wave) >= 1 && height >= 10 ? 1 : 0;
+    const ty = by - height + dipY;
+    const tx = bx + tipLean;
     const my = Math.round((by + ty) * 0.5);
-    const mx = bx + Math.round(wave * 0.35);
+    const mx = bx + Math.round(tipLean * 0.3);
 
     if (opts.thick) {
-      fg.line(bx + 1, by, mx + 1, my, pal.dark);
+      const wDir = tipLean < 0 ? 1 : -1;
+      fg.line(bx + wDir, by, mx + wDir, my, opts.front ? pal.mid : pal.dark);
+      fg.set(bx + wDir, by, pal.root);
     }
     fg.line(bx, by, mx, my, opts.front ? pal.mid : pal.dark);
     fg.line(mx, my, tx, ty, opts.front ? pal.lit : pal.mid);
-    fg.set(bx, by, pal.dark);
-    fg.set(tx, ty, opts.frosted ? pal.accent : opts.front ? pal.tip : pal.lit);
+    fg.set(bx, by, opts.front ? pal.dark : pal.root);
+    fg.set(mx, my, opts.front ? pal.lit : pal.mid);
+
+    const sunCrest = breeze > 0.5;
+    fg.set(
+      tx,
+      ty,
+      opts.frosted
+        ? pal.accent
+        : sunCrest
+        ? pal.accent
+        : opts.front
+        ? pal.tip
+        : pal.lit
+    );
+    fg.set(tx, ty + 1, opts.front ? pal.lit : pal.mid);
 
     if (opts.plume) {
-      fg.set(tx + (wave < 0 ? -1 : 1), ty, pal.accent);
+      fg.set(tx + (tipLean < 0 ? -1 : 1), ty, pal.accent);
       fg.set(tx, ty + 1, pal.tip);
-      fg.set(tx + (wave < 0 ? -1 : 1), ty + 1, pal.lit);
+      fg.set(tx + (tipLean < 0 ? -1 : 1), ty + 1, pal.lit);
     }
   };
 
-  if (biome === 'plains') {
-    // 6 straight upright tall blades staggered in depth (back y=17, front y=20)
-    drawStraightTallBlade(7, 17, 9, 0.0, 0.8, { thick: true });
-    drawStraightTallBlade(10, 17, 12, 0.4, 0.95, { thick: true });
-    drawStraightTallBlade(14, 17, 11, 0.85, 0.95, { thick: true });
-    drawStraightTallBlade(17, 18, 8, 1.25, 0.8);
-    drawStraightTallBlade(9, 20, 9, 0.55, 0.75, { front: true });
-    drawStraightTallBlade(13, 20, 10, 1.0, 0.8, { front: true });
+  if (biome === 'plains' || biome === 'birch') {
+    // 7 fanning arched blades: back outer sweep -> tall center stalks -> crisp front cluster
+    drawArchingTallBlade(7, 18, 8, -3, 0.0, 0.85, { thick: true });
+    drawArchingTallBlade(10, 18, 12, -1, 0.35, 1.0, { thick: true });
+    drawArchingTallBlade(13, 18, 11, 1, 0.75, 1.0, { thick: true });
+    drawArchingTallBlade(16, 18, 8, 3, 1.15, 0.85, { thick: true });
+    fg.line(8, 19, 16, 19, pal.dark);
+    drawArchingTallBlade(9, 20, 7, -2, 0.45, 0.75, { front: true, thick: true });
+    drawArchingTallBlade(12, 20, 9, 0, 0.8, 0.85, { front: true, thick: true });
+    drawArchingTallBlade(15, 20, 7, 2, 1.1, 0.75, { front: true });
   } else if (biome === 'savanna') {
-    drawStraightTallBlade(7, 17, 9, 0.0, 0.8, { thick: true });
-    drawStraightTallBlade(10, 17, 12, 0.4, 1.0, { thick: true, plume: true });
-    drawStraightTallBlade(14, 17, 11, 0.85, 0.95, { thick: true, plume: true });
-    drawStraightTallBlade(17, 18, 8, 1.25, 0.8);
-    drawStraightTallBlade(9, 20, 8, 0.55, 0.75, { front: true });
-    drawStraightTallBlade(13, 20, 9, 1.0, 0.8, { front: true });
+    drawArchingTallBlade(7, 18, 8, -3, 0.0, 0.85, { thick: true });
+    drawArchingTallBlade(10, 18, 12, -1, 0.4, 1.05, { thick: true, plume: true });
+    drawArchingTallBlade(14, 18, 11, 2, 0.85, 1.0, { thick: true, plume: true });
+    drawArchingTallBlade(17, 18, 8, 3, 1.25, 0.85);
+    fg.line(8, 19, 16, 19, pal.dark);
+    drawArchingTallBlade(9, 20, 7, -1, 0.55, 0.75, { front: true });
+    drawArchingTallBlade(13, 20, 8, 1, 1.0, 0.8, { front: true, thick: true });
   } else {
-    drawStraightTallBlade(7, 17, 9, 0.0, 0.75, { thick: true, frosted: true });
-    drawStraightTallBlade(10, 17, 12, 0.4, 0.9, { thick: true, frosted: true });
-    drawStraightTallBlade(14, 17, 11, 0.85, 0.9, { thick: true, frosted: true });
-    drawStraightTallBlade(17, 18, 8, 1.25, 0.75);
-    fg.line(9, 18, 14, 18, pal.accent);
-    drawStraightTallBlade(9, 20, 8, 0.55, 0.7, { front: true });
-    drawStraightTallBlade(13, 20, 9, 1.0, 0.75, { front: true, frosted: true });
+    drawArchingTallBlade(7, 18, 8, -3, 0.0, 0.8, { thick: true, frosted: true });
+    drawArchingTallBlade(10, 18, 12, -1, 0.4, 0.95, { thick: true, frosted: true });
+    drawArchingTallBlade(14, 18, 11, 1, 0.85, 0.95, { thick: true, frosted: true });
+    drawArchingTallBlade(17, 18, 8, 3, 1.25, 0.8);
+    fg.line(9, 19, 14, 19, pal.accent);
+    drawArchingTallBlade(9, 20, 7, -1, 0.55, 0.75, { front: true });
+    drawArchingTallBlade(13, 20, 8, 1, 1.0, 0.8, { front: true, frosted: true });
   }
 
-  return mergeShadowAndFg(out, fg);
+  return fg.toCanvas();
 }
 
 
@@ -23041,6 +23644,880 @@ function drawHouseTier3Complete(): HTMLCanvasElement {
 }
 
 // =============================================================================
+// TIERED TOWN HALLS — 60° TOP-DOWN OBLIQUE PERSPECTIVE (48x48 Single Sprites)
+// Tier 1: Chieftain Longhouse · Tier 2: Cedar Guildhall · Tier 3: Stone Citadel Hall
+// Grounded consistently at y=43 (bottom #1f1510 outline at y=44), sized as a
+// grand 3x3 civic centerpiece beside 32x32 houses and 24x24 villagers.
+// =============================================================================
+
+const TOWN_HALL_PAL = {
+  ...HOUSE_TIER_PAL,
+  goldHi: hex('#ffe885'),
+  goldLit: hex('#f2c44e'),
+  goldMid: hex('#c98e28'),
+  goldDark: hex('#8c5b14'),
+  bannerRedHi: hex('#eb6e5e'),
+  bannerRedMid: hex('#bf3d34'),
+  bannerRedDark: hex('#7d211d'),
+  bannerBlueHi: hex('#68a0eb'),
+  bannerBlueMid: hex('#376bb8'),
+  bannerBlueDark: hex('#1e3f73'),
+  lanternCore: hex('#ffe99c'),
+  lanternGlow: hex('#f0a63a'),
+};
+
+function drawTownHallCobbleApron(
+  fg: PixelGrid,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number
+): void {
+  const c = TOWN_HALL_PAL;
+  fg.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, c.stoneMid);
+  fg.line(x0, y0, x1, y0, c.stoneLit);
+  fg.line(x0, y1, x1, y1, c.stoneDark);
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      if ((x + y * 3) % 5 === 0) fg.set(x, y, c.stoneLit);
+      else if ((x * 2 + y) % 7 === 0) fg.set(x, y, c.stoneMortar);
+    }
+  }
+  fg.set(x0 + 1, y0, c.stoneHi);
+  fg.set(x1 - 1, y0, c.stoneHi);
+}
+
+// -----------------------------------------------------------------------------
+// TIER 1 TOWN HALL: CHIEFTAIN LONGHOUSE (48x48, footprint x=7..40, y=20..43)
+// -----------------------------------------------------------------------------
+
+function drawTownHallTier1Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Deep 60° staked rectangular plot + stepped porch spur (x=18..29, y=41..43)
+  drawPerspectiveStake(fg, 7, 20, false);
+  drawPerspectiveStake(fg, 40, 20, false);
+
+  fg.line(7, 20, 40, 20, c.twineDark);
+  fg.line(7, 42, 17, 42, c.twineDark);
+  fg.line(30, 42, 40, 42, c.twineDark);
+  fg.line(7, 21, 7, 41, c.twineDark);
+  fg.line(40, 21, 40, 41, c.twineDark);
+  fg.line(17, 43, 30, 43, c.twineDark);
+  fg.set(17, 42, c.twineDark);
+  fg.set(30, 42, c.twineDark);
+
+  // Left pile: heavy oak longhouse timber posts & logs (x=9..18, y=24..39)
+  fg.rect(9, 32, 9, 6, c.barkMid);
+  fg.line(9, 32, 16, 32, c.barkLit);
+  fg.line(9, 37, 17, 37, c.barkDark);
+  fg.rect(16, 32, 2, 6, c.heartMid);
+  fg.set(16, 33, c.heartLit);
+  fg.set(16, 35, c.heartLit);
+
+  fg.rect(10, 25, 8, 5, c.barkMid);
+  fg.line(10, 25, 16, 25, c.barkLit);
+  fg.rect(16, 25, 2, 5, c.heartMid);
+  fg.set(16, 26, c.heartLit);
+
+  // Center front: rough fieldstone hearth & threshold slabs (x=19..28, y=35..41)
+  drawTownHallCobbleApron(fg, 19, 28, 37, 41);
+  fg.rect(21, 34, 6, 3, c.stoneLit);
+  fg.line(21, 34, 26, 34, c.stoneHi);
+  fg.line(24, 34, 24, 36, c.stoneMortar);
+
+  // Right pile: large golden thatch bundles bound with twine (x=29..38, y=24..39)
+  fg.rect(29, 32, 9, 6, c.thatchMid);
+  fg.line(29, 32, 37, 32, c.thatchLit);
+  fg.line(29, 37, 37, 37, c.thatchDark);
+  fg.set(31, 32, c.thatchHi);
+  fg.set(35, 32, c.thatchHi);
+  fg.line(33, 32, 33, 37, c.twineLit);
+
+  fg.rect(30, 25, 7, 6, c.thatchLit);
+  fg.line(30, 25, 35, 25, c.thatchHi);
+  fg.line(30, 30, 36, 30, c.thatchDark);
+  fg.line(33, 25, 33, 30, c.twineDark);
+
+  // Long main ridge pole laid across upper plot (x=11..36, y=21..23)
+  fg.rect(11, 21, 25, 2, c.barkMid);
+  fg.line(11, 21, 35, 21, c.barkLit);
+  fg.set(36, 21, c.heartLit);
+  fg.set(36, 22, c.heartMid);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 7, 42, true);
+  drawPerspectiveStake(fg, 40, 42, true);
+  drawPerspectiveStake(fg, 17, 43, true);
+  drawPerspectiveStake(fg, 30, 43, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier1Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Stone entry apron (x=17..30, y=41..43)
+  drawTownHallCobbleApron(fg, 17, 30, 41, 43);
+
+  // Deep 60° rear sill & short rear wall frame (x=9..38, y=15..20)
+  fg.line(9, 20, 38, 20, c.barkDark);
+  fg.rect(9, 15, 1, 5, c.barkDark);
+  fg.rect(38, 15, 1, 5, c.barkDark);
+  fg.line(9, 15, 38, 15, c.barkDark);
+
+  // Side sills & receding side wall plates (y=20..42, y=15..35)
+  fg.line(7, 20, 7, 42, c.barkMid);
+  fg.line(40, 20, 40, 42, c.barkMid);
+  fg.line(7, 35, 9, 15, c.barkMid);
+  fg.line(40, 35, 38, 15, c.barkMid);
+
+  // Main overhead ridge beam (x=10..37, y=15..16) + crossed timber gable horns
+  fg.rect(10, 15, 28, 2, c.barkMid);
+  fg.line(10, 15, 37, 15, c.barkLit);
+  // Left & right crossed ridge horn finials
+  fg.line(11, 16, 8, 12, c.heartLit);
+  fg.line(9, 15, 11, 13, c.barkLit);
+  fg.line(36, 16, 39, 12, c.barkMid);
+  fg.line(38, 15, 36, 13, c.heartLit);
+
+  // Steep 60° roof rafters from ridge to front eave plate (y=35)
+  fg.line(10, 15, 7, 35, c.barkLit);
+  fg.line(16, 16, 14, 35, c.barkMid);
+  fg.line(23, 16, 23, 35, c.barkMid);
+  fg.line(24, 16, 24, 35, c.barkMid);
+  fg.line(31, 16, 33, 35, c.barkMid);
+  fg.line(37, 15, 40, 35, c.barkDark);
+  fg.line(10, 15, 9, 15, c.barkDark);
+  fg.line(37, 15, 38, 15, c.barkDark);
+
+  // Projecting central front porch gable truss (x=18..29, peak y=24)
+  fg.line(23, 24, 18, 35, c.barkLit);
+  fg.line(24, 24, 29, 35, c.barkMid);
+  fg.line(23, 24, 23, 16, c.barkLit);
+
+  // Foreshortened horizontal front sill & upright posts (y=35..43)
+  fg.line(7, 42, 17, 42, c.barkDark);
+  fg.line(30, 42, 40, 42, c.barkDark);
+  fg.line(7, 35, 40, 35, c.barkLit);
+
+  // Corner posts + intermediate framing posts
+  for (const px of [7, 13, 33, 39]) {
+    fg.rect(px, 35, 2, 8, c.barkMid);
+    fg.line(px, 35, px, 42, px < 24 ? c.barkLit : c.barkDark);
+  }
+  // Porch twin posts & wide double doorway frame (x=21..26)
+  fg.rect(18, 35, 2, 8, c.barkMid);
+  fg.line(18, 35, 18, 42, c.barkLit);
+  fg.rect(28, 35, 2, 8, c.barkMid);
+  fg.line(29, 35, 29, 42, c.barkDark);
+
+  fg.line(21, 37, 21, 42, c.barkLit);
+  fg.line(26, 37, 26, 42, c.barkMid);
+  fg.line(21, 37, 26, 37, c.barkLit);
+
+  fg.set(23, 24, c.twineLit);
+  fg.set(18, 35, c.twineLit);
+  fg.set(29, 35, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier1Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // 1. Cobble entry apron (x=17..30, y=41..43)
+  drawTownHallCobbleApron(fg, 17, 30, 41, 43);
+
+  // 2. Foreshortened horizontal front timber wall at 60° (x=7..40, y=36..42)
+  fg.rect(7, 36, 34, 7, c.heartMid);
+  for (const py of [36, 38, 40, 42]) {
+    fg.line(7, py, 40, py, c.barkDark);
+  }
+  fg.line(8, 37, 39, 37, c.heartLit);
+  fg.line(8, 39, 39, 39, c.heartLit);
+  fg.line(8, 41, 17, 41, c.heartLit);
+  fg.line(30, 41, 39, 41, c.heartLit);
+
+  // Heavy corner & bay posts
+  fg.rect(7, 36, 2, 7, c.barkMid);
+  fg.line(7, 36, 7, 42, c.barkLit);
+  fg.rect(39, 36, 2, 7, c.barkMid);
+  fg.line(40, 36, 40, 42, c.barkDark);
+
+  // Shuttered windows (x=10..13 & x=34..37, y=37..39)
+  for (const wx of [10, 34]) {
+    fg.rect(wx, 37, 4, 3, c.windowGlass);
+    fg.line(wx, 37, wx + 1, 37, c.windowGlint);
+    fg.line(wx, 40, wx + 3, 40, c.barkLit);
+    fg.line(wx + 1, 37, wx + 2, 39, c.barkMid);
+  }
+
+  // Warm flanking porch lanterns (x=16 & x=31, y=38..39)
+  for (const lx of [16, 31]) {
+    fg.set(lx, 37, c.barkDark);
+    fg.set(lx, 38, c.lanternCore);
+    fg.set(lx, 39, c.lanternGlow);
+  }
+
+  // Wide central double hall doors (x=21..26, y=37..41) + porch pillars
+  fg.rect(20, 36, 8, 6, c.doorDeep);
+  fg.rect(21, 37, 2, 5, c.doorMid);
+  fg.rect(25, 37, 2, 5, c.doorMid);
+  fg.line(23, 37, 24, 41, c.doorDeep);
+  fg.set(22, 39, c.goldLit);
+  fg.set(25, 39, c.goldLit);
+  fg.line(20, 36, 27, 36, c.barkLit);
+
+  fg.rect(18, 35, 2, 8, c.barkMid);
+  fg.line(18, 35, 18, 42, c.heartLit);
+  fg.rect(28, 35, 2, 8, c.barkMid);
+  fg.line(29, 35, 29, 42, c.barkDark);
+
+  // 3. Expansive 60° top-down golden thatch longhouse roof (y=12..35, x=5..42)
+  // Upper-back thatch slope behind ridge (y=12..14)
+  for (let y = 12; y <= 14; y++) {
+    const t = (14 - y) / 2;
+    const xLeft = Math.round(10 + t * 2);
+    const xRight = Math.round(37 - t * 2);
+    for (let x = xLeft; x <= xRight; x++) {
+      fg.set(x, y, y === 12 ? c.thatchDark : y === 13 ? c.thatchMid : c.thatchLit);
+    }
+  }
+
+  // Deep front-facing golden thatch roof slope (y=15..35)
+  for (let y = 15; y <= 35; y++) {
+    const t = (y - 15) / 20;
+    const xLeft = Math.round(10 - t * 5); // 10 -> 5
+    const xRight = Math.round(37 + t * 5); // 37 -> 42
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 23 ? c.thatchLit : c.thatchMid;
+      if (y <= 19 && x <= 25) col = c.thatchHi;
+      if (x <= xLeft + 3 && y <= 29) col = c.thatchHi;
+      if (x >= xRight - 2) col = c.thatchDark;
+      if ((x + (y % 2 === 0 ? 0 : 1)) % 4 === 0 && col === c.thatchMid) col = c.thatchDark;
+      if (x % 5 === 1 && y >= 21 && col === c.thatchLit) col = c.thatchHi;
+      if (y >= 34) col = c.thatchDark;
+      fg.set(x, y, col);
+    }
+  }
+
+  // Subtle moss patches on right roof slope
+  fg.rect(31, 20, 3, 2, c.mossLit);
+  fg.set(33, 21, c.mossDark);
+  fg.set(13, 29, c.mossLit);
+
+  // Ridge cap (x=10..37, y=14..15) & crossed timber horn finials
+  fg.line(10, 14, 37, 14, c.thatchHi);
+  fg.line(10, 15, 37, 15, c.thatchLit);
+  fg.line(11, 15, 8, 11, c.heartLit);
+  fg.line(9, 14, 11, 12, c.barkMid);
+  fg.line(36, 15, 39, 11, c.barkMid);
+  fg.line(38, 14, 36, 12, c.heartLit);
+
+  // 4. Projecting front entrance porch gable (x=17..30, peak y=24, eave y=35)
+  for (let y = 25; y <= 35; y++) {
+    const hw = Math.min(6, y - 24);
+    for (let x = 23 - hw; x <= 24 + hw; x++) {
+      const col = y <= 27 ? c.barkDark : y <= 31 ? c.heartMid : c.heartLit;
+      fg.set(x, y, col);
+    }
+  }
+  // Porch gable shield crest & recessed loft shutter
+  fg.rect(23, 29, 2, 2, c.goldLit);
+  fg.set(23, 29, c.goldHi);
+  fg.set(24, 30, c.goldMid);
+  fg.line(18, 34, 29, 34, c.barkDark);
+
+  for (let i = 0; i <= 7; i++) {
+    fg.set(23 - i, 24 + i, c.thatchHi);
+    fg.set(24 + i, 24 + i, c.thatchDark);
+    if (i > 0 && i < 7) {
+      fg.set(23 - i, 25 + i, c.heartLit);
+      fg.set(24 + i, 25 + i, c.barkMid);
+    }
+  }
+  // Ragged eave shadow trim
+  fg.line(5, 35, 16, 35, c.thatchShadow);
+  fg.line(31, 35, 42, 35, c.thatchShadow);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// -----------------------------------------------------------------------------
+// TIER 2 TOWN HALL: CEDAR GUILDHALL WITH BELFRY (48x48, footprint x=5..42, y=17..43)
+// -----------------------------------------------------------------------------
+
+function drawTownHallTier2Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Deep 60° T-footprint staked perimeter (x=5..42, y=17..43)
+  drawPerspectiveStake(fg, 5, 17, false);
+  drawPerspectiveStake(fg, 42, 17, false);
+  fg.line(5, 17, 42, 17, c.twineDark);
+  fg.line(5, 41, 16, 41, c.twineDark);
+  fg.line(31, 41, 42, 41, c.twineDark);
+  fg.line(5, 18, 5, 40, c.twineDark);
+  fg.line(42, 18, 42, 40, c.twineDark);
+  fg.line(16, 43, 31, 43, c.twineDark);
+
+  // Left pile: dressed granite plinth blocks (x=7..16, y=22..38)
+  fg.rect(7, 32, 9, 6, c.stoneMid);
+  fg.line(7, 32, 15, 32, c.stoneLit);
+  fg.line(7, 37, 15, 37, c.stoneDark);
+  fg.line(11, 32, 11, 37, c.stoneMortar);
+  fg.set(8, 32, c.stoneHi);
+  fg.rect(8, 25, 7, 6, c.stoneLit);
+  fg.line(8, 30, 14, 30, c.stoneMid);
+  fg.set(9, 25, c.stoneHi);
+
+  // Center pile: heavy squared oak beams & portico steps (x=17..30, y=22..42)
+  drawTownHallCobbleApron(fg, 17, 30, 38, 42);
+  fg.rect(18, 28, 11, 5, c.barkMid);
+  fg.line(18, 28, 27, 28, c.barkLit);
+  fg.rect(27, 28, 2, 5, c.heartMid);
+  fg.rect(19, 22, 9, 5, c.heartMid);
+  fg.line(19, 22, 27, 22, c.heartLit);
+
+  // Right pile: cedar shingles, crimson banner bolt & bronze bell crate (x=31..40, y=22..39)
+  fg.rect(31, 32, 9, 6, c.cedarMid);
+  fg.line(31, 32, 39, 32, c.cedarLit);
+  fg.line(31, 37, 39, 37, c.cedarDark);
+  fg.set(33, 32, c.cedarHi);
+
+  fg.rect(32, 24, 6, 6, c.barkMid);
+  fg.rect(33, 25, 4, 4, c.goldLit);
+  fg.set(34, 25, c.goldHi);
+  fg.set(36, 28, c.goldDark);
+  // Crimson cloth roll beside crate
+  fg.rect(38, 25, 2, 5, c.bannerRedMid);
+  fg.set(38, 25, c.bannerRedHi);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 5, 41, true);
+  drawPerspectiveStake(fg, 42, 41, true);
+  drawPerspectiveStake(fg, 16, 43, true);
+  drawPerspectiveStake(fg, 31, 43, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier2Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Dressed stone perimeter foundation & wide steps (x=5..42, y=39..43)
+  fg.rect(5, 39, 38, 3, c.stoneMid);
+  fg.line(5, 39, 42, 39, c.stoneLit);
+  fg.line(5, 41, 42, 41, c.stoneDark);
+  drawTownHallCobbleApron(fg, 16, 31, 40, 43);
+
+  // Deep 60° rear wall & side frames (x=7..40, y=12..17)
+  fg.line(7, 17, 40, 17, c.barkDark);
+  fg.rect(7, 12, 1, 5, c.barkDark);
+  fg.rect(40, 12, 1, 5, c.barkDark);
+  fg.line(7, 12, 40, 12, c.barkDark);
+  fg.line(5, 33, 7, 12, c.barkMid);
+  fg.line(42, 33, 40, 12, c.barkMid);
+
+  // Broad 60° roof ridge & rafters (ridge x=8..39, y=11..12)
+  fg.rect(8, 11, 32, 2, c.barkMid);
+  fg.line(8, 11, 39, 11, c.barkLit);
+  fg.line(8, 11, 5, 33, c.barkLit);
+  fg.line(14, 12, 12, 33, c.barkMid);
+  fg.line(33, 12, 35, 33, c.barkMid);
+  fg.line(39, 11, 42, 33, c.barkDark);
+
+  // Central open wooden belfry cupola scaffold rising from ridge (x=19..28, y=4..12)
+  fg.rect(19, 7, 1, 5, c.barkLit);
+  fg.rect(28, 7, 1, 5, c.barkDark);
+  fg.rect(22, 8, 1, 4, c.barkMid);
+  fg.rect(25, 8, 1, 4, c.barkMid);
+  fg.line(19, 7, 28, 7, c.barkLit);
+  fg.line(23, 4, 19, 7, c.heartLit);
+  fg.line(24, 4, 28, 7, c.barkMid);
+  fg.line(23, 2, 23, 4, c.goldLit);
+
+  // Central cross-gable truss (x=16..31, peak y=21)
+  fg.line(23, 21, 16, 33, c.barkLit);
+  fg.line(24, 21, 31, 33, c.barkMid);
+  fg.line(23, 21, 23, 12, c.barkMid);
+
+  // Short upright front timber posts & cross-braced gallery (y=33..39)
+  fg.line(5, 33, 42, 33, c.barkLit);
+  for (const px of [5, 11, 16, 30, 35, 41]) {
+    fg.rect(px, 33, 2, 7, c.barkMid);
+    fg.line(px, 33, px, 39, px < 24 ? c.barkLit : c.barkDark);
+  }
+  // Arched double doorway frame (x=21..26, y=35..40)
+  fg.line(21, 35, 21, 40, c.barkLit);
+  fg.line(26, 35, 26, 40, c.barkMid);
+  fg.line(21, 35, 26, 35, c.barkLit);
+
+  fg.set(23, 21, c.twineLit);
+  fg.set(19, 7, c.twineLit);
+  fg.set(28, 7, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier2Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // 1. Dressed stone foundation plinth (x=5..42, y=39..42) & wide stone steps (x=16..31, y=40..43)
+  fg.rect(5, 39, 38, 4, c.stoneMid);
+  fg.line(5, 39, 42, 39, c.stoneLit);
+  fg.line(5, 42, 42, 42, c.stoneDark);
+  for (let x = 8; x <= 40; x += 5) {
+    fg.line(x, 40, x, 41, c.stoneMortar);
+  }
+  drawTownHallCobbleApron(fg, 16, 31, 40, 43);
+  fg.line(17, 41, 30, 41, c.stoneHi);
+  fg.line(17, 42, 30, 42, c.stoneLit);
+
+  // 2. Foreshortened plank & half-timber front facade at 60° (x=5..42, y=33..39)
+  fg.rect(5, 33, 38, 6, c.heartMid);
+  for (const py of [33, 35, 37, 38]) {
+    fg.line(5, py, 42, py, c.barkDark);
+  }
+  fg.line(6, 34, 41, 34, c.heartLit);
+  fg.line(6, 36, 41, 36, c.heartLit);
+
+  // Corner timber posts
+  fg.rect(5, 33, 2, 7, c.barkMid);
+  fg.line(5, 33, 5, 39, c.barkLit);
+  fg.rect(41, 33, 2, 7, c.barkMid);
+  fg.line(42, 33, 42, 39, c.barkDark);
+
+  // Flanking mullioned windows (x=9..12 & x=35..38, y=35..37)
+  for (const wx of [9, 35]) {
+    fg.rect(wx, 35, 4, 3, c.windowGlass);
+    fg.line(wx, 35, wx + 1, 35, c.windowGlint);
+    fg.line(wx, 38, wx + 3, 38, c.barkLit);
+    fg.line(wx + 2, 35, wx + 2, 37, c.barkMid);
+  }
+
+  // Twin crimson & gold civic banners flanking the portico (x=15..16 & x=31..32, y=34..40)
+  for (const bx of [15, 31]) {
+    fg.line(bx, 33, bx + 1, 33, c.goldLit);
+    fg.rect(bx, 34, 2, 5, c.bannerRedMid);
+    fg.line(bx, 34, bx, 37, c.bannerRedHi);
+    fg.line(bx + 1, 35, bx + 1, 38, c.bannerRedDark);
+    fg.set(bx, 39, c.goldLit);
+    fg.set(bx + 1, 39, c.goldDark);
+  }
+
+  // Portico columns & arched double oak guild doors (x=20..27, y=35..40)
+  fg.rect(18, 33, 2, 7, c.stoneLit);
+  fg.line(18, 33, 18, 39, c.stoneHi);
+  fg.rect(28, 33, 2, 7, c.stoneLit);
+  fg.line(29, 33, 29, 39, c.stoneDark);
+
+  fg.rect(20, 35, 8, 6, c.doorDeep);
+  fg.rect(21, 36, 2, 5, c.doorMid);
+  fg.rect(25, 36, 2, 5, c.doorMid);
+  fg.line(21, 35, 26, 35, c.barkLit);
+  fg.set(22, 38, c.goldLit);
+  fg.set(25, 38, c.goldLit);
+
+  // 3. Expansive 60° top-down cedar-shingled roof (y=10..33, x=4..43)
+  for (let y = 10; y <= 12; y++) {
+    const inset = 12 - y;
+    for (let x = 8 + inset; x <= 39 - inset; x++) {
+      fg.set(x, y, y === 10 ? c.cedarDark : c.cedarMid);
+    }
+  }
+  for (let y = 13; y <= 33; y++) {
+    const t = (y - 13) / 20;
+    const xLeft = Math.round(8 - t * 4); // 8 -> 4
+    const xRight = Math.round(39 + t * 4); // 39 -> 43
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 23 ? c.cedarLit : c.cedarMid;
+      if (y <= 17 && x <= 25) col = c.cedarHi;
+      if (x <= xLeft + 3 && y <= 27) col = c.cedarHi;
+      if (y >= 30) col = c.cedarDark;
+      if (y % 2 === 0 && (x + y) % 3 === 0) col = c.cedarDark;
+      if (x === xLeft || x === xRight) col = c.barkMid;
+      fg.set(x, y, col);
+    }
+  }
+  // Wide ridge cap
+  fg.line(8, 12, 39, 12, c.cedarHi);
+  fg.line(8, 13, 39, 13, c.barkLit);
+
+  // 4. Central projecting front cross-gable (x=16..31, peak y=21, eave y=33)
+  for (let y = 22; y <= 33; y++) {
+    const hw = Math.min(7, y - 21);
+    for (let x = 23 - hw; x <= 24 + hw; x++) {
+      fg.set(x, y, y <= 24 ? c.barkDark : c.plasterLit);
+    }
+  }
+  // Half-timber cross beams & round attic guild window
+  fg.line(17, 32, 30, 32, c.barkMid);
+  fg.line(23, 22, 23, 32, c.barkMid);
+  fg.line(24, 22, 24, 32, c.barkDark);
+  fg.rect(22, 26, 4, 4, c.windowGlass);
+  fg.set(22, 26, c.windowGlint);
+  fg.set(23, 27, c.goldLit);
+
+  for (let i = 0; i <= 7; i++) {
+    fg.set(23 - i, 21 + i, c.heartLit);
+    fg.set(24 + i, 21 + i, c.barkMid);
+    if (i > 0 && i < 7) {
+      fg.set(23 - i, 22 + i, c.barkMid);
+      fg.set(24 + i, 22 + i, c.barkDark);
+    }
+  }
+  fg.line(4, 33, 15, 33, c.barkDark);
+  fg.line(32, 33, 43, 33, c.barkDark);
+
+  // 5. Stone chimney on left upper roof slope (x=10..12, y=7..15)
+  fg.rect(10, 7, 3, 8, c.stoneMid);
+  fg.line(10, 7, 10, 14, c.stoneLit);
+  fg.line(12, 7, 12, 14, c.stoneDark);
+  fg.set(10, 7, c.stoneHi);
+  fg.set(11, 9, c.stoneMortar);
+  fg.set(11, 12, c.stoneMortar);
+  fg.line(10, 15, 12, 15, c.cedarDark);
+
+  // 6. Central wooden belfry cupola rising above main ridge (x=19..28, y=2..14)
+  // Cupola lower skirt resting on ridge (x=19..28, y=12..14)
+  fg.rect(19, 12, 10, 3, c.barkMid);
+  fg.line(19, 12, 28, 12, c.heartLit);
+  fg.line(19, 14, 28, 14, c.cedarDark);
+  // Open belfry chamber (x=20..27, y=8..11) with hanging bronze town bell
+  fg.rect(20, 8, 8, 4, c.doorDeep);
+  fg.line(20, 8, 20, 11, c.heartLit);
+  fg.line(27, 8, 27, 11, c.barkDark);
+  // Bronze bell
+  fg.rect(23, 8, 2, 1, c.goldDark);
+  fg.rect(22, 9, 4, 2, c.goldLit);
+  fg.set(22, 9, c.goldHi);
+  fg.set(25, 10, c.goldDark);
+  fg.line(22, 11, 25, 11, c.goldMid);
+  // Steep pointed cedar cupola roof (y=4..7) + gold finial (y=2..3)
+  for (let y = 4; y <= 7; y++) {
+    const hw = y - 3; // 1..4 -> x=23-hw..24+hw
+    for (let x = 23 - hw; x <= 24 + hw; x++) {
+      fg.set(x, y, x <= 23 ? c.cedarHi : c.cedarMid);
+      if (x === 24 + hw) fg.set(x, y, c.cedarDark);
+    }
+  }
+  fg.line(19, 7, 28, 7, c.barkLit);
+  fg.set(23, 2, c.goldHi);
+  fg.set(24, 2, c.goldLit);
+  fg.set(23, 3, c.goldLit);
+  fg.set(24, 3, c.goldMid);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// -----------------------------------------------------------------------------
+// TIER 3 TOWN HALL: GRAND STONE CITADEL HALL (48x48, footprint x=3..44, y=14..43)
+// -----------------------------------------------------------------------------
+
+function drawTownHallTier3Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Deep 60° winged citadel staked plot (x=4..43, y=14..43) + cobble plaza spur (x=15..32, y=41..43)
+  drawPerspectiveStake(fg, 4, 14, false);
+  drawPerspectiveStake(fg, 43, 14, false);
+  fg.line(4, 14, 43, 14, c.twineDark);
+  fg.line(4, 15, 4, 41, c.twineDark);
+  fg.line(43, 15, 43, 41, c.twineDark);
+  fg.line(4, 41, 14, 41, c.twineDark);
+  fg.line(33, 41, 43, 41, c.twineDark);
+  fg.line(15, 43, 32, 43, c.twineDark);
+
+  // Left pile: cut ashlar granite masonry blocks (x=6..15, y=20..38)
+  fg.rect(6, 31, 9, 7, c.stoneMid);
+  fg.line(6, 31, 14, 31, c.stoneLit);
+  fg.line(6, 37, 14, 37, c.stoneDark);
+  fg.line(10, 31, 10, 37, c.stoneMortar);
+  fg.set(7, 31, c.stoneHi);
+  fg.rect(7, 23, 7, 7, c.stoneLit);
+  fg.line(7, 29, 13, 29, c.stoneDark);
+  fg.line(10, 23, 10, 29, c.stoneMortar);
+  fg.set(8, 23, c.stoneHi);
+
+  // Center: paved plaza slabs, heavy oak trusses & gilded finial crate (x=15..32, y=20..42)
+  drawTownHallCobbleApron(fg, 15, 32, 38, 42);
+  fg.rect(18, 27, 11, 6, c.barkMid);
+  fg.line(18, 27, 27, 27, c.barkLit);
+  fg.rect(27, 27, 2, 6, c.heartMid);
+  fg.rect(20, 20, 7, 5, c.goldMid);
+  fg.line(20, 20, 25, 20, c.goldHi);
+  fg.rect(22, 21, 3, 2, c.bannerBlueMid);
+
+  // Right pile: blue slate roof tiles & turret cap stones (x=32..41, y=20..38)
+  fg.rect(32, 30, 9, 7, c.slateMid);
+  fg.line(32, 30, 40, 30, c.slateLit);
+  fg.line(32, 36, 40, 36, c.slateDark);
+  fg.set(34, 30, c.slateHi);
+  fg.rect(33, 22, 7, 7, c.slateLit);
+  fg.line(33, 22, 38, 22, c.slateHi);
+  fg.line(33, 28, 39, 28, c.slateDark);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 4, 41, true);
+  drawPerspectiveStake(fg, 43, 41, true);
+  drawPerspectiveStake(fg, 15, 43, true);
+  drawPerspectiveStake(fg, 32, 43, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier3Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // Cobble plaza & grand ashlar lower plinth (x=4..43, y=35..43)
+  drawTownHallCobbleApron(fg, 15, 32, 40, 43);
+  fg.rect(4, 36, 40, 5, c.stoneMid);
+  fg.line(4, 36, 43, 36, c.stoneLit);
+  fg.line(4, 40, 43, 40, c.stoneDark);
+  // Flanking turret stone bases (x=4..9 & x=38..43, y=26..40)
+  fg.rect(4, 27, 6, 14, c.stoneMid);
+  fg.line(4, 27, 4, 40, c.stoneLit);
+  fg.rect(38, 27, 6, 14, c.stoneMid);
+  fg.line(43, 27, 43, 40, c.stoneDark);
+
+  // Deep 60° rear hall wall & upper half-timber frame (x=9..38, y=10..15)
+  fg.line(9, 14, 38, 14, c.barkDark);
+  fg.rect(9, 10, 1, 4, c.barkDark);
+  fg.rect(38, 10, 1, 4, c.barkDark);
+  fg.line(9, 10, 38, 10, c.barkDark);
+
+  // Main slate roof timber ridge & 60° rafters (ridge x=10..37, y=10..11)
+  fg.rect(10, 10, 28, 2, c.barkMid);
+  fg.line(10, 10, 37, 10, c.barkLit);
+  fg.line(10, 10, 8, 30, c.barkLit);
+  fg.line(15, 11, 14, 30, c.barkMid);
+  fg.line(32, 11, 33, 30, c.barkMid);
+  fg.line(37, 10, 39, 30, c.barkDark);
+
+  // Flanking turret cone rafters (peaks at y=16)
+  fg.line(6, 17, 4, 27, c.barkLit);
+  fg.line(7, 17, 9, 27, c.barkDark);
+  fg.line(40, 17, 38, 27, c.barkLit);
+  fg.line(41, 17, 43, 27, c.barkDark);
+
+  // Central stone clock/bell tower frame rising above ridge (x=19..28, y=3..17)
+  fg.rect(19, 8, 2, 10, c.stoneMid);
+  fg.line(19, 8, 19, 17, c.stoneLit);
+  fg.rect(27, 8, 2, 10, c.stoneMid);
+  fg.line(28, 8, 28, 17, c.stoneDark);
+  fg.line(19, 8, 28, 8, c.stoneHi);
+  fg.line(19, 12, 28, 12, c.stoneLit);
+  fg.line(23, 3, 19, 8, c.barkLit);
+  fg.line(24, 3, 28, 8, c.barkDark);
+  fg.line(23, 1, 23, 3, c.goldHi);
+
+  // Upper gallery posts & central cross-gable truss (y=30..36)
+  fg.line(8, 30, 39, 30, c.barkLit);
+  fg.line(23, 20, 17, 30, c.barkLit);
+  fg.line(24, 20, 30, 30, c.barkMid);
+  for (const px of [10, 16, 30, 36]) {
+    fg.rect(px, 30, 2, 6, c.barkMid);
+  }
+  // Grand arched stone doorway frame (x=19..28, y=34..40)
+  fg.rect(19, 35, 2, 6, c.stoneLit);
+  fg.rect(27, 35, 2, 6, c.stoneLit);
+  fg.line(20, 34, 27, 34, c.stoneHi);
+
+  fg.set(23, 20, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawTownHallTier3Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(48, 48);
+  const c = TOWN_HALL_PAL;
+
+  // 1. Wide cobblestone plaza & grand steps (x=15..32, y=40..43)
+  drawTownHallCobbleApron(fg, 15, 32, 40, 43);
+  fg.line(17, 40, 30, 40, c.stoneHi);
+  fg.line(16, 41, 31, 41, c.stoneLit);
+
+  // 2. Ashlar stone ground walls (x=8..39, y=35..41)
+  fg.rect(8, 35, 32, 7, c.stoneMid);
+  fg.line(8, 35, 39, 35, c.stoneLit);
+  fg.line(8, 41, 39, 41, c.stoneDark);
+  fg.line(8, 38, 39, 38, c.stoneMortar);
+  for (let x = 11; x <= 37; x += 4) {
+    fg.set(x, 36, c.stoneHi);
+    fg.line(x + 1, 36, x + 1, 40, c.stoneMortar);
+  }
+
+  // 3. Upper half-timber & pale plaster gallery (x=8..39, y=30..35)
+  fg.rect(8, 30, 32, 5, c.plasterLit);
+  fg.line(8, 30, 39, 30, c.barkDark);
+  fg.line(8, 34, 39, 34, c.barkMid);
+  // Tall leaded-glass gallery windows (x=12..14 & x=33..35, y=31..33)
+  for (const wx of [12, 33]) {
+    fg.rect(wx, 31, 3, 3, c.windowGlass);
+    fg.set(wx, 31, c.windowGlint);
+    fg.set(wx + 1, 31, c.windowGlint);
+    fg.line(wx, 34, wx + 2, 34, c.stoneLit);
+  }
+
+  // Royal-blue & gold civic banners (x=17..18 & x=29..30, y=31..39)
+  for (const bx of [17, 29]) {
+    fg.line(bx, 30, bx + 1, 30, c.goldLit);
+    fg.rect(bx, 31, 2, 7, c.bannerBlueMid);
+    fg.line(bx, 31, bx, 36, c.bannerBlueHi);
+    fg.line(bx + 1, 32, bx + 1, 37, c.bannerBlueDark);
+    fg.set(bx, 38, c.goldHi);
+    fg.set(bx + 1, 38, c.goldMid);
+  }
+
+  // Grand arched stone doorway & iron-banded double oak doors (x=20..27, y=34..40)
+  fg.rect(19, 34, 10, 7, c.stoneLit);
+  fg.line(20, 33, 27, 33, c.stoneHi);
+  fg.line(19, 34, 19, 40, c.stoneHi);
+  fg.line(28, 34, 28, 40, c.stoneDark);
+  fg.rect(21, 35, 6, 6, c.doorDeep);
+  fg.rect(22, 36, 1, 5, c.doorMid);
+  fg.rect(25, 36, 1, 5, c.doorMid);
+  fg.set(22, 38, c.goldHi);
+  fg.set(25, 38, c.goldHi);
+
+  // Twin entrance braziers (x=15 & x=32, y=39..40)
+  for (const fx of [15, 32]) {
+    fg.set(fx, 40, c.stoneDark);
+    fg.set(fx, 39, c.lanternGlow);
+    fg.set(fx, 38, c.lanternCore);
+  }
+
+  // 4. Expansive 60° top-down slate-blue main roof (x=8..39, y=9..30)
+  for (let y = 9; y <= 11; y++) {
+    const inset = 11 - y;
+    for (let x = 10 + inset; x <= 37 - inset; x++) {
+      fg.set(x, y, y === 9 ? c.slateDark : c.slateMid);
+    }
+  }
+  for (let y = 12; y <= 30; y++) {
+    const t = (y - 12) / 18;
+    const xLeft = Math.round(10 - t * 3); // 10 -> 7
+    const xRight = Math.round(37 + t * 3); // 37 -> 40
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 23 ? c.slateHi : c.slateMid;
+      if (x <= 23 && y >= 21) col = c.slateLit;
+      if (x > 23 && y <= 16) col = c.slateLit;
+      if (x >= xRight - 2 && y >= 20) col = c.slateDark;
+      if ((x + y * 2) % 4 === 0 && col === c.slateMid) col = c.slateDark;
+      if (x === xLeft || x === xRight) col = c.barkMid;
+      fg.set(x, y, col);
+    }
+  }
+  // Ornate gold-trimmed ridge cresting (x=10..37, y=11..12)
+  fg.line(10, 11, 37, 11, c.goldLit);
+  fg.line(10, 12, 37, 12, c.barkMid);
+
+  // Projecting central front gable over portico (x=17..30, peak y=21, eave y=30)
+  for (let y = 22; y <= 30; y++) {
+    const hw = Math.min(6, y - 21);
+    for (let x = 23 - hw; x <= 24 + hw; x++) {
+      fg.set(x, y, y <= 24 ? c.barkDark : c.plasterLit);
+    }
+  }
+  fg.line(18, 29, 29, 29, c.barkMid);
+  fg.rect(22, 25, 4, 3, c.windowGlass);
+  fg.set(22, 25, c.windowGlint);
+  fg.set(23, 25, c.goldHi);
+  for (let i = 0; i <= 6; i++) {
+    fg.set(23 - i, 21 + i, c.heartLit);
+    fg.set(24 + i, 21 + i, c.barkMid);
+    if (i > 0 && i < 6) {
+      fg.set(23 - i, 22 + i, c.barkMid);
+      fg.set(24 + i, 22 + i, c.barkDark);
+    }
+  }
+
+  // 5. Symmetrical flanking corner turrets (left x=3..9, right x=38..44, y=15..41)
+  for (const side of ['left', 'right'] as const) {
+    const tx = side === 'left' ? 4 : 38;
+    // Ashlar stone shaft (6px wide, y=26..41)
+    fg.rect(tx, 26, 6, 16, c.stoneMid);
+    fg.line(tx, 26, tx, 41, side === 'left' ? c.stoneHi : c.stoneLit);
+    fg.line(tx + 5, 26, tx + 5, 41, c.stoneDark);
+    fg.line(tx, 34, tx + 5, 34, c.stoneMortar);
+    fg.line(tx, 41, tx + 5, 41, c.stoneDark);
+    // Turret arrow-slit windows
+    fg.rect(tx + 2, 29, 2, 3, c.windowGlass);
+    fg.set(tx + 2, 29, c.windowGlint);
+    fg.rect(tx + 2, 36, 2, 2, c.windowGlass);
+
+    // 60° conical slate turret roof (y=17..26, flared eave tx-1..tx+6)
+    for (let y = 17; y <= 25; y++) {
+      const hw = Math.min(4, Math.floor((y - 16) * 0.52));
+      const cx = tx + 2;
+      for (let x = cx - hw; x <= cx + 1 + hw; x++) {
+        let col = x <= cx ? c.slateHi : c.slateMid;
+        if (y >= 23 && x > cx) col = c.slateDark;
+        fg.set(x, y, col);
+      }
+    }
+    fg.line(tx - 1, 25, tx + 6, 25, c.slateDark);
+    fg.line(tx, 26, tx + 5, 26, c.stoneDark);
+    // Gold turret finial
+    fg.set(tx + 2, 15, c.goldHi);
+    fg.set(tx + 3, 15, c.goldLit);
+    fg.set(tx + 2, 16, c.goldLit);
+    fg.set(tx + 3, 16, c.goldMid);
+  }
+
+  // 6. Central grand stone bell & clock tower (x=19..28, y=1..18)
+  fg.rect(19, 8, 10, 11, c.stoneMid);
+  fg.line(19, 8, 19, 18, c.stoneHi);
+  fg.line(28, 8, 28, 18, c.stoneDark);
+  fg.line(19, 12, 28, 12, c.stoneLit);
+  fg.line(19, 18, 28, 18, c.slateDark);
+  // Open arched belfry with bronze bell (x=21..26, y=8..11)
+  fg.rect(21, 8, 6, 4, c.doorDeep);
+  fg.rect(22, 9, 4, 2, c.goldLit);
+  fg.set(22, 9, c.goldHi);
+  fg.set(25, 10, c.goldDark);
+  fg.line(22, 11, 25, 11, c.goldMid);
+  // Gilded circular town clock face (x=22..25, y=13..16)
+  fg.rect(22, 13, 4, 4, c.goldDark);
+  fg.rect(22, 14, 4, 2, c.plasterLit);
+  fg.rect(23, 13, 2, 4, c.plasterLit);
+  fg.set(23, 14, c.outline);
+  fg.set(24, 14, c.outline);
+  fg.set(23, 15, c.goldMid);
+  // Steep central slate spire (y=3..7) + gleaming golden finial (y=1..2)
+  for (let y = 3; y <= 7; y++) {
+    const hw = Math.min(5, y - 2);
+    for (let x = 23 - hw; x <= 24 + hw; x++) {
+      fg.set(x, y, x <= 23 ? c.slateHi : x >= 23 + hw ? c.slateDark : c.slateMid);
+    }
+  }
+  fg.line(18, 7, 29, 7, c.slateDark);
+  fg.set(23, 1, c.goldHi);
+  fg.set(24, 1, c.goldLit);
+  fg.set(23, 2, c.goldLit);
+  fg.set(24, 2, c.goldMid);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
 // ROUGH WOODEN SHEEP-PEN FENCES (32x32 Edge-Aligned Seamless Sprites)
 // Shared edge rail seams:
 //   North: y=2 upper rail, y=6 lower rail (posts y=1..6, outline y=0..7)
@@ -23825,9 +25302,9 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
   {
     id: 'sec-terrain',
     short: 'Terrain',
-    title: 'Environment — Ground, Rounded Edges, Water, Terraces & Stairs',
+    title: 'Environment — Ground, Rounded Edges, Water & Terraces',
     description:
-      '3-tier elevation palettes (Low, Normal, High) for every biome ground, rounded-edge mask, connected terrace kit, 60° top-down wood stairs, tilled soil, settlement paths, and animated water.',
+      '3-tier elevation palettes (Low, Normal, High) for every biome ground, rounded-edge mask, connected terrace kit, tilled soil, settlement paths, and animated water.',
     items: [
       // Plains (Ground, Rounded Edges, Terrace Kit — Low / Normal / High)
       {
@@ -23909,6 +25386,89 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         cellH: 16,
         animated: false,
         fn: (i) => drawTerraceKitTile('plains', i, { elevation: 'high' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+
+      // Birch Woods (Ground, Rounded Edges, Terrace Kit — Low / Normal / High)
+      {
+        name: 'terrain_biome_birch_low',
+        label: 'Birch Woods — Ground · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('birch', i, 'low'),
+      },
+      {
+        name: 'terrain_biome_birch',
+        label: 'Birch Woods — Ground · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('birch', i, 'normal'),
+      },
+      {
+        name: 'terrain_biome_birch_high',
+        label: 'Birch Woods — Ground · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('birch', i, 'high'),
+      },
+      {
+        name: 'terrain_edges_birch_low_4x4',
+        label: 'Birch Woods — Rounded Edges · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('birch', i, { elevation: 'low' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_birch_4x4',
+        label: 'Birch Woods — Rounded Edges · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('birch', i, { elevation: 'normal' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_birch_high_4x4',
+        label: 'Birch Woods — Rounded Edges · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('birch', i, { elevation: 'high' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_terrace_birch_low_4x4',
+        label: 'Birch Woods — Terrace Kit · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('birch', i, { elevation: 'low' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_birch_4x4',
+        label: 'Birch Woods — Terrace Kit · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('birch', i, { elevation: 'normal' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_birch_high_4x4',
+        label: 'Birch Woods — Terrace Kit · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('birch', i, { elevation: 'high' }),
         frameLabels: TERRACE_FRAME_LABELS,
       },
 
@@ -24244,7 +25804,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         frameLabels: TERRACE_FRAME_LABELS,
       },
 
-      // Mountain Rock (High-Elevation Stepped Slate Ground, Rounded Cliff Edges, Terrace Kit — Low / Normal / High)
+      // Mountain Rock (High-Elevation Stepped Slate Ground & 60° Tall Rounded Cliff Edges — Low / Normal / High)
       {
         name: 'terrain_biome_mountain_low',
         label: 'Mountain Rock — Ground · Low Elevation (Lighter)',
@@ -24299,32 +25859,61 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         frameLabels: ROUNDED_EDGE_FRAME_LABELS,
         frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
       },
+
+      // Mountain Snow (Snow-Capped Peaks & 60° Tall Snow-Overhang Cliff Edges — Low / Normal / High)
       {
-        name: 'terrain_terrace_mountain_low_4x4',
-        label: 'Mountain Rock — Terrace Cliff Kit · Low Elevation (Lighter)',
+        name: 'terrain_biome_mountain_snow_low',
+        label: 'Mountain Snow — Ground · Low Elevation (Lighter)',
         cellW: 16,
         cellH: 16,
         animated: false,
-        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'low' }),
-        frameLabels: TERRACE_FRAME_LABELS,
+        fn: (i) => drawBiomeGroundVariant('mountain_snow', i, 'low'),
       },
       {
-        name: 'terrain_terrace_mountain_4x4',
-        label: 'Mountain Rock — Terrace Cliff Kit · Normal Elevation',
+        name: 'terrain_biome_mountain_snow',
+        label: 'Mountain Snow — Ground · Normal Elevation',
         cellW: 16,
         cellH: 16,
         animated: false,
-        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'normal' }),
-        frameLabels: TERRACE_FRAME_LABELS,
+        fn: (i) => drawBiomeGroundVariant('mountain_snow', i, 'normal'),
       },
       {
-        name: 'terrain_terrace_mountain_high_4x4',
-        label: 'Mountain Rock — Terrace Cliff Kit · High Elevation (Darker)',
+        name: 'terrain_biome_mountain_snow_high',
+        label: 'Mountain Snow — Ground · High Elevation (Darker)',
         cellW: 16,
         cellH: 16,
         animated: false,
-        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'high' }),
-        frameLabels: TERRACE_FRAME_LABELS,
+        fn: (i) => drawBiomeGroundVariant('mountain_snow', i, 'high'),
+      },
+      {
+        name: 'terrain_edges_mountain_snow_low_4x4',
+        label: 'Mountain Snow — Rounded Cliff Edges · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain_snow', i, { elevation: 'low' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_mountain_snow_4x4',
+        label: 'Mountain Snow — Rounded Cliff Edges · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain_snow', i, { elevation: 'normal' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_mountain_snow_high_4x4',
+        label: 'Mountain Snow — Rounded Cliff Edges · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain_snow', i, { elevation: 'high' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
       },
 
       // Tilled Ground Soil for Crops (Seamless Full Tiles + Rounded-Edge Plot Kit)
@@ -24347,7 +25936,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
       },
 
-      // Settlement Paths (Plains, Savanna, Tundra — 16×16 4×4 Autotile Kits)
+      // Settlement Paths (Plains, Birch, Savanna, Tundra — 16×16 4×4 Autotile Kits)
       {
         name: 'terrain_path_plains_4x4',
         label: 'Plains — Settlement Path (16×16 · 4×4)',
@@ -24355,6 +25944,16 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         cellH: 16,
         animated: false,
         fn: (i) => drawSettlementPathTile('plains', i),
+        frameLabels: PATH_FRAME_LABELS,
+        frameRowLabels: PATH_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_path_birch_4x4',
+        label: 'Birch Woods — Settlement Path (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawSettlementPathTile('birch', i),
         frameLabels: PATH_FRAME_LABELS,
         frameRowLabels: PATH_ROW_SUMMARY,
       },
@@ -24377,18 +25976,6 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawSettlementPathTile('tundra', i),
         frameLabels: PATH_FRAME_LABELS,
         frameRowLabels: PATH_ROW_SUMMARY,
-      },
-
-      // Top-Down Wood Stairs & Boardwalks (16×16 · 4×4 Kit connecting ground to terraces)
-      {
-        name: 'terrain_wood_stairs_4x4',
-        label: 'Terrace Access — Top-Down Wood Stairs (16×16 · 4×4)',
-        cellW: 16,
-        cellH: 16,
-        animated: false,
-        fn: (i) => drawWoodStairsTile(i),
-        frameLabels: WOOD_STAIRS_FRAME_LABELS,
-        frameRowLabels: WOOD_STAIRS_ROW_SUMMARY,
       },
 
       // 3-Tier Static Water + 3-Tier Animated Subtle Ripples (Shallow / Deep / Very Deep)
@@ -24954,6 +26541,14 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawBiomeGrassSway('plains', i),
       },
       {
+        name: 'veg_grass_birch_sway_4x4',
+        label: 'Birch — Woodland Grass Sway (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: true,
+        fn: (i) => drawBiomeGrassSway('birch', i),
+      },
+      {
         name: 'veg_grass_savanna_sway_4x4',
         label: 'Savanna — Golden Grass Sway (4×4)',
         cellW: 16,
@@ -24978,6 +26573,14 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawBiomeTallGrassSway('plains', i),
       },
       {
+        name: 'veg_grass_birch_tall_4x4',
+        label: 'Birch — Tall Woodland Grass Sway (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawBiomeTallGrassSway('birch', i),
+      },
+      {
         name: 'veg_grass_savanna_tall_4x4',
         label: 'Savanna — Tall Grass Sway (4×4)',
         cellW: 24,
@@ -24999,7 +26602,15 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         cellW: 16,
         cellH: 16,
         animated: false,
-        fn: (i) => drawPlainsMeadowGrass(i),
+        fn: (i) => drawPlainsMeadowGrass(i, 'plains'),
+      },
+      {
+        name: 'veg_grass_birch_meadow_4x4',
+        label: 'Birch — Woodland Grass Tufts (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawPlainsMeadowGrass(i, 'birch'),
       },
       {
         name: 'veg_grass_savanna_bunchgrass_4x4',
@@ -25018,12 +26629,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawWoodlandFern(i),
       },
       {
+        name: 'veg_undergrowth_birch_fern_4x4',
+        label: 'Birch — Woodland Ferns & Rosettes (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeUndergrowth('birch', i),
+      },
+      {
+        name: 'veg_undergrowth_savanna_scrub_4x4',
+        label: 'Savanna — Dry Ferns & Scrub Rosettes (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeUndergrowth('savanna', i),
+      },
+      {
+        name: 'veg_undergrowth_tundra_lichen_4x4',
+        label: 'Tundra — Alpine Frost Ferns & Lichen (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeUndergrowth('tundra', i),
+      },
+      {
         name: 'veg_flowers_plains_wildflower_4x4',
         label: 'Plains — Muted Wildflowers (4×4)',
         cellW: 16,
         cellH: 16,
         animated: false,
-        fn: (i) => drawPlainsWildflower(i),
+        fn: (i) => drawPlainsWildflower(i, 'plains'),
+      },
+      {
+        name: 'veg_flowers_birch_wildflower_4x4',
+        label: 'Birch — Muted Wildflowers (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawPlainsWildflower(i, 'birch'),
       },
       {
         name: 'veg_groundcover_desert_dry_stems_4x4',
@@ -26688,10 +28331,10 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
   },
   {
     id: 'sec-buildings',
-    short: 'Houses',
-    title: 'Tiered Houses — Tiers 1–3 Construction Stages (32×32 Single)',
+    short: 'Buildings',
+    title: 'Tiered Houses & Town Halls — Tiers 1–3 Construction Stages (32×32 & 48×48 Single)',
     description:
-      'WorldBox-inspired top-down front-oblique 3-tier housing progression (Tier 1 Thatch Hut, Tier 2 Timber Cabin, Tier 3 Stone & Slate Homestead) with Site, Frame, and Complete stages grounded at y=28.',
+      'WorldBox-inspired top-down front-oblique 3-tier housing progression (32×32, grounded at y=28) and Tier 1–3 Town Halls (48×48, grounded at y=43) with Site, Frame, and Complete stages.',
     items: [
       {
         name: 'house_tier_1_site',
@@ -26773,6 +28416,87 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: false,
         singleSprite: true,
         fn: () => drawHouseTier3Complete(),
+      },
+      {
+        name: 'town_hall_tier_1_site',
+        label: 'Town Hall Tier 1 — Chieftain Longhouse Site (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier1Site(),
+      },
+      {
+        name: 'town_hall_tier_1_frame',
+        label: 'Town Hall Tier 1 — Chieftain Longhouse Frame (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier1Frame(),
+      },
+      {
+        name: 'town_hall_tier_1_complete',
+        label: 'Town Hall Tier 1 — Chieftain Longhouse Complete (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier1Complete(),
+      },
+      {
+        name: 'town_hall_tier_2_site',
+        label: 'Town Hall Tier 2 — Cedar Guildhall Site (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier2Site(),
+      },
+      {
+        name: 'town_hall_tier_2_frame',
+        label: 'Town Hall Tier 2 — Cedar Guildhall Frame (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier2Frame(),
+      },
+      {
+        name: 'town_hall_tier_2_complete',
+        label: 'Town Hall Tier 2 — Cedar Guildhall Complete (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier2Complete(),
+      },
+      {
+        name: 'town_hall_tier_3_site',
+        label: 'Town Hall Tier 3 — Stone Citadel Hall Site (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier3Site(),
+      },
+      {
+        name: 'town_hall_tier_3_frame',
+        label: 'Town Hall Tier 3 — Stone Citadel Hall Frame (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier3Frame(),
+      },
+      {
+        name: 'town_hall_tier_3_complete',
+        label: 'Town Hall Tier 3 — Stone Citadel Hall Complete (48×48 Single)',
+        cellW: 48,
+        cellH: 48,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawTownHallTier3Complete(),
       },
     ],
   },

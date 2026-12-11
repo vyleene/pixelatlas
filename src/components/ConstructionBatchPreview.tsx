@@ -66,6 +66,24 @@ const TIER3_HOUSE_STAGES = [
   },
 ] as const;
 
+const TIER1_TOWN_HALL_STAGES = [
+  { name: 'town_hall_tier_1_site', title: 'Site' },
+  { name: 'town_hall_tier_1_frame', title: 'Frame' },
+  { name: 'town_hall_tier_1_complete', title: 'Complete' },
+] as const;
+
+const TIER2_TOWN_HALL_STAGES = [
+  { name: 'town_hall_tier_2_site', title: 'Site' },
+  { name: 'town_hall_tier_2_frame', title: 'Frame' },
+  { name: 'town_hall_tier_2_complete', title: 'Complete' },
+] as const;
+
+const TIER3_TOWN_HALL_STAGES = [
+  { name: 'town_hall_tier_3_site', title: 'Site' },
+  { name: 'town_hall_tier_3_frame', title: 'Frame' },
+  { name: 'town_hall_tier_3_complete', title: 'Complete' },
+] as const;
+
 type AdultScalePose = 'idle' | 'build_work' | 'rest';
 
 export const ConstructionBatchPreview: React.FC<ConstructionBatchPreviewProps> = ({
@@ -85,6 +103,12 @@ export const ConstructionBatchPreview: React.FC<ConstructionBatchPreviewProps> =
   const timberHouseStripZoomRef = useRef<HTMLCanvasElement | null>(null);
   const houseStripNativeRef = useRef<HTMLCanvasElement | null>(null);
   const houseStripZoomRef = useRef<HTMLCanvasElement | null>(null);
+  const hall1StripNativeRef = useRef<HTMLCanvasElement | null>(null);
+  const hall1StripZoomRef = useRef<HTMLCanvasElement | null>(null);
+  const hall2StripNativeRef = useRef<HTMLCanvasElement | null>(null);
+  const hall2StripZoomRef = useRef<HTMLCanvasElement | null>(null);
+  const hall3StripNativeRef = useRef<HTMLCanvasElement | null>(null);
+  const hall3StripZoomRef = useRef<HTMLCanvasElement | null>(null);
 
   const grip = BUILD_WORK_HAND_GRIP_POINTS[frame % 16];
 
@@ -133,6 +157,8 @@ export const ConstructionBatchPreview: React.FC<ConstructionBatchPreviewProps> =
   // Canvas width: 3 stages * (32 shelter + 22 adult + 8 gap) = 186px, height: 32px
   const stageW = 178;
   const stageH = 32;
+  const hallStageW = 226;
+  const hallStageH = 48;
   const zoomScale = 2;
 
   useEffect(() => {
@@ -223,6 +249,45 @@ export const ConstructionBatchPreview: React.FC<ConstructionBatchPreviewProps> =
         ctx.drawImage(adultCanvas, 0, 0);
         ctx.restore();
       });
+    }
+
+    const hallGroups = [
+      {
+        stages: TIER1_TOWN_HALL_STAGES,
+        targets: [hall1StripNativeRef.current, hall1StripZoomRef.current],
+      },
+      {
+        stages: TIER2_TOWN_HALL_STAGES,
+        targets: [hall2StripNativeRef.current, hall2StripZoomRef.current],
+      },
+      {
+        stages: TIER3_TOWN_HALL_STAGES,
+        targets: [hall3StripNativeRef.current, hall3StripZoomRef.current],
+      },
+    ];
+
+    for (const grp of hallGroups) {
+      const canvases = grp.stages.map((st) => {
+        const item = bldSection?.items.find((i) => i.name === st.name);
+        return item?.fn(0, 0, 0);
+      });
+      for (const target of grp.targets) {
+        if (!target) continue;
+        const ctx = target.getContext('2d');
+        if (!ctx) continue;
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, hallStageW, hallStageH);
+        // Town hall ground outline y=44, adult (24x24) ground outline y=22 -> align at dy=22
+        canvases.forEach((hc, idx) => {
+          const slotX = idx * 78;
+          if (hc) ctx.drawImage(hc, slotX, 0);
+          ctx.save();
+          ctx.translate(slotX + 45 + 24, 22);
+          ctx.scale(-1, 1);
+          ctx.drawImage(adultCanvas, 0, 0);
+          ctx.restore();
+        });
+      }
     }
   }, [shelterAdultSex, shelterAdultPose, frame]);
 
@@ -644,6 +709,77 @@ export const ConstructionBatchPreview: React.FC<ConstructionBatchPreviewProps> =
           </div>
         </div>
       </div>
+
+      {/* 5–7. Tier 1–3 Town Halls Beside Adult */}
+      {(
+        [
+          {
+            title: 'Town Hall Tier 1 (Chieftain Longhouse) Stages — 60° Perspective Beside Adult (48×48)',
+            desc: 'Timber & golden thatch communal longhouse with front gable porch, cobble hearth apron, lanterns, and crossed ridge horns grounded at y=43.',
+            nativeRef: hall1StripNativeRef,
+            zoomRef: hall1StripZoomRef,
+          },
+          {
+            title: 'Town Hall Tier 2 (Cedar Guildhall) Stages — 60° Perspective Beside Adult (48×48)',
+            desc: 'Stone-plinth guildhall with crimson civic banners, cross-gable plaster facade, and central wooden belfry housing a bronze bell.',
+            nativeRef: hall2StripNativeRef,
+            zoomRef: hall2StripZoomRef,
+          },
+          {
+            title: 'Town Hall Tier 3 (Stone Citadel Hall) Stages — 60° Perspective Beside Adult (48×48)',
+            desc: 'Ashlar stone citadel with cobble plaza, royal-blue banners, flanking slate turrets, and central stone clock & bell spire.',
+            nativeRef: hall3StripNativeRef,
+            zoomRef: hall3StripZoomRef,
+          },
+        ] as const
+      ).map((hall) => (
+        <div
+          key={hall.title}
+          className="bg-[#181e2b] border border-[#2b3347] rounded-lg p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 className="text-sm font-semibold text-[#e6ebf5]">
+                {hall.title}
+              </h3>
+              <p className="text-xs text-[#94a0b8]">{hall.desc}</p>
+            </div>
+          </div>
+
+          <div
+            className={`${stageClass} rounded border border-[#283044] px-4 py-3 flex flex-wrap items-end justify-between gap-6`}
+          >
+            <div className="flex flex-col items-start gap-1">
+              <canvas
+                ref={hall.nativeRef}
+                width={hallStageW}
+                height={hallStageH}
+                style={{ width: hallStageW, height: hallStageH }}
+                className="pixel-canvas block"
+              />
+              <span className="text-[10px] font-mono-tabular text-[#9aa6be] bg-[#131720]/75 px-1.5 rounded">
+                1× native (Site · Frame · Complete beside adult)
+              </span>
+            </div>
+
+            <div className="flex flex-col items-start gap-1">
+              <canvas
+                ref={hall.zoomRef}
+                width={hallStageW}
+                height={hallStageH}
+                style={{
+                  width: hallStageW * zoomScale,
+                  height: hallStageH * zoomScale,
+                }}
+                className="pixel-canvas block"
+              />
+              <span className="text-[10px] font-mono-tabular text-[#9aa6be] bg-[#131720]/75 px-1.5 rounded">
+                {zoomScale}× crisp comparison (48×48 town halls · 24×24 adult)
+              </span>
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

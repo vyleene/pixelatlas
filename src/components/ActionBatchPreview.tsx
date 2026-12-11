@@ -15,7 +15,7 @@ interface ActionBatchPreviewProps {
 
 function useOneShotPlayer(fps: number) {
   const [frame, setFrame] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [loop, setLoop] = useState<boolean>(true);
 
   useEffect(() => {

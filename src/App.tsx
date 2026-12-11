@@ -6,14 +6,20 @@ import {
   Eye,
   Grid2X2,
   Layers,
+  LayoutGrid,
+  Monitor,
   Pause,
   Play,
 } from 'lucide-react';
+import { BackgroundsPage } from './components/BackgroundsPage';
+import { IconsPage } from './components/IconsPage';
 import { PreviewsPage } from './components/PreviewsPage';
 import { SpriteCard, StageBackdrop } from './components/SpriteCard';
 import { SvgInspectorModal } from './components/SvgInspectorModal';
 import { HUMAN_SECTION } from './pixel/humans';
+import { ICON_SECTIONS, TOTAL_ICON_COUNT } from './pixel/icons';
 import { SvgExportResult } from './pixel/svgExport';
+import { TOPDOWN_TEST_SECTION } from './pixel/topDownTest';
 import {
   SpriteAssetDef,
   SpriteSectionDef,
@@ -24,10 +30,11 @@ import {
   downloadSectionsAsSvgZip,
 } from './pixel/zipExport';
 
-type AppPage = 'sheets' | 'previews';
+type AppPage = 'sheets' | 'previews' | 'icons' | 'backgrounds';
 
 type CategoryFilter =
   | 'all'
+  | 'sec-topdown-test'
   | 'sec-humans'
   | 'sec-terrain'
   | 'sec-vegetation'
@@ -46,8 +53,10 @@ interface InspectedAsset {
 }
 
 function getInitialPage(): AppPage {
-  if (typeof window !== 'undefined' && window.location.hash === '#previews') {
-    return 'previews';
+  if (typeof window !== 'undefined') {
+    if (window.location.hash === '#previews') return 'previews';
+    if (window.location.hash === '#icons') return 'icons';
+    if (window.location.hash === '#backgrounds') return 'backgrounds';
   }
   return 'sheets';
 }
@@ -56,12 +65,7 @@ export default function App() {
   const [activePage, setActivePage] = useState<AppPage>(getInitialPage);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [fps, setFps] = useState<number>(12);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return true;
-  });
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [frame, setFrame] = useState<number>(0);
   const [showGrid, setShowGrid] = useState<boolean>(true);
   const [backdrop, setBackdrop] = useState<StageBackdrop>('checker');
@@ -83,6 +87,10 @@ export default function App() {
     const onHashChange = () => {
       if (window.location.hash === '#previews') {
         setActivePage('previews');
+      } else if (window.location.hash === '#icons') {
+        setActivePage('icons');
+      } else if (window.location.hash === '#backgrounds') {
+        setActivePage('backgrounds');
       } else if (window.location.hash === '#sheets' || window.location.hash === '') {
         setActivePage('sheets');
       }
@@ -94,7 +102,14 @@ export default function App() {
   const switchPage = useCallback((page: AppPage) => {
     setActivePage(page);
     if (typeof window !== 'undefined') {
-      const targetHash = page === 'previews' ? '#previews' : '#sheets';
+      const targetHash =
+        page === 'previews'
+          ? '#previews'
+          : page === 'icons'
+          ? '#icons'
+          : page === 'backgrounds'
+          ? '#backgrounds'
+          : '#sheets';
       if (window.location.hash !== targetHash) {
         window.history.replaceState(null, '', targetHash);
       }
@@ -103,7 +118,7 @@ export default function App() {
   }, []);
 
   const allSections = useMemo(
-    () => [HUMAN_SECTION, ...WORLD_SECTIONS],
+    () => [TOPDOWN_TEST_SECTION, HUMAN_SECTION, ...WORLD_SECTIONS],
     []
   );
 
@@ -138,6 +153,13 @@ export default function App() {
     if (zipBusyKey !== null) return;
     setZipBusyKey('all-svg');
     try {
+      if (activePage === 'icons') {
+        await downloadSectionsAsSvgZip(ICON_SECTIONS, {
+          filename: 'pixelatlas-icons-all-svgs.zip',
+          getCached: (name) => sheetRegistryRef.current.get(name),
+        });
+        return;
+      }
       const scopeSlug =
         activeCategory === 'all'
           ? 'all'
@@ -151,7 +173,7 @@ export default function App() {
     } finally {
       setZipBusyKey(null);
     }
-  }, [activeCategory, visibleSections, zipBusyKey]);
+  }, [activePage, activeCategory, visibleSections, zipBusyKey]);
 
   const handleDownloadCategorySvgs = useCallback(
     async (section: SpriteSectionDef) => {
@@ -264,6 +286,32 @@ export default function App() {
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Previews
               </button>
+              <button
+                type="button"
+                aria-current={activePage === 'icons' ? 'page' : undefined}
+                onClick={() => switchPage('icons')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePage === 'icons'
+                    ? 'bg-[#2a3347] text-white'
+                    : 'text-[#98a4be] hover:text-white'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                Icons
+              </button>
+              <button
+                type="button"
+                aria-current={activePage === 'backgrounds' ? 'page' : undefined}
+                onClick={() => switchPage('backgrounds')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePage === 'backgrounds'
+                    ? 'bg-[#2a3347] text-white'
+                    : 'text-[#98a4be] hover:text-white'
+                }`}
+              >
+                <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
+                Backgrounds
+              </button>
             </div>
           </div>
 
@@ -285,19 +333,21 @@ export default function App() {
             </nav>
           )}
 
-          <div className="shrink-0">
-            <button
-              type="button"
-              disabled={zipBusyKey !== null}
-              onClick={handleDownloadAllSvgs}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-semibold bg-[#68c958] hover:bg-[#77d667] text-[#0e1a0c] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#68c958]"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              {zipBusyKey === 'all-svg'
-                ? 'Zipping SVGs...'
-                : 'Download All SVGs (.zip)'}
-            </button>
-          </div>
+          {activePage !== 'backgrounds' && (
+            <div className="shrink-0">
+              <button
+                type="button"
+                disabled={zipBusyKey !== null}
+                onClick={handleDownloadAllSvgs}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-semibold bg-[#68c958] hover:bg-[#77d667] text-[#0e1a0c] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#68c958]"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                {zipBusyKey === 'all-svg'
+                  ? 'Zipping SVGs...'
+                  : 'Download All SVGs (.zip)'}
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -309,23 +359,40 @@ export default function App() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white [text-wrap:balance]">
                 {activePage === 'previews'
                   ? 'Kinfield Interactive Sprite Previews & Comparisons'
+                  : activePage === 'icons'
+                  ? 'Kinfield 16×16 Entity & Inventory Icons'
+                  : activePage === 'backgrounds'
+                  ? 'Animated 1920×1080 Pixel-Art Coastal Background'
                   : 'WorldBox-Inspired 2D Pixel Art & 4×4 SVG Sprite Suite'}
               </h1>
               <p className="mt-2 text-sm text-[#98a4be] max-w-2xl leading-relaxed">
                 {activePage === 'previews'
                   ? 'Side-by-side native scale, handoff alignment, tool grip, carry-walk, and one-shot action previews separated from the sprite sheet catalog.'
+                  : activePage === 'icons'
+                  ? 'Crisp 16×16 entity-spawn UI icons featuring character and animal head icons for settlers, livestock, and wildlife alongside trees, crops, resources, structures, and biomes.'
+                  : activePage === 'backgrounds'
+                  ? '16:9 coastal peninsula backdrop at native 1920×1080 resolution with rolling ocean swells, lapping cove surf, sea-stack foam rings, swaying coastal trees, drifting leaves, wind streaks, cloud shadows, and soaring seabirds.'
                   : 'Crisp pixel-art 4×4 sprite sheets exported as palette-driven SVG files with embedded CSS custom properties and multi-color theme classes inside a single file.'}
               </p>
             </div>
 
             <div className="flex items-center gap-2 text-xs text-[#98a4be] font-mono-tabular">
-              <span>{totalSheetsCount} sprite sheets</span>
+              <span>
+                {activePage === 'icons'
+                  ? `${TOTAL_ICON_COUNT} entity icons`
+                  : activePage === 'backgrounds'
+                  ? '1920×1080 (16:9)'
+                  : `${totalSheetsCount} sprite sheets`}
+              </span>
               <span aria-hidden="true">·</span>
-              <span>CSS-variable SVGs</span>
+              <span>
+                {activePage === 'backgrounds' ? '480×270 @ 4× crisp pixel' : 'CSS-variable SVGs'}
+              </span>
             </div>
           </div>
 
           {/* Interactive Workspace Toolbar */}
+          {activePage !== 'backgrounds' && (
           <div className="bg-[#1b212e] border border-[#2b3347] rounded-lg p-3 flex flex-wrap items-center justify-between gap-4">
             {activePage === 'sheets' ? (
               <div
@@ -366,6 +433,10 @@ export default function App() {
                   );
                 })}
               </div>
+            ) : activePage === 'icons' ? (
+              <div className="text-xs text-[#98a4be] px-1">
+                Stage backdrop preview for 16×16 entity &amp; UI icons
+              </div>
             ) : (
               <div className="text-xs text-[#98a4be] px-1">
                 Synchronized timeline &amp; stage backdrop controls for preview
@@ -374,67 +445,71 @@ export default function App() {
             )}
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1 bg-[#131720] border border-[#262e40] rounded-md p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setFrame((f) => (f + 15) % 16);
-                  }}
-                  title="Previous frame"
-                  aria-label="Previous frame"
-                  className="p-1.5 rounded text-[#98a4be] hover:text-white hover:bg-[#252d3e] transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium text-white bg-[#252d3e] hover:bg-[#313c52] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {isPlaying ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                      Pause
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      Play
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setFrame((f) => (f + 1) % 16);
-                  }}
-                  title="Next frame"
-                  aria-label="Next frame"
-                  className="p-1.5 rounded text-[#98a4be] hover:text-white hover:bg-[#252d3e] transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-                <span className="px-2 text-xs font-mono-tabular text-[#98a4be]">
-                  {String(frame + 1).padStart(2, '0')}/16
-                </span>
-              </div>
+              {activePage !== 'icons' && (
+                <>
+                  <div className="flex items-center gap-1 bg-[#131720] border border-[#262e40] rounded-md p-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlaying(false);
+                        setFrame((f) => (f + 15) % 16);
+                      }}
+                      title="Previous frame"
+                      aria-label="Previous frame"
+                      className="p-1.5 rounded text-[#98a4be] hover:text-white hover:bg-[#252d3e] transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsPlaying((p) => !p)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium text-white bg-[#252d3e] hover:bg-[#313c52] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {isPlaying ? (
+                        <>
+                          <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                          Pause
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                          Play
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlaying(false);
+                        setFrame((f) => (f + 1) % 16);
+                      }}
+                      title="Next frame"
+                      aria-label="Next frame"
+                      className="p-1.5 rounded text-[#98a4be] hover:text-white hover:bg-[#252d3e] transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-2 text-xs font-mono-tabular text-[#98a4be]">
+                      {String(frame + 1).padStart(2, '0')}/16
+                    </span>
+                  </div>
 
-              <label className="flex items-center gap-2 bg-[#131720] border border-[#262e40] rounded-md px-3 py-1.5 text-xs text-[#98a4be]">
-                <span className="whitespace-nowrap">FPS</span>
-                <input
-                  type="range"
-                  min={4}
-                  max={20}
-                  value={fps}
-                  onChange={(e) => setFps(Number(e.target.value))}
-                  className="w-20 accent-[#4ba3e3] cursor-pointer"
-                />
-                <span className="font-mono-tabular text-white w-5 text-right">
-                  {fps}
-                </span>
-              </label>
+                  <label className="flex items-center gap-2 bg-[#131720] border border-[#262e40] rounded-md px-3 py-1.5 text-xs text-[#98a4be]">
+                    <span className="whitespace-nowrap">FPS</span>
+                    <input
+                      type="range"
+                      min={4}
+                      max={20}
+                      value={fps}
+                      onChange={(e) => setFps(Number(e.target.value))}
+                      className="w-20 accent-[#4ba3e3] cursor-pointer"
+                    />
+                    <span className="font-mono-tabular text-white w-5 text-right">
+                      {fps}
+                    </span>
+                  </label>
+                </>
+              )}
 
               {activePage === 'sheets' && (
                 <button
@@ -486,6 +561,7 @@ export default function App() {
               )}
             </div>
           </div>
+          )}
         </section>
 
         {activePage === 'previews' ? (
@@ -494,6 +570,10 @@ export default function App() {
             frame={frame}
             backdrop={backdrop}
           />
+        ) : activePage === 'icons' ? (
+          <IconsPage backdrop={backdrop} onInspectSvg={setInspected} />
+        ) : activePage === 'backgrounds' ? (
+          <BackgroundsPage />
         ) : (
           /* Sprite Sheets Catalog */
           <div className="space-y-12">

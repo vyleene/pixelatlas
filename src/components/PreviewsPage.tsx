@@ -121,11 +121,11 @@ export const PreviewsPage: React.FC<PreviewsPageProps> = ({
         <section className="space-y-4">
           <div className="pb-2 border-b border-[#252c3d]">
             <h2 className="text-lg font-semibold text-[#d7e6ff] tracking-tight">
-              Civilization, Items &amp; Tiered House Construction
+              Civilization, Items &amp; Tiered House &amp; Town Hall Construction
             </h2>
             <p className="mt-1 text-xs text-[#98a4be]">
               Food handoffs, shared stockpile overlays, item pack grips, mallet
-              attachment, and top-down oblique Tier 1–3 house progression.
+              attachment, and 60° top-down Tier 1–3 houses &amp; town halls.
             </p>
           </div>
           <CivilizationBatchPreview frame={frame} backdrop={backdrop} />

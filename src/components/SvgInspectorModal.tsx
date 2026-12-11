@@ -56,8 +56,11 @@ export const SvgInspectorModal: React.FC<SvgInspectorModalProps> = ({
   // Single-frame SVG crop for live animated vector preview
   const animFrameBlobUrl = useMemo(() => {
     if (!item.animated) return '';
-    const col = frame % 4;
-    const row = Math.floor(frame / 4) % 4;
+    const cols = item.cols ?? 4;
+    const rows = item.rows ?? 4;
+    const activeFrame = frame % (cols * rows);
+    const col = activeFrame % cols;
+    const row = Math.floor(activeFrame / cols) % rows;
     const vx = col * item.cellW;
     const vy = row * item.cellH;
     const cropped = customizedSvgText.replace(
@@ -68,7 +71,7 @@ export const SvgInspectorModal: React.FC<SvgInspectorModalProps> = ({
       type: 'image/svg+xml;charset=utf-8',
     });
     return URL.createObjectURL(blob);
-  }, [customizedSvgText, frame, item.animated, item.cellW, item.cellH]);
+  }, [customizedSvgText, frame, item.animated, item.cellW, item.cellH, item.cols, item.rows]);
 
   useEffect(() => {
     if (!animFrameBlobUrl) return;
@@ -168,7 +171,7 @@ export const SvgInspectorModal: React.FC<SvgInspectorModalProps> = ({
                   className="pixel-canvas block"
                 />
                 <span className="text-[11px] font-mono-tabular text-[#98a4be] bg-[#131720]/80 px-2 py-0.5 rounded">
-                  4×4 Vector Sheet
+                  {item.singleSprite ? 'Single Vector Sprite' : '4×4 Vector Sheet'}
                 </span>
               </div>
 

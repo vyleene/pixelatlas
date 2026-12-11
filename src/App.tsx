@@ -3,44 +3,41 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Eye,
   Grid2X2,
+  Layers,
   Pause,
   Play,
 } from 'lucide-react';
-import { HumanCustomizer } from './components/HumanCustomizer';
+import { PreviewsPage } from './components/PreviewsPage';
 import { SpriteCard, StageBackdrop } from './components/SpriteCard';
 import { SvgInspectorModal } from './components/SvgInspectorModal';
-import { TerraceReviewPass } from './components/TerraceReviewPass';
-import {
-  DEFAULT_HUMAN_APPEARANCE,
-  HumanAppearance,
-  HumanArchetype,
-  drawHumanFrame,
-} from './pixel/humans';
+import { HUMAN_SECTION } from './pixel/humans';
 import { SvgExportResult } from './pixel/svgExport';
-import {
-  downloadSectionsAsPngZip,
-  downloadSectionsAsSvgZip,
-} from './pixel/zipExport';
 import {
   SpriteAssetDef,
   SpriteSectionDef,
   WORLD_SECTIONS,
 } from './pixel/worldSuite';
+import {
+  downloadSectionsAsPngZip,
+  downloadSectionsAsSvgZip,
+} from './pixel/zipExport';
+
+type AppPage = 'sheets' | 'previews';
 
 type CategoryFilter =
   | 'all'
   | 'sec-humans'
   | 'sec-terrain'
   | 'sec-vegetation'
-  | 'sec-ambiance'
-  | 'sec-weather'
-  | 'sec-buildings'
   | 'sec-crops'
   | 'sec-resources'
   | 'sec-food'
   | 'sec-livestock'
-  | 'sec-wildlife';
+  | 'sec-wildlife'
+  | 'sec-buildings'
+  | 'sec-fences-campfires';
 
 interface InspectedAsset {
   item: SpriteAssetDef;
@@ -48,12 +45,17 @@ interface InspectedAsset {
   svgData: SvgExportResult;
 }
 
+function getInitialPage(): AppPage {
+  if (typeof window !== 'undefined' && window.location.hash === '#previews') {
+    return 'previews';
+  }
+  return 'sheets';
+}
+
 export default function App() {
-  const [appearance, setAppearance] = useState<HumanAppearance>(
-    DEFAULT_HUMAN_APPEARANCE
-  );
+  const [activePage, setActivePage] = useState<AppPage>(getInitialPage);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
-  const [fps, setFps] = useState<number>(10);
+  const [fps, setFps] = useState<number>(12);
   const [isPlaying, setIsPlaying] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,323 +79,38 @@ export default function App() {
     []
   );
 
-  const humanArchetypeByName: Record<string, HumanArchetype> = useMemo(
-    () => ({
-      human_male_idle_4x4: 'male',
-      human_male_walk_4x4: 'male',
-      human_male_run_4x4: 'male',
-      human_male_build_4x4: 'male',
-      human_male_chop_4x4: 'male',
-      human_male_gather_4x4: 'male',
-      human_male_rest_4x4: 'male',
-      human_male_recover_4x4: 'male',
-      human_female_idle_4x4: 'female',
-      human_female_walk_4x4: 'female',
-      human_female_run_4x4: 'female',
-      human_female_build_4x4: 'female',
-      human_female_chop_4x4: 'female',
-      human_female_gather_4x4: 'female',
-      human_female_rest_4x4: 'female',
-      human_female_recover_4x4: 'female',
-      human_boy_idle_4x4: 'child_male',
-      human_boy_walk_4x4: 'child_male',
-      human_boy_run_4x4: 'child_male',
-      human_boy_rest_4x4: 'child_male',
-      human_girl_idle_4x4: 'child_female',
-      human_girl_walk_4x4: 'child_female',
-      human_girl_run_4x4: 'child_female',
-      human_girl_rest_4x4: 'child_female',
-      human_elder_male_idle_4x4: 'elder_male',
-      human_elder_male_walk_4x4: 'elder_male',
-      human_elder_male_run_4x4: 'elder_male',
-      human_elder_male_rest_4x4: 'elder_male',
-      human_elder_female_idle_4x4: 'elder_female',
-      human_elder_female_walk_4x4: 'elder_female',
-      human_elder_female_run_4x4: 'elder_female',
-      human_elder_female_rest_4x4: 'elder_female',
-    }),
-    []
-  );
-
-  const humanSection: SpriteSectionDef = useMemo(() => {
-    return {
-      id: 'sec-humans',
-      short: 'Humans',
-      title: 'Humans — Adults, Children & Elders (Male & Female)',
-      description:
-        '24×24 Terraria-inspired pixel humans with idle, walk, dust-kicking run, seated resting, plus adult building, synced tree chopping, gathering, and camp recovery animations exported as multi-palette SVG files.',
-      items: [
-        {
-          name: 'human_male_idle_4x4',
-          label: 'Adult Male — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'idle', i, appearance),
-        },
-        {
-          name: 'human_male_walk_4x4',
-          label: 'Adult Male — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'walk', i, appearance),
-        },
-        {
-          name: 'human_male_run_4x4',
-          label: 'Adult Male — Run Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'run', i, appearance),
-        },
-        {
-          name: 'human_male_build_4x4',
-          label: 'Adult Male — Building / Hammering (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'build', i, appearance),
-        },
-        {
-          name: 'human_male_chop_4x4',
-          label: 'Adult Male — Chopping Tree (Synced 4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'chop', i, appearance),
-        },
-        {
-          name: 'human_male_gather_4x4',
-          label: 'Adult Male — Gathering / Foraging (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'gather', i, appearance),
-        },
-        {
-          name: 'human_male_rest_4x4',
-          label: 'Adult Male — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'rest', i, appearance),
-        },
-        {
-          name: 'human_male_recover_4x4',
-          label: 'Adult Male — Camp Recovery (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('male', 'recover', i, appearance),
-        },
-        {
-          name: 'human_female_idle_4x4',
-          label: 'Adult Female — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'idle', i, appearance),
-        },
-        {
-          name: 'human_female_walk_4x4',
-          label: 'Adult Female — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'walk', i, appearance),
-        },
-        {
-          name: 'human_female_run_4x4',
-          label: 'Adult Female — Run Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'run', i, appearance),
-        },
-        {
-          name: 'human_female_build_4x4',
-          label: 'Adult Female — Building / Hammering (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'build', i, appearance),
-        },
-        {
-          name: 'human_female_chop_4x4',
-          label: 'Adult Female — Chopping Tree (Synced 4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'chop', i, appearance),
-        },
-        {
-          name: 'human_female_gather_4x4',
-          label: 'Adult Female — Gathering / Foraging (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'gather', i, appearance),
-        },
-        {
-          name: 'human_female_rest_4x4',
-          label: 'Adult Female — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'rest', i, appearance),
-        },
-        {
-          name: 'human_female_recover_4x4',
-          label: 'Adult Female — Camp Recovery (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('female', 'recover', i, appearance),
-        },
-        {
-          name: 'human_boy_idle_4x4',
-          label: 'Child Boy — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_male', 'idle', i, appearance),
-        },
-        {
-          name: 'human_boy_walk_4x4',
-          label: 'Child Boy — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_male', 'walk', i, appearance),
-        },
-        {
-          name: 'human_boy_run_4x4',
-          label: 'Child Boy — Run Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_male', 'run', i, appearance),
-        },
-        {
-          name: 'human_boy_rest_4x4',
-          label: 'Child Boy — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_male', 'rest', i, appearance),
-        },
-        {
-          name: 'human_girl_idle_4x4',
-          label: 'Child Girl — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_female', 'idle', i, appearance),
-        },
-        {
-          name: 'human_girl_walk_4x4',
-          label: 'Child Girl — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_female', 'walk', i, appearance),
-        },
-        {
-          name: 'human_girl_run_4x4',
-          label: 'Child Girl — Run Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_female', 'run', i, appearance),
-        },
-        {
-          name: 'human_girl_rest_4x4',
-          label: 'Child Girl — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('child_female', 'rest', i, appearance),
-        },
-        {
-          name: 'human_elder_male_idle_4x4',
-          label: 'Elder Male — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_male', 'idle', i, appearance),
-        },
-        {
-          name: 'human_elder_male_walk_4x4',
-          label: 'Elder Male — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_male', 'walk', i, appearance),
-        },
-        {
-          name: 'human_elder_male_run_4x4',
-          label: 'Elder Male — Brisk Hurry (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_male', 'run', i, appearance),
-        },
-        {
-          name: 'human_elder_male_rest_4x4',
-          label: 'Elder Male — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_male', 'rest', i, appearance),
-        },
-        {
-          name: 'human_elder_female_idle_4x4',
-          label: 'Elder Female — Idle Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_female', 'idle', i, appearance),
-        },
-        {
-          name: 'human_elder_female_walk_4x4',
-          label: 'Elder Female — Walk Cycle (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_female', 'walk', i, appearance),
-        },
-        {
-          name: 'human_elder_female_run_4x4',
-          label: 'Elder Female — Brisk Hurry (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_female', 'run', i, appearance),
-        },
-        {
-          name: 'human_elder_female_rest_4x4',
-          label: 'Elder Female — Resting Seated (4×4)',
-          cellW: 24,
-          cellH: 24,
-          animated: true,
-          fn: (i) => drawHumanFrame('elder_female', 'rest', i, appearance),
-        },
-      ],
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#previews') {
+        setActivePage('previews');
+      } else if (window.location.hash === '#sheets' || window.location.hash === '') {
+        setActivePage('sheets');
+      }
     };
-  }, [appearance]);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const switchPage = useCallback((page: AppPage) => {
+    setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const targetHash = page === 'previews' ? '#previews' : '#sheets';
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   const allSections = useMemo(
-    () => [humanSection, ...WORLD_SECTIONS],
-    [humanSection]
+    () => [HUMAN_SECTION, ...WORLD_SECTIONS],
+    []
   );
 
   const visibleSections = useMemo(() => {
     if (activeCategory === 'all') return allSections;
     return allSections.filter((s) => s.id === activeCategory);
   }, [allSections, activeCategory]);
-
-  const humanSheetKey = `${appearance.skinId}-${appearance.hairId}-${appearance.outfitId}`;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -417,17 +134,6 @@ export default function App() {
     setFrame(nextFrame);
   }, []);
 
-  const getHumanContextForItem = useCallback(
-    (sectionId: string, itemName: string) => {
-      if (sectionId !== 'sec-humans') return undefined;
-      return {
-        archetype: humanArchetypeByName[itemName] ?? 'male',
-        appearance,
-      };
-    },
-    [humanArchetypeByName, appearance]
-  );
-
   const handleDownloadAllSvgs = useCallback(async () => {
     if (zipBusyKey !== null) return;
     setZipBusyKey('all-svg');
@@ -441,12 +147,11 @@ export default function App() {
       await downloadSectionsAsSvgZip(visibleSections, {
         filename: `pixelatlas-${scopeSlug}-svgs.zip`,
         getCached: (name) => sheetRegistryRef.current.get(name),
-        getHumanContext: getHumanContextForItem,
       });
     } finally {
       setZipBusyKey(null);
     }
-  }, [activeCategory, getHumanContextForItem, visibleSections, zipBusyKey]);
+  }, [activeCategory, visibleSections, zipBusyKey]);
 
   const handleDownloadCategorySvgs = useCallback(
     async (section: SpriteSectionDef) => {
@@ -457,13 +162,12 @@ export default function App() {
         await downloadSectionsAsSvgZip([section], {
           filename: `pixelatlas-${slug}-svgs.zip`,
           getCached: (name) => sheetRegistryRef.current.get(name),
-          getHumanContext: getHumanContextForItem,
         });
       } finally {
         setZipBusyKey(null);
       }
     },
-    [getHumanContextForItem, zipBusyKey]
+    [zipBusyKey]
   );
 
   const handleDownloadAllPngs = useCallback(
@@ -499,7 +203,11 @@ export default function App() {
     sectionId: CategoryFilter
   ) => {
     e.preventDefault();
+    setActivePage('sheets');
     setActiveCategory('all');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `#${sectionId}`);
+    }
     requestAnimationFrame(() => {
       const el = document.getElementById(sectionId);
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -508,103 +216,74 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#131720] text-[#e6ebf5] flex flex-col">
-      {/* Top Bar: 3-zone contract */}
+      {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-[#131720]/95 backdrop-blur-sm border-b border-[#242b3d]">
-        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveCategory('all');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
-          >
-            PixelAtlas
-          </a>
+        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-5 shrink-0">
+            <a
+              href="#sheets"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveCategory('all');
+                switchPage('sheets');
+              }}
+              className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+            >
+              PixelAtlas
+            </a>
 
-          <nav
-            aria-label="Sprite categories"
-            className="hidden xl:flex items-center gap-4 text-xs xl:text-[13px] font-medium text-[#98a4be]"
-          >
-            <a
-              href="#sec-humans"
-              onClick={(e) => handleNavClick(e, 'sec-humans')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            {/* Page Switcher: Sprite Sheets vs Previews */}
+            <div
+              role="navigation"
+              aria-label="Primary pages"
+              className="flex items-center gap-1 p-1 bg-[#1b212e] border border-[#2b3347] rounded-md"
             >
-              Humans
-            </a>
-            <a
-              href="#sec-terrain"
-              onClick={(e) => handleNavClick(e, 'sec-terrain')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                aria-current={activePage === 'sheets' ? 'page' : undefined}
+                onClick={() => switchPage('sheets')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePage === 'sheets'
+                    ? 'bg-[#2a3347] text-white'
+                    : 'text-[#98a4be] hover:text-white'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                Sprite Sheets
+              </button>
+              <button
+                type="button"
+                aria-current={activePage === 'previews' ? 'page' : undefined}
+                onClick={() => switchPage('previews')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePage === 'previews'
+                    ? 'bg-[#2a3347] text-white'
+                    : 'text-[#98a4be] hover:text-white'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                Previews
+              </button>
+            </div>
+          </div>
+
+          {activePage === 'sheets' && (
+            <nav
+              aria-label="Sprite categories"
+              className="hidden xl:flex items-center gap-3.5 text-xs xl:text-[13px] font-medium text-[#98a4be]"
             >
-              Terrain
-            </a>
-            <a
-              href="#sec-vegetation"
-              onClick={(e) => handleNavClick(e, 'sec-vegetation')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Vegetation
-            </a>
-            <a
-              href="#sec-ambiance"
-              onClick={(e) => handleNavClick(e, 'sec-ambiance')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Ambiance
-            </a>
-            <a
-              href="#sec-weather"
-              onClick={(e) => handleNavClick(e, 'sec-weather')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Weather
-            </a>
-            <a
-              href="#sec-buildings"
-              onClick={(e) => handleNavClick(e, 'sec-buildings')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Buildings
-            </a>
-            <a
-              href="#sec-crops"
-              onClick={(e) => handleNavClick(e, 'sec-crops')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Crops
-            </a>
-            <a
-              href="#sec-resources"
-              onClick={(e) => handleNavClick(e, 'sec-resources')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Resources
-            </a>
-            <a
-              href="#sec-food"
-              onClick={(e) => handleNavClick(e, 'sec-food')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Food
-            </a>
-            <a
-              href="#sec-livestock"
-              onClick={(e) => handleNavClick(e, 'sec-livestock')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Livestock
-            </a>
-            <a
-              href="#sec-wildlife"
-              onClick={(e) => handleNavClick(e, 'sec-wildlife')}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Wildlife
-            </a>
-          </nav>
+              {allSections.map((sec) => (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  onClick={(e) => handleNavClick(e, sec.id as CategoryFilter)}
+                  className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  {sec.short}
+                </a>
+              ))}
+            </nav>
+          )}
 
           <div className="shrink-0">
             <button
@@ -628,12 +307,14 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-6 mb-6">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white [text-wrap:balance]">
-                WorldBox-Inspired 2D Pixel Art &amp; 4×4 SVG Sprite Suite
+                {activePage === 'previews'
+                  ? 'Kinfield Interactive Sprite Previews & Comparisons'
+                  : 'WorldBox-Inspired 2D Pixel Art & 4×4 SVG Sprite Suite'}
               </h1>
               <p className="mt-2 text-sm text-[#98a4be] max-w-2xl leading-relaxed">
-                Crisp pixel-art 4×4 sprite sheets exported as palette-driven SVG
-                files with embedded CSS custom properties and multi-color theme
-                classes inside a single file.
+                {activePage === 'previews'
+                  ? 'Side-by-side native scale, handoff alignment, tool grip, carry-walk, and one-shot action previews separated from the sprite sheet catalog.'
+                  : 'Crisp pixel-art 4×4 sprite sheets exported as palette-driven SVG files with embedded CSS custom properties and multi-color theme classes inside a single file.'}
               </p>
             </div>
 
@@ -646,44 +327,51 @@ export default function App() {
 
           {/* Interactive Workspace Toolbar */}
           <div className="bg-[#1b212e] border border-[#2b3347] rounded-lg p-3 flex flex-wrap items-center justify-between gap-4">
-            <div
-              role="tablist"
-              aria-label="Filter sprite sections"
-              className="flex flex-wrap items-center gap-1 p-1 bg-[#131720] rounded-md border border-[#262e40]"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === 'all'}
-                onClick={() => setActiveCategory('all')}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeCategory === 'all'
-                    ? 'bg-[#2a3347] text-white'
-                    : 'text-[#98a4be] hover:text-white'
-                }`}
+            {activePage === 'sheets' ? (
+              <div
+                role="tablist"
+                aria-label="Filter sprite sections"
+                className="flex flex-wrap items-center gap-1 p-1 bg-[#131720] rounded-md border border-[#262e40]"
               >
-                All ({totalSheetsCount})
-              </button>
-              {allSections.map((sec) => {
-                const active = activeCategory === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveCategory(sec.id as CategoryFilter)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#2a3347] text-white'
-                        : 'text-[#98a4be] hover:text-white'
-                    }`}
-                  >
-                    {sec.short} ({sec.items.length})
-                  </button>
-                );
-              })}
-            </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === 'all'}
+                  onClick={() => setActiveCategory('all')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activeCategory === 'all'
+                      ? 'bg-[#2a3347] text-white'
+                      : 'text-[#98a4be] hover:text-white'
+                  }`}
+                >
+                  All ({totalSheetsCount})
+                </button>
+                {allSections.map((sec) => {
+                  const active = activeCategory === sec.id;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveCategory(sec.id as CategoryFilter)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-[#2a3347] text-white'
+                          : 'text-[#98a4be] hover:text-white'
+                      }`}
+                    >
+                      {sec.short} ({sec.items.length})
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-xs text-[#98a4be] px-1">
+                Synchronized timeline &amp; stage backdrop controls for preview
+                panels
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1 bg-[#131720] border border-[#262e40] rounded-md p-1">
@@ -748,58 +436,68 @@ export default function App() {
                 </span>
               </label>
 
-              <button
-                type="button"
-                aria-pressed={showGrid}
-                onClick={() => setShowGrid((g) => !g)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  showGrid
-                    ? 'bg-[#252d3e] text-white border-[#3e4b66]'
-                    : 'bg-[#131720] text-[#98a4be] border-[#262e40] hover:text-white'
-                }`}
-              >
-                <Grid2X2 className="w-3.5 h-3.5" aria-hidden="true" />
-                4×4 Grid
-              </button>
+              {activePage === 'sheets' && (
+                <button
+                  type="button"
+                  aria-pressed={showGrid}
+                  onClick={() => setShowGrid((g) => !g)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    showGrid
+                      ? 'bg-[#252d3e] text-white border-[#3e4b66]'
+                      : 'bg-[#131720] text-[#98a4be] border-[#262e40] hover:text-white'
+                  }`}
+                >
+                  <Grid2X2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  4×4 Grid
+                </button>
+              )}
 
               <div className="flex items-center gap-1 p-1 bg-[#131720] border border-[#262e40] rounded-md">
-                {(['checker', 'grass', 'sand', 'snow'] as StageBackdrop[]).map((bg) => (
-                  <button
-                    key={bg}
-                    type="button"
-                    onClick={() => setBackdrop(bg)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      backdrop === bg
-                        ? 'bg-[#2a3347] text-white'
-                        : 'text-[#98a4be] hover:text-white'
-                    }`}
-                  >
-                    {bg}
-                  </button>
-                ))}
+                {(['checker', 'grass', 'sand', 'snow'] as StageBackdrop[]).map(
+                  (bg) => (
+                    <button
+                      key={bg}
+                      type="button"
+                      onClick={() => setBackdrop(bg)}
+                      className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        backdrop === bg
+                          ? 'bg-[#2a3347] text-white'
+                          : 'text-[#98a4be] hover:text-white'
+                      }`}
+                    >
+                      {bg}
+                    </button>
+                  )
+                )}
               </div>
 
-              <button
-                type="button"
-                disabled={zipBusyKey !== null}
-                onClick={() => handleDownloadAllPngs(4)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[#4ba3e3] hover:bg-[#5eb3f0] text-[#081724] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                {zipBusyKey === 'all-png'
-                  ? 'Zipping PNGs...'
-                  : 'Download All 4× PNGs (.zip)'}
-              </button>
+              {activePage === 'sheets' && (
+                <button
+                  type="button"
+                  disabled={zipBusyKey !== null}
+                  onClick={() => handleDownloadAllPngs(4)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[#4ba3e3] hover:bg-[#5eb3f0] text-[#081724] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  {zipBusyKey === 'all-png'
+                    ? 'Zipping PNGs...'
+                    : 'Download All 4× PNGs (.zip)'}
+                </button>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Sprite Sections */}
-        <div className="space-y-12">
-          {visibleSections.map((section) => {
-            const isHumans = section.id === 'sec-humans';
-            const isTerrain = section.id === 'sec-terrain';
-            return (
+        {activePage === 'previews' ? (
+          <PreviewsPage
+            allSections={allSections}
+            frame={frame}
+            backdrop={backdrop}
+          />
+        ) : (
+          /* Sprite Sheets Catalog */
+          <div className="space-y-12">
+            {visibleSections.map((section) => (
               <section
                 key={section.id}
                 id={section.id}
@@ -837,30 +535,12 @@ export default function App() {
                   </div>
                 </div>
 
-                {isHumans && (
-                  <HumanCustomizer
-                    appearance={appearance}
-                    onChange={setAppearance}
-                  />
-                )}
-
-                {isTerrain && <TerraceReviewPass />}
-
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {section.items.map((item) => (
                     <SpriteCard
                       key={item.name}
                       item={item}
-                      sheetKey={isHumans ? humanSheetKey : 'static'}
-                      humanContext={
-                        isHumans
-                          ? {
-                              archetype:
-                                humanArchetypeByName[item.name] ?? 'male',
-                              appearance,
-                            }
-                          : undefined
-                      }
+                      sheetKey="static"
                       frame={frame}
                       showGrid={showGrid}
                       backdrop={backdrop}
@@ -871,9 +551,9 @@ export default function App() {
                   ))}
                 </div>
               </section>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </main>
 
       {inspected && (

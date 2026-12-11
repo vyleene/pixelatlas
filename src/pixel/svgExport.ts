@@ -1,38 +1,3 @@
-import { RGBA } from './core';
-import {
-  AXE_BLADE,
-  AXE_HI,
-  CANE_DARK,
-  CANE_LIT,
-  CHIP_LIT,
-  CHIP_MID,
-  DUST_DARK,
-  DUST_LIT,
-  DUST_MID,
-  ELDER_SILVER_DARK,
-  ELDER_SILVER_LIT,
-  ELDER_SILVER_MID,
-  EYE_DARK,
-  EYE_WHITE,
-  GATHER_DARK,
-  GATHER_GOLD,
-  GATHER_LEAF,
-  HAIR_COLORS,
-  HAMMER_DARK,
-  HAMMER_HEAD,
-  HAMMER_HI,
-  HAMMER_WOOD,
-  HEAL_LIT,
-  HEAL_MID,
-  HumanAppearance,
-  HumanArchetype,
-  OUTFIT_PRESETS,
-  OUTLINE_BLACK,
-  REST_MOTE,
-  SKIN_TONES,
-  SPARK_HI,
-  SPARK_MID,
-} from './humans';
 import {
   BiomeId,
   ElevationTier,
@@ -69,10 +34,6 @@ function toHex(r: number, g: number, b: number): string {
       .toString(16)
       .padStart(2, '0');
   return `#${h(r)}${h(g)}${h(b)}`;
-}
-
-function rgbaToHex(col: RGBA): string {
-  return toHex(col[0], col[1], col[2]);
 }
 
 interface MergedRect {
@@ -184,145 +145,6 @@ function extractMergedRects(canvas: HTMLCanvasElement): MergedRect[] {
   return completed;
 }
 
-function buildHumanSemanticMap(
-  appearance: HumanAppearance,
-  archetype: HumanArchetype
-): {
-  hexToVar: Map<string, { name: string; label: string }>;
-  variations: SvgVariationPreset[];
-} {
-  const skin = SKIN_TONES.find((s) => s.id === appearance.skinId) ?? SKIN_TONES[0];
-  const hair = HAIR_COLORS.find((h) => h.id === appearance.hairId) ?? HAIR_COLORS[0];
-  const outfit = OUTFIT_PRESETS.find((o) => o.id === appearance.outfitId) ?? OUTFIT_PRESETS[0];
-  const isFemale =
-    archetype === 'female' ||
-    archetype === 'child_female' ||
-    archetype === 'elder_female';
-  const isElder = archetype === 'elder_male' || archetype === 'elder_female';
-
-  const activeHairDark = isElder ? ELDER_SILVER_DARK : hair.dark;
-
-  const entries: Array<{ col: RGBA; name: string; label: string }> = [
-    { col: OUTLINE_BLACK, name: '--outline', label: 'Outline & Seams' },
-    { col: EYE_WHITE, name: '--eye-white', label: 'Eye Sclera' },
-    { col: EYE_DARK, name: '--eye', label: 'Eye Iris' },
-    { col: skin.lit, name: '--skin-lit', label: 'Skin Highlight' },
-    { col: skin.mid, name: '--skin-mid', label: 'Skin Base' },
-    { col: skin.dark, name: '--skin-dark', label: 'Skin Shadow' },
-    {
-      col: isElder ? ELDER_SILVER_LIT : hair.lit,
-      name: '--hair-lit',
-      label: 'Hair Highlight',
-    },
-    {
-      col: isElder ? ELDER_SILVER_MID : hair.mid,
-      name: '--hair-mid',
-      label: 'Hair Base',
-    },
-    {
-      col: activeHairDark,
-      name: '--hair-dark',
-      label: 'Hair Shadow',
-    },
-    {
-      col: isFemale ? outfit.femaleTunicLit : outfit.maleTunicLit,
-      name: '--tunic-lit',
-      label: 'Tunic Highlight',
-    },
-    {
-      col: isFemale ? outfit.femaleTunicMid : outfit.maleTunicMid,
-      name: '--tunic-mid',
-      label: 'Tunic Base',
-    },
-    {
-      col: isFemale ? outfit.femaleTunicDark : outfit.maleTunicDark,
-      name: '--tunic-dark',
-      label: 'Tunic Shadow',
-    },
-    { col: outfit.pantsMid, name: '--pants-mid', label: 'Leggings Base' },
-    { col: outfit.pantsDark, name: '--pants-dark', label: 'Leggings Shadow' },
-    { col: outfit.belt, name: '--belt', label: 'Belt' },
-    { col: outfit.buckle, name: '--buckle', label: 'Buckle' },
-    { col: outfit.bootMid, name: '--boot-mid', label: 'Boots Base' },
-    { col: outfit.bootDark, name: '--boot-dark', label: 'Boots Shadow' },
-    { col: outfit.trim, name: '--trim', label: 'Collar & Trim' },
-    { col: CANE_LIT, name: '--cane-lit', label: 'Cane Highlight' },
-    { col: CANE_DARK, name: '--cane-dark', label: 'Cane Wood' },
-    { col: DUST_LIT, name: '--dust-lit', label: 'Dust Highlight' },
-    { col: DUST_MID, name: '--dust-mid', label: 'Dust Midtone' },
-    { col: DUST_DARK, name: '--dust-dark', label: 'Dust Shadow' },
-    { col: HAMMER_WOOD, name: '--hammer-wood', label: 'Hammer Handle' },
-    { col: HAMMER_DARK, name: '--hammer-dark', label: 'Hammer Edge' },
-    { col: HAMMER_HEAD, name: '--hammer-head', label: 'Hammer Steel' },
-    { col: HAMMER_HI, name: '--hammer-hi', label: 'Hammer Highlight' },
-    { col: AXE_BLADE, name: '--axe-blade', label: 'Axe Steel' },
-    { col: AXE_HI, name: '--axe-hi', label: 'Axe Highlight' },
-    { col: CHIP_LIT, name: '--chip-lit', label: 'Wood Chip Light' },
-    { col: CHIP_MID, name: '--chip-mid', label: 'Wood Chip Mid' },
-    { col: SPARK_HI, name: '--spark-hi', label: 'Spark Core' },
-    { col: SPARK_MID, name: '--spark-mid', label: 'Spark Glow' },
-    { col: REST_MOTE, name: '--rest-mote', label: 'Rest Breath Mote' },
-    { col: GATHER_LEAF, name: '--gather-leaf', label: 'Gather Foliage' },
-    { col: GATHER_DARK, name: '--gather-dark', label: 'Gather Shadow' },
-    { col: GATHER_GOLD, name: '--gather-gold', label: 'Harvest Accent' },
-    { col: HEAL_LIT, name: '--heal-lit', label: 'Recovery Sparkle' },
-    { col: HEAL_MID, name: '--heal-mid', label: 'Recovery Glow' },
-  ];
-
-  const hexToVar = new Map<string, { name: string; label: string }>();
-  for (const e of entries) {
-    const h = rgbaToHex(e.col);
-    if (!hexToVar.has(h)) {
-      hexToVar.set(h, { name: e.name, label: e.label });
-    }
-  }
-
-  const variations: SvgVariationPreset[] = [
-    ...OUTFIT_PRESETS.map((o) => ({
-      id: `outfit-${o.id}`,
-      label: o.label,
-      className: `outfit-${o.id}`,
-      previewHex: o.swatch,
-      overrides: {
-        '--tunic-lit': rgbaToHex(isFemale ? o.femaleTunicLit : o.maleTunicLit),
-        '--tunic-mid': rgbaToHex(isFemale ? o.femaleTunicMid : o.maleTunicMid),
-        '--tunic-dark': rgbaToHex(isFemale ? o.femaleTunicDark : o.maleTunicDark),
-        '--pants-mid': rgbaToHex(o.pantsMid),
-        '--pants-dark': rgbaToHex(o.pantsDark),
-        '--belt': rgbaToHex(o.belt),
-        '--buckle': rgbaToHex(o.buckle),
-        '--boot-mid': rgbaToHex(o.bootMid),
-        '--boot-dark': rgbaToHex(o.bootDark),
-        '--trim': rgbaToHex(o.trim),
-      },
-    })),
-    ...SKIN_TONES.map((s) => ({
-      id: `skin-${s.id}`,
-      label: `${s.label} Skin`,
-      className: `skin-${s.id}`,
-      previewHex: s.swatch,
-      overrides: {
-        '--skin-lit': rgbaToHex(s.lit),
-        '--skin-mid': rgbaToHex(s.mid),
-        '--skin-dark': rgbaToHex(s.dark),
-      },
-    })),
-    ...HAIR_COLORS.map((hr) => ({
-      id: `hair-${hr.id}`,
-      label: `${hr.label} Hair`,
-      className: `hair-${hr.id}`,
-      previewHex: hr.swatch,
-      overrides: {
-        '--hair-lit': rgbaToHex(hr.lit),
-        '--hair-mid': rgbaToHex(hr.mid),
-        '--hair-dark': rgbaToHex(hr.dark),
-      },
-    })),
-  ];
-
-  return { hexToVar, variations };
-}
-
 function buildCategoryVariations(
   assetName: string,
   variables: SvgPaletteVar[]
@@ -334,11 +156,8 @@ function buildCategoryVariations(
     assetName.startsWith('veg_trees_oak') ||
     assetName.startsWith('veg_trees_autumn') ||
     assetName.startsWith('veg_trees_savanna') ||
-    assetName.startsWith('veg_tree_chop_oak') ||
-    assetName.startsWith('veg_tree_chop_autumn') ||
-    assetName.startsWith('veg_tree_chop_savanna') ||
-    assetName.startsWith('veg_bushes') ||
-    assetName.startsWith('veg_leaf_pile_')
+    assetName.startsWith('veg_trees_desert') ||
+    assetName.startsWith('veg_bushes')
   ) {
     const springPalette = ['#9ee35b', '#73c445', '#529c34', '#377026'];
     const autumnPalette = ['#f7ad45', '#e37830', '#bd4b28', '#8a3021'];
@@ -357,6 +176,8 @@ function buildCategoryVariations(
     const bushKeys = ['#78b54c', '#56943c', '#3e732f', '#2b5224'];
     const snowBushKeys = ['#519c8b', '#397a6e', '#275952', '#1b3d3b'];
     const pineKeys = ['#4c9c6b', '#347855', '#255941', '#1b4031'];
+    const desertDateKeys = ['#91bf70', '#6c9e59', '#497a44', '#2f5732'];
+    const desertJoshuaKeys = ['#91d6b8', '#64ad94', '#3f7d6b', '#28574c'];
     const desertScrubKeys = ['#e3c98d', '#a69254', '#826f3c', '#5e4e2a'];
 
     const candidateSets = [
@@ -368,6 +189,8 @@ function buildCategoryVariations(
       crimsonKeys,
       savannaPalette,
       desertPalette,
+      desertDateKeys,
+      desertJoshuaKeys,
       bushKeys,
       snowBushKeys,
       pineKeys,
@@ -438,10 +261,7 @@ function buildCategoryVariations(
     }
   }
 
-  if (
-    assetName.startsWith('veg_trees_pine') ||
-    assetName.startsWith('veg_tree_chop_pine')
-  ) {
+  if (assetName.startsWith('veg_trees_pine')) {
     const pineKeys = ['#4c9c6b', '#347855', '#255941', '#1b4031'];
     const snowKeys = ['#519c8b', '#397a6e', '#275952', '#1b3d3b'];
     const tallKeys = ['#439165', '#2e6e4f', '#204f3b', '#16382b'];
@@ -500,7 +320,9 @@ function buildCategoryVariations(
       plains: 'Plains Grass & Earth',
       savanna: 'Savanna & Dry Soil',
       desert: 'Desert & Sandstone',
+      beach: 'Beach & Coastal Sand',
       snow: 'Tundra & Muted Earth',
+      mountain: 'Mountain Rock & Cliff',
     };
     const elevLabels: Record<ElevationTier, string> = {
       low: 'Low Elevation (Lighter)',
@@ -519,11 +341,12 @@ function buildCategoryVariations(
       };
     };
 
-    const allCombos = (['plains', 'savanna', 'desert', 'snow'] as BiomeId[]).flatMap(
-      (b) =>
-        (['low', 'normal', 'high'] as ElevationTier[]).map((e) =>
-          toKeyLists(b, e)
-        )
+    const allCombos = (
+      ['plains', 'savanna', 'desert', 'beach', 'snow', 'mountain'] as BiomeId[]
+    ).flatMap((b) =>
+      (['low', 'normal', 'high'] as ElevationTier[]).map((e) =>
+        toKeyLists(b, e)
+      )
     );
 
     let matchedSrc: ReturnType<typeof toKeyLists> | null = null;
@@ -567,7 +390,7 @@ function buildCategoryVariations(
       });
 
       const biomePresets: SvgVariationPreset[] = (
-        ['plains', 'savanna', 'desert', 'snow'] as BiomeId[]
+        ['plains', 'savanna', 'desert', 'beach', 'snow', 'mountain'] as BiomeId[]
       ).map((b) => {
         const target = toKeyLists(b, src.elevation);
         return {
@@ -849,194 +672,6 @@ function buildCategoryVariations(
     }
   }
 
-  if (assetName.startsWith('weather_cloud_cumulus')) {
-    const srcKeys = ['#ffffff', '#e3eef7', '#b6cde3', '#849fbd', '#4a6280'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'cloud-daylight',
-          label: 'Daylight White',
-          className: 'cloud-daylight',
-          previewHex: '#e3eef7',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'cloud-sunset',
-          label: 'Sunset Peach',
-          className: 'cloud-sunset',
-          previewHex: '#ffcca8',
-          overrides: mk(['#fff4e0', '#ffcca8', '#e3967b', '#b56767', '#613946']),
-        },
-        {
-          id: 'cloud-twilight',
-          label: 'Twilight Lavender',
-          className: 'cloud-twilight',
-          previewHex: '#c4b8e8',
-          overrides: mk(['#efeaff', '#c4b8e8', '#8d80bf', '#5c528f', '#312b54']),
-        },
-      ];
-    }
-  }
-
-  if (assetName.startsWith('weather_drought_heat')) {
-    const srcKeys = ['#fff8c4', '#ffd65c', '#f29833', '#eb862d'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'drought-amber',
-          label: 'Solar Amber',
-          className: 'drought-amber',
-          previewHex: '#f29833',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'drought-crimson',
-          label: 'Crimson Scorch',
-          className: 'drought-crimson',
-          previewHex: '#e04f26',
-          overrides: mk(['#ffdfa6', '#ff8c42', '#e04f26', '#ad2b1a']),
-        },
-      ];
-    }
-  }
-
-  if (
-    assetName.startsWith('bld_construct_') ||
-    (assetName.startsWith('bld_house_') && assetName.includes('_plains_'))
-  ) {
-    const srcKeys = ['#e06e4d', '#c45339', '#8c3523', '#d94141', '#ff8a7a'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'roof-terracotta',
-          label: 'Terracotta Red',
-          className: 'roof-terracotta',
-          previewHex: '#c45339',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'roof-cobalt',
-          label: 'Royal Blue',
-          className: 'roof-cobalt',
-          previewHex: '#3b78bd',
-          overrides: mk(['#5b9be0', '#3b78bd', '#265082', '#3b78bd', '#87c3ff']),
-        },
-        {
-          id: 'roof-moss',
-          label: 'Forest Moss',
-          className: 'roof-moss',
-          previewHex: '#4c8a3b',
-          overrides: mk(['#6cb056', '#4c8a3b', '#2f5c23', '#4c8a3b', '#9be082']),
-        },
-        {
-          id: 'roof-slate',
-          label: 'Slate Charcoal',
-          className: 'roof-slate',
-          previewHex: '#4f5a6e',
-          overrides: mk(['#717e96', '#4f5a6e', '#323a4a', '#c99738', '#ffe07a']),
-        },
-      ];
-    }
-  }
-
-  if (assetName.startsWith('bld_tent_traveler')) {
-    const srcKeys = ['#f5eedc', '#e3d7be', '#c2b293', '#8f7e63'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'tent-canvas',
-          label: 'Natural Canvas',
-          className: 'tent-canvas',
-          previewHex: '#e3d7be',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'tent-ranger',
-          label: 'Forest Ranger',
-          className: 'tent-ranger',
-          previewHex: '#448052',
-          overrides: mk(['#73b07f', '#579464', '#448052', '#2b5435']),
-        },
-        {
-          id: 'tent-teal',
-          label: 'Oasis Teal',
-          className: 'tent-teal',
-          previewHex: '#3b94ab',
-          overrides: mk(['#7acae0', '#50adc7', '#3b94ab', '#245e6e']),
-        },
-      ];
-    }
-  }
-
-  if (assetName.startsWith('bld_tent_nomad')) {
-    const srcKeys = ['#eb7e36', '#bd472b', '#ffcf54'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'nomad-saffron',
-          label: 'Saffron Ember',
-          className: 'nomad-saffron',
-          previewHex: '#eb7e36',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'nomad-oasis',
-          label: 'Oasis Teal',
-          className: 'nomad-oasis',
-          previewHex: '#3b94ab',
-          overrides: mk(['#4eb5cf', '#286f85', '#7be0f5']),
-        },
-        {
-          id: 'nomad-ranger',
-          label: 'Emerald Banner',
-          className: 'nomad-ranger',
-          previewHex: '#448052',
-          overrides: mk(['#60ad70', '#31613c', '#ffd65e']),
-        },
-      ];
-    }
-  }
-
   if (assetName.startsWith('crop_wheat')) {
     const srcKeys = ['#9e6d1c', '#cfa02d', '#f2cf4e', '#fff2a6'];
     if (srcKeys.some((h) => varsByHex.has(h))) {
@@ -1111,7 +746,10 @@ function buildCategoryVariations(
     }
   }
 
-  if (assetName.startsWith('res_wood')) {
+  if (
+    assetName.startsWith('res_wood') ||
+    assetName.startsWith('terrain_wood_stairs')
+  ) {
     const srcKeys = ['#4f311f', '#734a30', '#996745', '#cca06c', '#edd09d'];
     if (srcKeys.some((h) => varsByHex.has(h))) {
       const mk = (target: string[]) => {
@@ -1185,87 +823,12 @@ function buildCategoryVariations(
     }
   }
 
-  if (assetName.startsWith('food_cooked')) {
-    const srcKeys = ['#8f5424', '#cf863c', '#f2b663'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'bake-golden',
-          label: 'Golden Bake',
-          className: 'bake-golden',
-          previewHex: '#cf863c',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'bake-rye',
-          label: 'Dark Rye',
-          className: 'bake-rye',
-          previewHex: '#6e4226',
-          overrides: mk(['#4a2a16', '#6e4226', '#9c663b']),
-        },
-        {
-          id: 'bake-brioche',
-          label: 'Honey Brioche',
-          className: 'bake-brioche',
-          previewHex: '#ebae4b',
-          overrides: mk(['#a86e1e', '#ebae4b', '#ffd878']),
-        },
-      ];
-    }
-  }
-
-  if (assetName.startsWith('food_fruits')) {
-    const srcKeys = ['#4ea83e', '#2c6b26'];
-    if (srcKeys.some((h) => varsByHex.has(h))) {
-      const mk = (target: string[]) => {
-        const out: Record<string, string> = {};
-        srcKeys.forEach((h, i) => {
-          const vn = varsByHex.get(h);
-          if (vn) out[vn] = target[i];
-        });
-        return out;
-      };
-      return [
-        {
-          id: 'fruit-fresh',
-          label: 'Fresh Orchard',
-          className: 'fruit-fresh',
-          previewHex: '#4ea83e',
-          overrides: mk(srcKeys),
-        },
-        {
-          id: 'fruit-autumn',
-          label: 'Autumn Harvest',
-          className: 'fruit-autumn',
-          previewHex: '#c48f2b',
-          overrides: mk(['#c48f2b', '#875718']),
-        },
-        {
-          id: 'fruit-frost',
-          label: 'Frost Glazed',
-          className: 'fruit-frost',
-          previewHex: '#5ab8a8',
-          overrides: mk(['#5ab8a8', '#337570']),
-        },
-      ];
-    }
-  }
-
   return [];
 }
 
 export function canvasToSvg(
   canvas: HTMLCanvasElement,
-  assetName: string,
-  humanContext?: { archetype: HumanArchetype; appearance: HumanAppearance }
+  assetName: string
 ): SvgExportResult {
   const rects = extractMergedRects(canvas);
 
@@ -1275,12 +838,14 @@ export function canvasToSvg(
     assetName.startsWith('veg_flowers_') ||
     assetName.startsWith('veg_groundcover_') ||
     assetName.startsWith('animal_pig_') ||
+    assetName.startsWith('animal_chicken_chick_') ||
     assetName.startsWith('animal_sheep_') ||
     assetName.startsWith('animal_robin_') ||
     assetName.startsWith('animal_songbird_') ||
     assetName.startsWith('animal_bunny_') ||
     assetName.startsWith('animal_deer_stag_') ||
     assetName.startsWith('animal_deer_doe_') ||
+    assetName.startsWith('animal_deer_fawn_') ||
     assetName.startsWith('animal_duck_mallard_') ||
     assetName.startsWith('animal_duck_white_') ||
     assetName.startsWith('animal_wolf_gray_') ||
@@ -1297,21 +862,23 @@ export function canvasToSvg(
     assetName.startsWith('animal_fox_red_') ||
     assetName.startsWith('animal_fox_fennec_') ||
     assetName.startsWith('animal_butterfly_') ||
-    assetName.startsWith('food_forage_');
+    assetName.startsWith('animal_eggs_') ||
+    assetName.startsWith('food_forage_') ||
+    assetName.startsWith('human_boy_') ||
+    assetName.startsWith('human_girl_') ||
+    assetName.startsWith('human_elder_') ||
+    assetName.startsWith('stockpile_') ||
+    assetName.startsWith('item_') ||
+    assetName.startsWith('prop_') ||
+    assetName.startsWith('shelter_') ||
+    assetName.startsWith('house_') ||
+    assetName.startsWith('fence_') ||
+    assetName.startsWith('campfire_') ||
+    assetName.startsWith('terrain_tilled_') ||
+    assetName.startsWith('terrain_edges_tilled_') ||
+    assetName.startsWith('terrain_path_');
 
   const hexToVar = new Map<string, { name: string; label: string }>();
-  let predefinedVariations: SvgVariationPreset[] = [];
-
-  if (humanContext) {
-    const humanMap = buildHumanSemanticMap(
-      humanContext.appearance,
-      humanContext.archetype
-    );
-    for (const [h, info] of humanMap.hexToVar.entries()) {
-      hexToVar.set(h.toLowerCase(), info);
-    }
-    predefinedVariations = humanMap.variations;
-  }
 
   // Register every unique hex in order of appearance
   const variables: SvgPaletteVar[] = [];
@@ -1363,9 +930,7 @@ export function canvasToSvg(
 
   const variations = useExplicitFills
     ? []
-    : predefinedVariations.length > 0
-      ? predefinedVariations
-      : buildCategoryVariations(assetName, variables);
+    : buildCategoryVariations(assetName, variables);
 
   // Build CSS <style> block containing :root defaults + embedded variation classes
   const rootLines = variables
@@ -1400,10 +965,13 @@ export function canvasToSvg(
       const opacityAttr =
         grp.alpha < 1 ? ` fill-opacity="${grp.alpha}"` : '';
       const fillAttr = useExplicitFills ? grp.hex : `var(${grp.varName})`;
+      const rectFillAttr = useExplicitFills
+        ? ` fill="${grp.hex}"${opacityAttr}`
+        : '';
       const rectNodes = grp.rects
         .map(
           (rc) =>
-            `    <rect x="${rc.x}" y="${rc.y}" width="${rc.w}" height="${rc.h}"/>`
+            `    <rect x="${rc.x}" y="${rc.y}" width="${rc.w}" height="${rc.h}"${rectFillAttr}/>`
         )
         .join('\n');
       return `  <g fill="${fillAttr}"${opacityAttr}>\n${rectNodes}\n  </g>`;

@@ -1,11 +1,42 @@
 import { CellDrawFn, PixelGrid, RGBA, hex, mulberry32 } from './core';
+import {
+  ANIMAL_EGGS_ITEMS,
+  BEAR_BLACK_CUB_ITEMS,
+  BEAR_BROWN_CUB_ITEMS,
+  BEAR_POLAR_CUB_ITEMS,
+  BUNNY_MEADOW_KIT_ITEMS,
+  BUNNY_SAND_KIT_ITEMS,
+  BUNNY_SNOW_KIT_ITEMS,
+  CALF_ITEMS,
+  CAMEL_ARABIAN_CALF_ITEMS,
+  CAMEL_BACTRIAN_CALF_ITEMS,
+  CHICK_ITEMS,
+  DUCK_MALLARD_DUCKLING_ITEMS,
+  DUCK_WHITE_DUCKLING_ITEMS,
+  FAWN_ITEMS,
+  FOX_FENNEC_KIT_ITEMS,
+  FOX_RED_KIT_ITEMS,
+  FOX_SNOW_KIT_ITEMS,
+  GAZELLE_CALF_ITEMS,
+  LAMB_ITEMS,
+  LION_CUB_ITEMS,
+  PENGUIN_CHICK_ITEMS,
+  PIGLET_ITEMS,
+  ROBIN_FLEDGLING_ITEMS,
+  SCORPION_NYMPH_ITEMS,
+  SONGBIRD_FLEDGLING_ITEMS,
+  WOLF_PUP_ITEMS,
+} from './juveniles';
 
 export interface SpriteAssetDef {
   name: string;
   label: string;
   cellW: number;
   cellH: number;
+  cols?: number;
+  rows?: number;
   animated: boolean;
+  singleSprite?: boolean;
   fn: CellDrawFn;
   frameLabels?: string[];
   frameRowLabels?: string[];
@@ -159,6 +190,36 @@ const PAL = {
     barkHi: hex('#996f4a'),
     feverBark: hex('#a68742'),
     feverBarkDark: hex('#755b26'),
+  },
+  desertTree: {
+    outline: hex('#241e14'),
+    dark: hex('#42593a'),
+    mid: hex('#5f7d52'),
+    lit: hex('#85a672'),
+    hi: hex('#add192'),
+    barkDark: hex('#4a3525'),
+    bark: hex('#6b4f39'),
+    barkHi: hex('#8f6d52'),
+    flower: hex('#f09d38'),
+    flowerHi: hex('#ffe075'),
+    frondDark: hex('#2f5732'),
+    frondMid: hex('#497a44'),
+    frondLit: hex('#6c9e59'),
+    frondHi: hex('#91bf70'),
+    dateDark: hex('#a65e1c'),
+    dateLit: hex('#eb9e34'),
+    palmBarkDark: hex('#4d3421'),
+    palmBark: hex('#704d33'),
+    palmBarkHi: hex('#966b49'),
+    joshuaBarkDark: hex('#4f3e2d'),
+    joshuaBark: hex('#755e46'),
+    joshuaBarkHi: hex('#9c8265'),
+    yuccaDark: hex('#28574c'),
+    yuccaMid: hex('#3f7d6b'),
+    yuccaLit: hex('#64ad94'),
+    yuccaHi: hex('#91d6b8'),
+    bloom: hex('#f2e6bd'),
+    bloomGold: hex('#ffd452'),
   },
   desertVeg: {
     outline: hex('#162417'),
@@ -533,7 +594,7 @@ function addSoftPatches(g: PixelGrid, colA: RGBA, colB: RGBA, seed: number) {
   }
 }
 
-export type BiomeId = 'plains' | 'savanna' | 'desert' | 'snow';
+export type BiomeId = 'plains' | 'savanna' | 'desert' | 'beach' | 'snow' | 'mountain';
 export type ElevationTier = 'low' | 'normal' | 'high';
 
 export interface TerrainHexPalette {
@@ -657,6 +718,41 @@ export const TERRAIN_ELEVATION_HEX_PRESETS: Record<
       earthDark: '#5e3c14',
     },
   },
+  beach: {
+    low: {
+      base: '#faf0d7',
+      sub: '#f0e3c2',
+      litPatch: '#fff7e6',
+      dark: '#dccaa2',
+      lit: '#fffcf2',
+      lipDeep: '#bfa97e',
+      earthLit: '#e6d1a8',
+      earthMid: '#c4ab7e',
+      earthDark: '#917850',
+    },
+    normal: {
+      base: '#f2e4c2',
+      sub: '#e6d4ad',
+      litPatch: '#f8ecd0',
+      dark: '#cbb588',
+      lit: '#fcf4df',
+      lipDeep: '#ab9364',
+      earthLit: '#d6be90',
+      earthMid: '#b09568',
+      earthDark: '#7d633d',
+    },
+    high: {
+      base: '#decba0',
+      sub: '#d1bb8c',
+      litPatch: '#e8d6af',
+      dark: '#b59c6b',
+      lit: '#efe1bf',
+      lipDeep: '#91794b',
+      earthLit: '#bda274',
+      earthMid: '#947a4f',
+      earthDark: '#634e2e',
+    },
+  },
   snow: {
     low: {
       base: '#edf6ff',
@@ -692,6 +788,41 @@ export const TERRAIN_ELEVATION_HEX_PRESETS: Record<
       earthDark: '#2e2a28',
     },
   },
+  mountain: {
+    low: {
+      base: '#707680',
+      sub: '#646a73',
+      litPatch: '#7d848f',
+      dark: '#4e535c',
+      lit: '#8f97a3',
+      lipDeep: '#3b3f47',
+      earthLit: '#5b6069',
+      earthMid: '#454952',
+      earthDark: '#2e3138',
+    },
+    normal: {
+      base: '#5e646e',
+      sub: '#525861',
+      litPatch: '#6b727d',
+      dark: '#3d424a',
+      lit: '#7d8591',
+      lipDeep: '#2b2e35',
+      earthLit: '#4b5059',
+      earthMid: '#373b42',
+      earthDark: '#24272c',
+    },
+    high: {
+      base: '#4a4f57',
+      sub: '#3f444c',
+      litPatch: '#555b64',
+      dark: '#2f333a',
+      lit: '#666d78',
+      lipDeep: '#202328',
+      earthLit: '#3c4047',
+      earthMid: '#2a2d33',
+      earthDark: '#1a1c20',
+    },
+  },
 };
 
 function getGroundCorePalette(biome: BiomeId, elevation: ElevationTier = 'normal') {
@@ -702,10 +833,13 @@ function getGroundCorePalette(biome: BiomeId, elevation: ElevationTier = 'normal
     litPatch: hex(src.litPatch),
     dark: hex(src.dark),
     lit: hex(src.lit),
+    lipDeep: hex(src.lipDeep),
   };
 }
 
 type GroundCorePal = ReturnType<typeof getGroundCorePalette>;
+
+const MOUNTAIN_MOSS = hex('#4d6142');
 
 function paintBiomeBase(
   g: PixelGrid,
@@ -715,8 +849,31 @@ function paintBiomeBase(
 ) {
   const p = getGroundCorePalette(biome, elevation);
   g.fill(p.base);
-  const biomeSalt = biome === 'plains' ? 11 : biome === 'savanna' ? 23 : biome === 'desert' ? 37 : 53;
+  const biomeSaltMap: Record<BiomeId, number> = {
+    plains: 11,
+    savanna: 23,
+    desert: 37,
+    beach: 41,
+    snow: 53,
+    mountain: 67,
+  };
+  const biomeSalt = biomeSaltMap[biome];
   addSoftPatches(g, p.sub, p.litPatch, 1000 + idx * 73 + biomeSalt * 19);
+
+  if (biome === 'mountain') {
+    const rng = mulberry32(2100 + idx * 97);
+    // Craggy fractured stone speckles & rare highland moss flecks
+    for (let i = 0; i < 6; i++) {
+      const rx = 1 + Math.floor(rng() * 13);
+      const ry = 1 + Math.floor(rng() * 13);
+      g.set(rx, ry, i % 3 === 0 ? p.litPatch : p.dark);
+    }
+    if (idx % 3 === 1) {
+      const mx = 2 + Math.floor(rng() * 11);
+      const my = 2 + Math.floor(rng() * 11);
+      g.set(mx, my, MOUNTAIN_MOSS);
+    }
+  }
 }
 
 function drawGroundSlopeShadow(
@@ -736,6 +893,146 @@ function drawGroundSlopeShadow(
     if (!isEnd) {
       g.set(x, y + 1, p.sub);
     }
+  }
+}
+
+function paintRockLedgeStep(
+  g: PixelGrid,
+  x0: number,
+  y0: number,
+  len: number,
+  p: GroundCorePal,
+  riserH: 1 | 2 = 2
+) {
+  // High-elevation stepped rock shelf: sunlit rim -> shaded cliff riser -> deep fissure undercut
+  for (let i = 0; i < len; i++) {
+    const x = x0 + i;
+    const stepDy = i === len - 1 && len >= 5 ? -1 : 0;
+    const y = y0 + stepDy;
+    const isEnd = i === 0 || i === len - 1;
+    g.set(x, y, isEnd ? p.litPatch : p.lit);
+    g.set(x, y + 1, isEnd ? p.sub : p.dark);
+    if (riserH === 2 && !isEnd) {
+      g.set(x, y + 2, i % 2 === 1 ? p.lipDeep : p.dark);
+    }
+  }
+}
+
+function paintMountainGroundElevation(
+  g: PixelGrid,
+  p: GroundCorePal,
+  variant: number
+) {
+  // High-elevation stepped stone strata, shadowed cliff slopes & raised rock shelves
+  switch (variant % 16) {
+    case 0:
+      paintRockLedgeStep(g, 3, 5, 5, p, 1);
+      paintRockLedgeStep(g, 8, 10, 5, p, 2);
+      break;
+    case 1:
+      // Left-facing shadowed slope facet + stepped horizontal cliff cracks
+      for (let y = 3; y <= 12; y++) {
+        const w = y < 7 ? 5 : 6;
+        for (let x = 2; x < 2 + w; x++) {
+          g.set(x, y, x === 2 + w - 1 ? p.sub : p.dark);
+        }
+      }
+      paintRockLedgeStep(g, 4, 5, 5, p, 2);
+      paintRockLedgeStep(g, 3, 10, 6, p, 2);
+      break;
+    case 2:
+      // Prominent raised terraced outcrop
+      paintRockLedgeStep(g, 4, 4, 7, p, 2);
+      paintRockLedgeStep(g, 6, 9, 6, p, 2);
+      g.set(5, 3, p.lit);
+      g.set(6, 3, p.lit);
+      break;
+    case 3:
+      // Dual-tier rocky crest & boulder hump
+      paintRockLedgeStep(g, 3, 4, 6, p, 2);
+      g.set(9, 10, p.lit);
+      g.set(10, 10, p.lit);
+      g.set(9, 11, p.dark);
+      g.set(10, 11, p.dark);
+      g.set(11, 11, p.dark);
+      g.set(9, 12, p.lipDeep);
+      g.set(10, 12, p.lipDeep);
+      break;
+    case 4:
+      paintRockLedgeStep(g, 6, 4, 6, p, 2);
+      paintRockLedgeStep(g, 3, 11, 5, p, 1);
+      break;
+    case 5:
+      // West-shadowed ridge band with crisp strata crevices
+      for (let y = 2; y <= 13; y++) {
+        for (let x = 2; x <= 6; x++) {
+          g.set(x, y, x === 6 ? p.sub : p.dark);
+        }
+      }
+      g.set(3, 5, p.lipDeep);
+      g.set(4, 5, p.lipDeep);
+      g.set(5, 5, p.lipDeep);
+      paintRockLedgeStep(g, 7, 8, 6, p, 2);
+      break;
+    case 6:
+      paintRockLedgeStep(g, 4, 6, 8, p, 2);
+      paintRockLedgeStep(g, 8, 11, 5, p, 1);
+      break;
+    case 7:
+      // Stepped stair-like rock plateau facets
+      paintRockLedgeStep(g, 3, 4, 5, p, 2);
+      paintRockLedgeStep(g, 7, 7, 5, p, 2);
+      paintRockLedgeStep(g, 4, 11, 6, p, 2);
+      break;
+    case 8:
+      paintRockLedgeStep(g, 5, 5, 6, p, 1);
+      paintRockLedgeStep(g, 4, 10, 7, p, 2);
+      break;
+    case 9:
+      for (let y = 3; y <= 11; y++) {
+        for (let x = 8; x <= 13; x++) {
+          g.set(x, y, x === 8 ? p.litPatch : p.sub);
+        }
+      }
+      paintRockLedgeStep(g, 3, 6, 6, p, 2);
+      paintRockLedgeStep(g, 7, 11, 6, p, 2);
+      break;
+    case 10:
+      paintRockLedgeStep(g, 3, 8, 8, p, 2);
+      paintRockLedgeStep(g, 6, 4, 5, p, 1);
+      break;
+    case 11:
+      paintRockLedgeStep(g, 4, 4, 5, p, 2);
+      paintRockLedgeStep(g, 8, 9, 5, p, 2);
+      g.set(4, 11, p.lit);
+      g.set(5, 11, p.dark);
+      g.set(4, 12, p.lipDeep);
+      g.set(5, 12, p.lipDeep);
+      break;
+    case 12:
+      paintRockLedgeStep(g, 6, 6, 6, p, 2);
+      paintRockLedgeStep(g, 3, 11, 5, p, 1);
+      break;
+    case 13:
+      for (let y = 2; y <= 13; y++) {
+        for (let x = 2; x <= 5; x++) {
+          g.set(x, y, p.dark);
+        }
+      }
+      paintRockLedgeStep(g, 3, 4, 6, p, 2);
+      paintRockLedgeStep(g, 6, 10, 6, p, 2);
+      break;
+    case 14:
+      paintRockLedgeStep(g, 4, 5, 7, p, 2);
+      paintRockLedgeStep(g, 5, 10, 6, p, 2);
+      break;
+    case 15:
+      paintRockLedgeStep(g, 3, 4, 6, p, 1);
+      paintRockLedgeStep(g, 7, 7, 6, p, 2);
+      paintRockLedgeStep(g, 4, 11, 7, p, 2);
+      break;
+    default:
+      break;
   }
 }
 
@@ -775,7 +1072,11 @@ function drawBiomeGroundVariant(
   const v = idx % 16;
   paintBiomeBase(g, biome, v, elevation);
   const p = getGroundCorePalette(biome, elevation);
-  paintGroundElevationShadows(g, p, v);
+  if (biome === 'mountain') {
+    paintMountainGroundElevation(g, p, v);
+  } else {
+    paintGroundElevationShadows(g, p, v);
+  }
   return g.toCanvas();
 }
 
@@ -805,7 +1106,7 @@ export const ROUNDED_EDGE_ROW_SUMMARY: string[] = [
   '12–15 Edges: N, S, W, E',
 ];
 
-const ROUNDED_EDGE_CONNECTIONS: Array<{
+export const ROUNDED_EDGE_CONNECTIONS: Array<{
   n?: boolean;
   e?: boolean;
   s?: boolean;
@@ -829,7 +1130,7 @@ const ROUNDED_EDGE_CONNECTIONS: Array<{
   { n: true, s: true, w: true }, // 15 East Edge
 ];
 
-function inRoundedGroundField(
+export function inRoundedGroundField(
   conn: { n?: boolean; e?: boolean; s?: boolean; w?: boolean },
   x: number,
   y: number
@@ -883,11 +1184,28 @@ export function drawRoundedGroundEdgeTile(
     return [tex.data[k], tex.data[k + 1], tex.data[k + 2], tex.data[k + 3]];
   };
 
-  // Darker extended cast shadows when rendered over water (matching shoreline drop-off)
-  const castSouth1: RGBA = overWater ? [10, 18, 32, 168] : [12, 18, 10, 118];
-  const castSouth2: RGBA = overWater ? [10, 18, 32, 92] : [12, 18, 10, 44];
-  const castEast1: RGBA = overWater ? [10, 18, 32, 64] : [12, 18, 10, 32];
-  const castEast2: RGBA = overWater ? [10, 18, 32, 22] : [12, 18, 10, 10];
+  const isMountain = biome === 'mountain';
+  // Darker extended cast shadows when rendered over water or for high-elevation mountain cliffs
+  const castSouth1: RGBA = overWater
+    ? [10, 18, 32, 168]
+    : isMountain
+    ? [10, 12, 16, 152]
+    : [12, 18, 10, 118];
+  const castSouth2: RGBA = overWater
+    ? [10, 18, 32, 92]
+    : isMountain
+    ? [10, 12, 16, 68]
+    : [12, 18, 10, 44];
+  const castEast1: RGBA = overWater
+    ? [10, 18, 32, 64]
+    : isMountain
+    ? [10, 12, 16, 52]
+    : [12, 18, 10, 32];
+  const castEast2: RGBA = overWater
+    ? [10, 18, 32, 22]
+    : isMountain
+    ? [10, 12, 16, 20]
+    : [12, 18, 10, 10];
 
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
@@ -917,6 +1235,7 @@ export function drawRoundedGroundEdgeTile(
       const hasS1 = inRoundedGroundField(conn, x, y + 1);
       const hasS2 = inRoundedGroundField(conn, x, y + 2);
       const hasS3 = inRoundedGroundField(conn, x, y + 3);
+      const hasS4 = inRoundedGroundField(conn, x, y + 4);
       const hasN1 = inRoundedGroundField(conn, x, y - 1);
       const hasW1 = inRoundedGroundField(conn, x - 1, y);
       const hasE1 = inRoundedGroundField(conn, x + 1, y);
@@ -924,7 +1243,21 @@ export function drawRoundedGroundEdgeTile(
       const isCornerNW = !hasN1 && !hasW1;
       const isEastEdgeLine = !hasE1 && (hasN1 || x >= 13);
 
-      if (!hasS1 || !hasS2) {
+      if (isMountain) {
+        if (!hasS1) {
+          g.set(x, y, x % 3 === 1 ? p.lipDeep : p.dark);
+        } else if (!hasS2 || !hasS3) {
+          g.set(x, y, (x + y) % 4 === 1 ? p.lipDeep : p.dark);
+        } else if (!hasS4) {
+          g.set(x, y, x % 4 === 2 ? p.lit : p.sub);
+        } else if (isEastEdgeLine) {
+          g.set(x, y, y % 3 === 1 ? p.dark : p.sub);
+        } else if (!hasN1 || !hasW1) {
+          g.set(x, y, !hasE1 && !isCornerNW ? readTex(x, y) : p.lit);
+        } else {
+          g.set(x, y, readTex(x, y));
+        }
+      } else if (!hasS1 || !hasS2) {
         // Bold 2px dark south ledge drop
         g.set(x, y, p.dark);
       } else if (isEastEdgeLine) {
@@ -944,7 +1277,11 @@ export function drawRoundedGroundEdgeTile(
 
   // Subtle elevation shadow cue on full interior tile without height silhouettes
   if (idx === 7) {
-    drawGroundSlopeShadow(g, 6, 8, 4, p, 0);
+    if (isMountain) {
+      paintMountainGroundElevation(g, p, 7);
+    } else {
+      drawGroundSlopeShadow(g, 6, 8, 4, p, 0);
+    }
   }
 
   return g.toCanvas();
@@ -1233,9 +1570,23 @@ export function drawTerraceKitTile(
     return [tex.data[k], tex.data[k + 1], tex.data[k + 2], tex.data[k + 3]];
   };
 
-  const shadowMain: RGBA = overWater ? [10, 18, 32, 108] : [12, 18, 10, 42];
-  const shadowSoft: RGBA = overWater ? [10, 18, 32, 48] : [12, 18, 10, 16];
-  const softOuterRim: RGBA = [pal.lipDark[0], pal.lipDark[1], pal.lipDark[2], 140];
+  const isMountain = biome === 'mountain';
+  const shadowMain: RGBA = overWater
+    ? [10, 18, 32, 108]
+    : isMountain
+    ? [8, 10, 14, 128]
+    : [12, 18, 10, 42];
+  const shadowSoft: RGBA = overWater
+    ? [10, 18, 32, 48]
+    : isMountain
+    ? [8, 10, 14, 54]
+    : [12, 18, 10, 16];
+  const softOuterRim: RGBA = [
+    pal.lipDark[0],
+    pal.lipDark[1],
+    pal.lipDark[2],
+    isMountain ? 200 : 140,
+  ];
 
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
@@ -1248,17 +1599,17 @@ export function drawTerraceKitTile(
 
       if (p) {
         if (!pS) {
-          // Softened South-facing grass lip crest
+          // Softened South-facing crest (crisper sunlit granite lip for mountain)
           const breakLip = x % 5 === 2;
-          g.set(x, y, breakLip ? surfaceBase : surfaceHi);
+          g.set(x, y, breakLip ? surfaceBase : isMountain ? pal.lipLit : surfaceHi);
         } else if (!pN || !pW || (!pNW && idx === 8)) {
-          // Reduced North & West grass rim highlight
+          // North & West rim highlight
           const breakRim = (x + y) % 5 === 2;
-          g.set(x, y, breakRim ? surfaceBase : surfaceHi);
+          g.set(x, y, breakRim ? surfaceBase : isMountain ? pal.lipLit : surfaceHi);
         } else if (!pE) {
-          // Gentle shaded East grass bevel (no harsh outline)
+          // Shaded East bevel
           const breakEast = y % 5 === 2;
-          g.set(x, y, breakEast ? surfaceBase : surfaceAlt);
+          g.set(x, y, breakEast ? surfaceBase : isMountain ? pal.lipDark : surfaceAlt);
         } else {
           // Textured plateau top matching ground tiles seamlessly at boundaries
           g.set(x, y, readTex(x, y));
@@ -1282,7 +1633,37 @@ export function drawTerraceKitTile(
             !(idx === 6 && (x === 4 || x === 5)) &&
             (x === 3 || x === 7 || x === 11);
 
-          if (southDist === 1) {
+          if (isMountain) {
+            // Sheer craggy vertical rock cliff face with strata bands and vertical fissures
+            const isFissure = x % 4 === 1;
+            if (southDist === 1) {
+              g.set(x, y, isFissure ? pal.lipDark : surfaceAlt);
+            } else if (southDist === 2) {
+              g.set(x, y, isInnerCornerRecess || isFissure ? pal.earthDark : pal.earthMid);
+            } else if (southDist === 3) {
+              g.set(
+                x,
+                y,
+                isInnerCornerRecess ? pal.earthMid : isFissure ? pal.earthDark : pal.earthLit
+              );
+            } else if (southDist === 4) {
+              g.set(
+                x,
+                y,
+                isInnerCornerRecess || x % 5 === 4 ? pal.earthDark : pal.earthMid
+              );
+            } else if (southDist === 5) {
+              g.set(x, y, x % 3 === 0 || isFissure ? pal.earthDark : pal.lipDeep);
+            } else if (southDist === 6) {
+              if (idx === 10 && x === 3) {
+                g.set(x, y, softOuterRim);
+              } else if (idx === 11 && x === 12) {
+                g.set(x, y, pal.lipDark);
+              } else {
+                g.set(x, y, shadowMain);
+              }
+            }
+          } else if (southDist === 1) {
             // Soft grass overhang lip directly under plateau crest
             g.set(x, y, x % 4 === 1 ? pal.lipDark : surfaceAlt);
           } else if (southDist === 2) {
@@ -1362,6 +1743,820 @@ export function drawBiomeGroundTile(
   return drawBiomeGroundVariant(biome, idx, elevation);
 }
 
+// =============================================================================
+// TILLED GROUND TILES FOR CROPS (16x16 Seamless Rows & Rounded-Edge 4x4 Plot Kit)
+// Uses Kinfield soil/dirt tones (#4a3121 .. #8f6041) matching crop soil beds
+// =============================================================================
+
+export const TILLED_SOIL_PAL = {
+  furrowDark: hex('#4a3121'),
+  furrowMid: hex('#5c3d29'),
+  base: hex('#6b4831'),
+  sub: hex('#61412b'),
+  ridgeLit: hex('#7d563c'),
+  ridgeHi: hex('#8f6041'),
+};
+
+function paintTilledSoilBase(g: PixelGrid, seedIdx: number, offsetX = 0, offsetY = 0): void {
+  const s = TILLED_SOIL_PAL;
+  const rng = mulberry32(4100 + seedIdx * 97);
+
+  // 4 horizontal plowed furrow rows per 16x16 tile (seamless top/bottom & left/right edges)
+  for (let y = 0; y < 16; y++) {
+    const ry = y % 4;
+    for (let x = 0; x < 16; x++) {
+      let col = s.base;
+      if (ry === 0) {
+        // Sunlit tilled ridge crest
+        col = s.ridgeLit;
+      } else if (ry === 1) {
+        // Upper loam slope
+        col = s.base;
+      } else if (ry === 2) {
+        // Shaded lower slope
+        col = s.furrowMid;
+      } else {
+        // Crisp furrow trench
+        col = s.furrowDark;
+      }
+      g.set(offsetX + x, offsetY + y, col);
+    }
+  }
+
+  // Subtle deterministic organic soil clods & damp loam variation kept away from seam edges (x=1..14)
+  for (let i = 0; i < 8; i++) {
+    const cx = 1 + Math.floor(rng() * 14);
+    const rowIdx = Math.floor(rng() * 4);
+    const ry = rowIdx * 4;
+    if (i % 3 === 0) {
+      g.set(offsetX + cx, offsetY + ry, s.ridgeHi);
+    } else if (i % 3 === 1) {
+      g.set(offsetX + cx, offsetY + ry + 1, s.sub);
+      if (rng() > 0.45 && cx < 14) g.set(offsetX + cx + 1, offsetY + ry + 1, s.sub);
+    } else {
+      g.set(offsetX + cx, offsetY + ry + 2, s.base);
+      if (rng() > 0.5) g.set(offsetX + cx, offsetY + ry + 3, s.furrowMid);
+    }
+  }
+}
+
+export function drawTilledSoilTile(idx: number): HTMLCanvasElement {
+  const g = new PixelGrid(16, 16);
+  paintTilledSoilBase(g, idx % 16);
+  return g.toCanvas();
+}
+
+export function drawRoundedTilledEdgeTile(idx: number): HTMLCanvasElement {
+  const g = new PixelGrid(16, 16);
+  const s = TILLED_SOIL_PAL;
+  const conn = ROUNDED_EDGE_CONNECTIONS[idx] ?? {};
+
+  const tex = new PixelGrid(16, 16);
+  paintTilledSoilBase(tex, idx % 16);
+  const readTex = (x: number, y: number): RGBA => {
+    const k = (y * 16 + x) * 4;
+    return [tex.data[k], tex.data[k + 1], tex.data[k + 2], tex.data[k + 3]];
+  };
+
+  // Match ground rounded-edge subtle cast shadows over terrain underneath
+  const castSouth1: RGBA = [14, 12, 10, 105];
+  const castSouth2: RGBA = [14, 12, 10, 38];
+  const castEast1: RGBA = [14, 12, 10, 28];
+
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (!inRoundedGroundField(conn, x, y)) {
+        const above1 = inRoundedGroundField(conn, x, y - 1);
+        const above2 = inRoundedGroundField(conn, x, y - 2);
+        const left1 = inRoundedGroundField(conn, x - 1, y);
+        if (above1) {
+          g.set(x, y, castSouth1);
+        } else if (above2) {
+          g.set(x, y, castSouth2);
+        } else if (left1) {
+          g.set(x, y, castEast1);
+        }
+        continue;
+      }
+
+      const hasN1 = inRoundedGroundField(conn, x, y - 1);
+      const hasS1 = inRoundedGroundField(conn, x, y + 1);
+      const hasS2 = inRoundedGroundField(conn, x, y + 2);
+      const hasW1 = inRoundedGroundField(conn, x - 1, y);
+      const hasE1 = inRoundedGroundField(conn, x + 1, y);
+
+      if (!hasS1) {
+        // Raised south soil bed lip
+        g.set(x, y, s.furrowDark);
+      } else if (!hasS2) {
+        g.set(x, y, s.furrowMid);
+      } else if (!hasN1 || !hasW1) {
+        // Top/west lit turned-earth rim
+        g.set(x, y, !hasE1 && hasN1 ? readTex(x, y) : s.ridgeLit);
+      } else if (!hasE1) {
+        g.set(x, y, s.furrowMid);
+      } else {
+        g.set(x, y, readTex(x, y));
+      }
+    }
+  }
+
+  return g.toCanvas();
+}
+
+// =============================================================================
+// SETTLEMENT PATH TILES (Plains, Savanna, Tundra — 16x16 4x4 Autotile Kits)
+// Connects houses, shelters, campfires, and farms across village footprints.
+// =============================================================================
+
+export type PathBiomeId = 'plains' | 'savanna' | 'tundra';
+
+export const PATH_FRAME_LABELS: string[] = [
+  '00 Isolated Pad',
+  '01 North End (Connect S)',
+  '02 South End (Connect N)',
+  '03 West End (Connect E)',
+  '04 East End (Connect W)',
+  '05 Straight Horizontal (W+E)',
+  '06 Straight Vertical (N+S)',
+  '07 4-Way Crossroads (N+E+S+W)',
+  '08 Corner NW (S+E)',
+  '09 Corner NE (S+W)',
+  '10 Corner SW (N+E)',
+  '11 Corner SE (N+W)',
+  '12 T-Junction S+E+W',
+  '13 T-Junction N+E+W',
+  '14 T-Junction N+S+E',
+  '15 T-Junction N+S+W',
+];
+
+export const PATH_ROW_SUMMARY: string[] = [
+  '00–03 Ends: Pad, N, S, W',
+  '04–07 Roads: E, H, V, +',
+  '08–11 Bends: NW, NE, SW, SE',
+  '12–15 T-Junc: S, N, E, W',
+];
+
+const PATH_BIOME_PALS: Record<
+  PathBiomeId,
+  {
+    treadLit: RGBA;
+    treadMid: RGBA;
+    treadSub: RGBA;
+    borderDark: RGBA;
+    stoneLit: RGBA;
+    stoneMid: RGBA;
+    stoneDark: RGBA;
+    feather: RGBA;
+  }
+> = {
+  plains: {
+    treadLit: hex('#a87854'),
+    treadMid: hex('#8f6041'),
+    treadSub: hex('#7a5034'),
+    borderDark: hex('#5c3b24'),
+    stoneLit: hex('#b4bfd4'),
+    stoneMid: hex('#8994ad'),
+    stoneDark: hex('#5b6478'),
+    feather: [48, 72, 26, 92],
+  },
+  savanna: {
+    treadLit: hex('#cf9559'),
+    treadMid: hex('#b57a43'),
+    treadSub: hex('#996333'),
+    borderDark: hex('#6e441f'),
+    stoneLit: hex('#ebd096'),
+    stoneMid: hex('#c7a569'),
+    stoneDark: hex('#8c6e3f'),
+    feather: [89, 82, 28, 86],
+  },
+  tundra: {
+    treadLit: hex('#9ea8ba'),
+    treadMid: hex('#7e889c'),
+    treadSub: hex('#636c80'),
+    borderDark: hex('#474e5e'),
+    stoneLit: hex('#c4cfe0'),
+    stoneMid: hex('#909cb3'),
+    stoneDark: hex('#535b6e'),
+    feather: [136, 174, 209, 128],
+  },
+};
+
+function inSettlementPathField(
+  conn: { n?: boolean; e?: boolean; s?: boolean; w?: boolean },
+  x: number,
+  y: number
+): boolean {
+  if (x < 0 || x > 15 || y < 0 || y > 15) return false;
+
+  // Cardinal arm extensions (12px wide: 2..13)
+  if (conn.n && x >= 2 && x <= 13 && y <= 2) return true;
+  if (conn.s && x >= 2 && x <= 13 && y >= 13) return true;
+  if (conn.w && y >= 2 && y <= 13 && x <= 2) return true;
+  if (conn.e && y >= 2 && y <= 13 && x >= 13) return true;
+
+  // 1px inner bevel fillets where perpendicular path arms meet cleanly
+  if (conn.n && conn.w && x === 1 && y === 1) return true;
+  if (conn.n && conn.e && x === 14 && y === 1) return true;
+  if (conn.s && conn.w && x === 1 && y === 14) return true;
+  if (conn.s && conn.e && x === 14 && y === 14) return true;
+
+  // Center path hub (2..13) with 4-2-1-1 rounded outer corners when unconnected
+  if (x < 2 || x > 13 || y < 2 || y > 13) return false;
+  if (!conn.n && !conn.w && x < 6 && y < 6 && (6 - x) ** 2 + (6 - y) ** 2 >= 17) return false;
+  if (!conn.n && !conn.e && x > 9 && y < 6 && (x - 9) ** 2 + (6 - y) ** 2 >= 17) return false;
+  if (!conn.s && !conn.w && x < 6 && y > 9 && (6 - x) ** 2 + (y - 9) ** 2 >= 17) return false;
+  if (!conn.s && !conn.e && x > 9 && y > 9 && (x - 9) ** 2 + (y - 9) ** 2 >= 17) return false;
+  return true;
+}
+
+export function drawSettlementPathTile(
+  biome: PathBiomeId,
+  idx: number
+): HTMLCanvasElement {
+  const g = new PixelGrid(16, 16);
+  const p = PATH_BIOME_PALS[biome];
+  const conn = ROUNDED_EDGE_CONNECTIONS[idx] ?? {};
+  const biomeSalt = biome === 'plains' ? 17 : biome === 'savanna' ? 43 : 71;
+  const rng = mulberry32(6200 + idx * 131 + biomeSalt * 29);
+
+  // 1. Base path silhouette, directional cross-section wear, and grass/snow contact feather
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (!inSettlementPathField(conn, x, y)) {
+        const adj4 =
+          inSettlementPathField(conn, x, y - 1) ||
+          inSettlementPathField(conn, x, y + 1) ||
+          inSettlementPathField(conn, x - 1, y) ||
+          inSettlementPathField(conn, x + 1, y);
+        if (adj4) {
+          g.set(x, y, p.feather);
+        }
+        continue;
+      }
+
+      const hasN = y === 0 ? Boolean(conn.n) : inSettlementPathField(conn, x, y - 1);
+      const hasS = y === 15 ? Boolean(conn.s) : inSettlementPathField(conn, x, y + 1);
+      const hasW = x === 0 ? Boolean(conn.w) : inSettlementPathField(conn, x - 1, y);
+      const hasE = x === 15 ? Boolean(conn.e) : inSettlementPathField(conn, x + 1, y);
+
+      if (!hasN || !hasW) {
+        // Recessed north/west edge rim
+        g.set(x, y, p.borderDark);
+      } else if (!hasS || !hasE) {
+        // Tundra uses darker crisp border against snow; Plains/Savanna use shaded tread lip
+        g.set(x, y, biome === 'tundra' ? p.borderDark : p.treadSub);
+      } else {
+        // Seamless longitudinal worn crown along center lanes (x=5..10 or y=5..10)
+        const inVertLane = (conn.n || conn.s) && x >= 5 && x <= 10;
+        const inHorizLane = (conn.w || conn.e) && y >= 5 && y <= 10;
+        const inCenterHub = x >= 5 && x <= 10 && y >= 5 && y <= 10;
+        if (inVertLane || inHorizLane || inCenterHub) {
+          // Periodic 4x4 micro-grain that wraps seamlessly across 16x16 tile borders
+          const xm = x % 4;
+          const ym = y % 4;
+          const grain = (xm === 1 && ym === 1) || (xm === 3 && ym === 2);
+          g.set(x, y, grain ? p.treadMid : p.treadLit);
+        } else {
+          const xm = x % 4;
+          const ym = y % 4;
+          const shoulderGrain = (xm === 0 && ym === 2) || (xm === 2 && ym === 0);
+          g.set(x, y, shoulderGrain ? p.treadSub : p.treadMid);
+        }
+      }
+    }
+  }
+
+  // 2. Interior-safe pebbles, cobbles, and flagstones (kept strictly inside x=3..12, y=3..12)
+  const canPlaceStoneAt = (
+    sx: number,
+    sy: number,
+    sw: number,
+    sh: number,
+    margin2 = false
+  ) => {
+    for (let dy = 0; dy < sh; dy++) {
+      for (let dx = 0; dx < sw; dx++) {
+        const px = sx + dx;
+        const py = sy + dy;
+        const minC = margin2 ? 4 : 3;
+        const maxC = margin2 ? 11 : 12;
+        if (px < minC || px > maxC || py < minC || py > maxC) return false;
+        if (!inSettlementPathField(conn, px, py)) return false;
+        // Keep away from immediate outer 1px rim
+        if (
+          !inSettlementPathField(conn, px, py - 1) ||
+          !inSettlementPathField(conn, px, py + 1) ||
+          !inSettlementPathField(conn, px - 1, py) ||
+          !inSettlementPathField(conn, px + 1, py)
+        ) {
+          return false;
+        }
+        if (
+          margin2 &&
+          (!inSettlementPathField(conn, px, py - 2) ||
+            !inSettlementPathField(conn, px, py + 2) ||
+            !inSettlementPathField(conn, px - 2, py) ||
+            !inSettlementPathField(conn, px + 2, py))
+        ) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  if (biome === 'tundra') {
+    // Packed gravel + flat frost-dusted flagstone pavers
+    const stoneCandidates: Array<[number, number, number, number]> = [
+      [4, 4, 3, 2],
+      [9, 4, 3, 2],
+      [6, 7, 4, 2],
+      [4, 10, 3, 2],
+      [9, 10, 3, 2],
+    ];
+    for (const [bx, by, bw, bh] of stoneCandidates) {
+      const ox = bx + (rng() > 0.65 ? 1 : 0);
+      const oy = by + (rng() > 0.7 ? -1 : 0);
+      if (!canPlaceStoneAt(ox, oy, bw, bh, false)) continue;
+      for (let dy = 0; dy < bh; dy++) {
+        for (let dx = 0; dx < bw; dx++) {
+          let col = p.stoneMid;
+          if (dy === 0 && dx < bw - 1) col = p.stoneLit;
+          else if (dy === bh - 1 && dx === bw - 1) col = p.stoneDark;
+          g.set(ox + dx, oy + dy, col);
+        }
+      }
+      // Subtle mortar shadow below flagstone
+      if (canPlaceStoneAt(ox, oy + bh, bw - 1, 1, false)) {
+        g.line(ox, oy + bh, ox + bw - 2, oy + bh, p.stoneDark);
+      }
+    }
+  } else {
+    // Plains river pebbles / Savanna sandstone stepping cobbles
+    const cobbleCount = biome === 'savanna' ? 4 : 3;
+    for (let i = 0; i < cobbleCount; i++) {
+      const cw = i === 0 && rng() > 0.35 ? 3 : 2;
+      const ch = 2;
+      const cx = 4 + Math.floor(rng() * (8 - cw));
+      const cy = 4 + Math.floor(rng() * (8 - ch));
+      if (!canPlaceStoneAt(cx, cy, cw, ch, true)) continue;
+      for (let dy = 0; dy < ch; dy++) {
+        for (let dx = 0; dx < cw; dx++) {
+          let col = p.stoneMid;
+          if (dy === 0 && dx === 0) col = p.stoneLit;
+          else if (dy === ch - 1 && dx === cw - 1) col = p.stoneDark;
+          g.set(cx + dx, cy + dy, col);
+        }
+      }
+    }
+    // Subtle packed-earth rut flecks inside interior
+    for (let i = 0; i < 6; i++) {
+      const fx = 4 + Math.floor(rng() * 8);
+      const fy = 4 + Math.floor(rng() * 8);
+      if (canPlaceStoneAt(fx, fy, 1, 1, true)) {
+        g.set(fx, fy, i % 2 === 0 ? p.treadSub : p.treadLit);
+      }
+    }
+  }
+
+  return g.toCanvas();
+}
+
+// =============================================================================
+// TOP-DOWN WOOD STAIRS FOR TERRACE & GROUND CONNECTIONS (16x16 · 4x4 Kit)
+// ~60° top-down front-oblique oak planks, vertical risers, handrails & posts.
+// Designed to bridge both Terrace Earth (4px cliff) & Rounded Edges (2px lip)
+// cleanly while aligning to 12px Settlement Paths (x=2..13 / y=2..13).
+// =============================================================================
+
+export const WOOD_STAIRS_FRAME_LABELS: string[] = [
+  '00 South Climb (S→N)',
+  '01 North Climb (N→S)',
+  '02 West Climb (W→E)',
+  '03 East Climb (E→W)',
+  '04 South Wide — Left Cap',
+  '05 South Wide — Center Span',
+  '06 South Wide — Right Cap',
+  '07 South Open (No Rails)',
+  '08 North Wide — Left Cap',
+  '09 North Wide — Center Span',
+  '10 North Wide — Right Cap',
+  '11 North Open (No Rails)',
+  '12 West Open (No Rails)',
+  '13 East Open (No Rails)',
+  '14 Wood Boardwalk (W–E)',
+  '15 Wood Boardwalk (N–S)',
+];
+
+export const WOOD_STAIRS_ROW_SUMMARY: string[] = [
+  '00–03 Single: S, N, W, E',
+  '04–07 South Wide & Open',
+  '08–11 North Wide & Open',
+  '12–15 W/E Open & Walks',
+];
+
+const WOOD_STAIR_PAL = {
+  outline: hex('#1f1510'),
+  riserShadow: hex('#3b2416'),
+  barkDark: hex('#4f311f'),
+  barkMid: hex('#734a30'),
+  barkLit: hex('#996745'),
+  plankDark: hex('#9e744b'),
+  plankMid: hex('#cca06c'),
+  plankLit: hex('#edd09d'),
+  shadowMain: [12, 18, 10, 96] as RGBA,
+  shadowSoft: [12, 18, 10, 48] as RGBA,
+};
+
+function drawSouthStairsVariant(
+  out: PixelGrid,
+  fg: PixelGrid,
+  xStart: number,
+  xEnd: number,
+  leftRail: boolean,
+  rightRail: boolean
+): void {
+  const c = WOOD_STAIR_PAL;
+  const treadX0 = leftRail ? xStart + 1 : xStart;
+  const treadX1 = rightRail ? xEnd - 1 : xEnd;
+
+  // 4 stepped 60° oak treads ascending South→North (y=2..13, 2px plank + 1px riser)
+  const stepTops = [2, 5, 8, 11];
+  stepTops.forEach((sy, sIdx) => {
+    for (let x = treadX0; x <= treadX1; x++) {
+      const plankSeam = (x + sIdx * 3) % 5 === 2;
+      const plankGrain = (x + sIdx * 2) % 4 === 1;
+      // Top bevel highlight + mid plank tread + front vertical riser face
+      fg.set(x, sy, plankSeam ? c.plankMid : c.plankLit);
+      fg.set(x, sy + 1, plankSeam ? c.plankDark : plankGrain ? c.plankLit : c.plankMid);
+      fg.set(x, sy + 2, sIdx === 3 ? c.riserShadow : c.barkDark);
+    }
+  });
+
+  // Left & Right 60° sloped handrails + top/bottom newel posts
+  const drawRail = (rx: number, isRight: boolean) => {
+    // Top newel post anchored on plateau (y=1..4)
+    fg.set(rx, 1, c.plankLit);
+    fg.set(rx, 2, isRight ? c.barkMid : c.barkLit);
+    fg.set(rx, 3, isRight ? c.barkDark : c.barkMid);
+    fg.set(rx, 4, c.barkMid);
+
+    // Sloped stringer beam bridging cliff face (y=5..10)
+    for (let y = 5; y <= 10; y++) {
+      const col = isRight
+        ? y % 3 === 1
+          ? c.barkDark
+          : c.barkMid
+        : y % 3 === 2
+        ? c.barkMid
+        : c.barkLit;
+      fg.set(rx, y, col);
+    }
+
+    // Bottom newel post grounded at cliff base (y=11..14)
+    fg.set(rx, 11, c.plankLit);
+    fg.set(rx, 12, isRight ? c.barkMid : c.barkLit);
+    fg.set(rx, 13, isRight ? c.barkDark : c.barkMid);
+    fg.set(rx, 14, c.barkDark);
+  };
+
+  if (leftRail) drawRail(xStart, false);
+  if (rightRail) drawRail(xEnd, true);
+
+  // Ground-contact shadow below bottom riser & cast shadow to the East
+  const shX0 = Math.max(0, treadX0);
+  const shX1 = Math.min(15, treadX1);
+  for (let x = shX0; x <= shX1; x++) {
+    out.set(x, 14, c.shadowMain);
+    out.set(x, 15, c.shadowSoft);
+  }
+  if (rightRail && xEnd + 2 <= 15) {
+    for (let y = 3; y <= 14; y++) {
+      out.set(xEnd + 2, y, c.shadowSoft);
+    }
+  }
+}
+
+function drawNorthStairsVariant(
+  out: PixelGrid,
+  fg: PixelGrid,
+  xStart: number,
+  xEnd: number,
+  leftRail: boolean,
+  rightRail: boolean
+): void {
+  const c = WOOD_STAIR_PAL;
+  const treadX0 = leftRail ? xStart + 1 : xStart;
+  const treadX1 = rightRail ? xEnd - 1 : xEnd;
+
+  // Climbing North→South onto plateau (low at top y=2, high at bottom y=13):
+  // Risers face away from camera, so treads step brighter/forward toward plateau lip.
+  const stepTops = [2, 5, 8, 11];
+  stepTops.forEach((sy, sIdx) => {
+    for (let x = treadX0; x <= treadX1; x++) {
+      const plankSeam = (x + sIdx * 3) % 5 === 2;
+      const isLowest = sIdx === 0;
+      const isHighest = sIdx === 3;
+      fg.set(x, sy, isLowest ? c.plankDark : plankSeam ? c.plankDark : c.plankMid);
+      fg.set(
+        x,
+        sy + 1,
+        isHighest ? c.plankLit : plankSeam ? c.plankMid : isLowest ? c.plankMid : c.plankLit
+      );
+      fg.set(x, sy + 2, isHighest ? c.plankDark : c.barkDark);
+    }
+  });
+
+  const drawRail = (rx: number, isRight: boolean) => {
+    // Tall lower-ground North entry post rising vertically from y=5 up to y=1
+    fg.set(rx, 1, c.plankLit);
+    fg.set(rx, 2, isRight ? c.barkMid : c.barkLit);
+    fg.set(rx, 3, isRight ? c.barkDark : c.barkMid);
+    fg.set(rx, 4, isRight ? c.barkDark : c.barkMid);
+    fg.set(rx, 5, c.barkLit);
+
+    // Rising handrail up to plateau landing
+    for (let y = 6; y <= 10; y++) {
+      fg.set(rx, y, isRight ? c.barkMid : c.barkLit);
+    }
+
+    // Plateau landing post (y=11..13)
+    fg.set(rx, 11, c.plankLit);
+    fg.set(rx, 12, isRight ? c.barkMid : c.barkLit);
+    fg.set(rx, 13, c.barkDark);
+  };
+
+  if (leftRail) drawRail(xStart, false);
+  if (rightRail) drawRail(xEnd, true);
+
+  // Subtle North entry cast shadow & East drop shadow
+  for (let x = Math.max(0, treadX0); x <= Math.min(15, treadX1); x++) {
+    out.set(x, 1, c.shadowSoft);
+  }
+  if (rightRail && xEnd + 2 <= 15) {
+    for (let y = 2; y <= 13; y++) {
+      out.set(xEnd + 2, y, c.shadowSoft);
+    }
+  }
+}
+
+function drawWestStairsVariant(
+  out: PixelGrid,
+  fg: PixelGrid,
+  hasRails: boolean
+): void {
+  const c = WOOD_STAIR_PAL;
+  const stepXs = [2, 5, 8, 11];
+
+  if (hasRails) {
+    // Treads inside rails (y=4..10) climbing Left (x=2) → Right (x=13)
+    stepXs.forEach((sx, sIdx) => {
+      // Gently slope tread band upward 1px on upper East side for 60° incline feel
+      const yTop = sIdx >= 2 ? 3 : 4;
+      const yBot = sIdx >= 2 ? 9 : 10;
+      for (let y = yTop; y <= yBot; y++) {
+        const grain = (y + sIdx * 2) % 3 === 1;
+        fg.set(sx, y, sIdx === 0 ? c.riserShadow : c.barkDark);
+        fg.set(sx + 1, y, grain ? c.plankMid : c.plankLit);
+        fg.set(sx + 2, y, grain ? c.plankDark : c.plankMid);
+      }
+    });
+
+    // North handrail (angled gently up toward East)
+    fg.set(2, 2, c.plankLit);
+    fg.set(2, 3, c.barkMid);
+    fg.line(3, 3, 7, 3, c.barkLit);
+    fg.line(8, 2, 12, 2, c.barkLit);
+    fg.line(8, 3, 12, 3, c.barkDark);
+    fg.set(13, 1, c.plankLit);
+    fg.set(13, 2, c.barkMid);
+    fg.set(13, 3, c.barkDark);
+
+    // Front South handrail & exposed vertical stringer side face (60° oblique depth!)
+    // SW lower post (x=2..3, y=11..14)
+    fg.set(2, 11, c.plankLit);
+    fg.set(3, 11, c.plankLit);
+    fg.set(2, 12, c.barkMid);
+    fg.set(3, 12, c.barkDark);
+    fg.set(2, 13, c.barkDark);
+    fg.set(3, 13, c.riserShadow);
+    fg.set(2, 14, c.barkDark);
+    fg.set(3, 14, c.riserShadow);
+
+    // Sloped South stringer beam stepping up from y=11..13 down-left to y=10..13 up-right
+    for (let x = 4; x <= 7; x++) {
+      fg.set(x, 11, c.plankLit);
+      fg.set(x, 12, c.barkLit);
+      fg.set(x, 13, c.barkDark);
+    }
+    for (let x = 8; x <= 11; x++) {
+      fg.set(x, 10, c.plankLit);
+      fg.set(x, 11, c.barkLit);
+      fg.set(x, 12, c.barkMid);
+      fg.set(x, 13, c.barkDark);
+    }
+
+    // SE upper post on plateau (x=12..13, y=10..12)
+    fg.set(12, 10, c.plankLit);
+    fg.set(13, 10, c.plankLit);
+    fg.set(12, 11, c.barkMid);
+    fg.set(13, 11, c.barkDark);
+    fg.set(12, 12, c.barkDark);
+    fg.set(13, 12, c.riserShadow);
+
+    // Ground shadows under West entry & South stringer
+    for (let y = 4; y <= 14; y++) out.set(1, y, c.shadowSoft);
+    for (let x = 3; x <= 13; x++) out.set(x, 14, c.shadowMain);
+  } else {
+    // Open rail-free W→E steps (y=3..12, outline y=2..13 matching paths)
+    stepXs.forEach((sx, sIdx) => {
+      for (let y = 3; y <= 12; y++) {
+        const grain = (y + sIdx * 2) % 4 === 1;
+        fg.set(sx, y, sIdx === 0 ? c.riserShadow : c.barkDark);
+        fg.set(sx + 1, y, grain ? c.plankMid : c.plankLit);
+        fg.set(sx + 2, y, grain ? c.plankDark : c.plankMid);
+      }
+    });
+    for (let x = 2; x <= 13; x++) out.set(x, 14, c.shadowMain);
+  }
+}
+
+function drawEastStairsVariant(
+  out: PixelGrid,
+  fg: PixelGrid,
+  hasRails: boolean
+): void {
+  const c = WOOD_STAIR_PAL;
+  // Climbs Right (x=13) → Left (x=2): top tread on left, shaded East-facing riser on right
+  const stepXs = [2, 5, 8, 11];
+
+  if (hasRails) {
+    stepXs.forEach((sx, sIdx) => {
+      const yTop = sIdx <= 1 ? 3 : 4;
+      const yBot = sIdx <= 1 ? 9 : 10;
+      for (let y = yTop; y <= yBot; y++) {
+        const grain = (y + sIdx * 2) % 3 === 1;
+        fg.set(sx, y, grain ? c.plankMid : c.plankLit);
+        fg.set(sx + 1, y, grain ? c.plankDark : c.plankMid);
+        fg.set(sx + 2, y, sIdx === 3 ? c.riserShadow : c.barkDark);
+      }
+    });
+
+    // North handrail sloping downward toward East (x=2..13)
+    fg.set(2, 1, c.plankLit);
+    fg.set(2, 2, c.barkMid);
+    fg.set(2, 3, c.barkDark);
+    fg.line(3, 2, 7, 2, c.barkLit);
+    fg.line(3, 3, 7, 3, c.barkDark);
+    fg.line(8, 3, 12, 3, c.barkLit);
+    fg.set(13, 2, c.plankLit);
+    fg.set(13, 3, c.barkDark);
+
+    // Front South handrail & exposed vertical stringer sloping down to East
+    // SW upper post on plateau (x=2..3, y=10..12)
+    fg.set(2, 10, c.plankLit);
+    fg.set(3, 10, c.plankLit);
+    fg.set(2, 11, c.barkMid);
+    fg.set(3, 11, c.barkDark);
+    fg.set(2, 12, c.barkDark);
+    fg.set(3, 12, c.riserShadow);
+
+    for (let x = 4; x <= 7; x++) {
+      fg.set(x, 10, c.plankLit);
+      fg.set(x, 11, c.barkLit);
+      fg.set(x, 12, c.barkMid);
+      fg.set(x, 13, c.barkDark);
+    }
+    for (let x = 8; x <= 11; x++) {
+      fg.set(x, 11, c.plankLit);
+      fg.set(x, 12, c.barkLit);
+      fg.set(x, 13, c.barkDark);
+    }
+
+    // SE lower post grounded on East ground (x=12..13, y=11..14)
+    fg.set(12, 11, c.plankLit);
+    fg.set(13, 11, c.plankLit);
+    fg.set(12, 12, c.barkMid);
+    fg.set(13, 12, c.barkDark);
+    fg.set(12, 13, c.barkDark);
+    fg.set(13, 13, c.riserShadow);
+    fg.set(12, 14, c.barkDark);
+    fg.set(13, 14, c.riserShadow);
+
+    for (let y = 4; y <= 14; y++) out.set(14, y, c.shadowSoft);
+    for (let x = 2; x <= 12; x++) out.set(x, 14, c.shadowMain);
+  } else {
+    stepXs.forEach((sx, sIdx) => {
+      for (let y = 3; y <= 12; y++) {
+        const grain = (y + sIdx * 2) % 4 === 1;
+        fg.set(sx, y, grain ? c.plankMid : c.plankLit);
+        fg.set(sx + 1, y, grain ? c.plankDark : c.plankMid);
+        fg.set(sx + 2, y, sIdx === 3 ? c.riserShadow : c.barkDark);
+      }
+    });
+    for (let x = 2; x <= 13; x++) out.set(x, 14, c.shadowMain);
+  }
+}
+
+function drawWoodBoardwalkTile(out: PixelGrid, fg: PixelGrid, axis: 'h' | 'v'): void {
+  const c = WOOD_STAIR_PAL;
+  if (axis === 'h') {
+    // Horizontal plank walkway (y=3..12, outline y=2..13 matching W-E paths)
+    for (let x = 0; x <= 15; x++) {
+      fg.set(x, 3, c.barkLit);
+      fg.set(x, 11, c.barkMid);
+      fg.set(x, 12, c.barkDark);
+      const isGap = x % 3 === 2;
+      for (let y = 4; y <= 10; y++) {
+        if (isGap) {
+          fg.set(x, y, c.plankDark);
+        } else {
+          fg.set(x, y, y === 4 ? c.plankLit : (x + y) % 5 === 0 ? c.plankLit : c.plankMid);
+        }
+      }
+      out.set(x, 14, c.shadowMain);
+    }
+  } else {
+    // Vertical plank walkway (x=3..12, outline x=2..13 matching N-S paths)
+    for (let y = 0; y <= 15; y++) {
+      fg.set(3, y, c.barkLit);
+      fg.set(12, y, c.barkDark);
+      const isGap = y % 3 === 2;
+      for (let x = 4; x <= 11; x++) {
+        if (isGap) {
+          fg.set(x, y, c.plankDark);
+        } else {
+          fg.set(x, y, x === 4 ? c.plankLit : (x + y) % 5 === 0 ? c.plankLit : c.plankMid);
+        }
+      }
+      out.set(14, y, c.shadowSoft);
+    }
+  }
+}
+
+export function drawWoodStairsTile(idx: number): HTMLCanvasElement {
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const slot = ((idx % 16) + 16) % 16;
+
+  switch (slot) {
+    case 0:
+      drawSouthStairsVariant(out, fg, 3, 12, true, true);
+      break;
+    case 1:
+      drawNorthStairsVariant(out, fg, 3, 12, true, true);
+      break;
+    case 2:
+      drawWestStairsVariant(out, fg, true);
+      break;
+    case 3:
+      drawEastStairsVariant(out, fg, true);
+      break;
+    case 4:
+      drawSouthStairsVariant(out, fg, 3, 15, true, false);
+      break;
+    case 5:
+      drawSouthStairsVariant(out, fg, 0, 15, false, false);
+      break;
+    case 6:
+      drawSouthStairsVariant(out, fg, 0, 12, false, true);
+      break;
+    case 7:
+      drawSouthStairsVariant(out, fg, 3, 12, false, false);
+      break;
+    case 8:
+      drawNorthStairsVariant(out, fg, 3, 15, true, false);
+      break;
+    case 9:
+      drawNorthStairsVariant(out, fg, 0, 15, false, false);
+      break;
+    case 10:
+      drawNorthStairsVariant(out, fg, 0, 12, false, true);
+      break;
+    case 11:
+      drawNorthStairsVariant(out, fg, 3, 12, false, false);
+      break;
+    case 12:
+      drawWestStairsVariant(out, fg, false);
+      break;
+    case 13:
+      drawEastStairsVariant(out, fg, false);
+      break;
+    case 14:
+      drawWoodBoardwalkTile(out, fg, 'h');
+      break;
+    case 15:
+      drawWoodBoardwalkTile(out, fg, 'v');
+      break;
+  }
+
+  fg.outline(WOOD_STAIR_PAL.outline);
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
 export function drawShallowWaterTile(_idx: number): HTMLCanvasElement {
   return drawStaticWaterTile('shallow');
 }
@@ -1369,191 +2564,640 @@ export function drawShallowWaterTile(_idx: number): HTMLCanvasElement {
 function drawOakTree(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(2025);
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.4);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.9);
-  const swayBob = Math.round(Math.cos(t * 2) * 0.5);
+  const swayTop = Math.round(Math.sin(t) * 1.15);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.8);
+  const swayBob = Math.round(Math.cos(t * 2) * 0.4);
 
-  out.ellipse(12, 20.5, 6.5, 2.3, [12, 20, 12, 95], true);
+  // Broad 60° top-down cast shadow anchored beneath trunk base (12, 20)
+  out.ellipse(12, 19.3, 7.2, 3.0, [12, 20, 12, 92], true);
 
-  for (let y = 13; y <= 19; y++) {
-    const lean = y < 16 ? Math.round(swayMid * 0.4) : 0;
-    fg.set(11 + lean, y, PAL.oak.barkHi);
-    fg.set(12 + lean, y, PAL.oak.bark);
-    fg.set(13 + lean, y, PAL.oak.barkDark);
-  }
-  fg.set(10, 19, PAL.oak.bark);
-  fg.set(14, 19, PAL.oak.barkDark);
-
-  fg.blob(12 + swayMid, 11 + swayBob, 6.5, 4.5, PAL.oak, rng);
-  fg.blob(9 + swayMid, 9 + swayBob, 4.2, 3.5, PAL.oak, rng);
-  fg.blob(15 + swayMid, 10 + swayBob, 4.0, 3.2, PAL.oak, rng);
-  fg.blob(12 + swayTop, 7 + swayBob, 4.8, 3.8, PAL.oak, rng);
+  paintOakReferenceBase(fg, 0, 0, swayMid, swayBob, Math.round(swayMid * 0.4), swayTop);
 
   fg.outline(PAL.oak.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
+}
+
+function paintOakReferenceBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  canopyDx = 0,
+  canopyDy = 0,
+  trunkUpperDx = 0,
+  crownTopDx = canopyDx
+): void {
+  const rng = mulberry32(2025);
+
+  // Short foreshortened 60° trunk emerging from under canopy overhang (y = 15..19 + oy, bottom outline at y = 20 + oy)
+  for (let y = 15; y <= 19; y++) {
+    const lean = y < 17 ? trunkUpperDx : 0;
+    fg.set(11 + ox + lean, y + oy, PAL.oak.barkHi);
+    fg.set(12 + ox + lean, y + oy, PAL.oak.bark);
+    fg.set(13 + ox + lean, y + oy, PAL.oak.barkDark);
+  }
+  // Flared 60° buttress roots seated on ground plane
+  fg.set(10 + ox, 19 + oy, PAL.oak.bark);
+  fg.set(14 + ox, 19 + oy, PAL.oak.barkDark);
+
+  // Deep ~60° top-down multi-lobed overhead crown overhanging the trunk waist
+  fg.blob(12 + ox + canopyDx, 11.8 + oy + canopyDy, 7.2, 4.3, PAL.oak, rng);
+  fg.blob(8.3 + ox + canopyDx, 10.2 + oy + canopyDy, 4.4, 3.7, PAL.oak, rng);
+  fg.blob(15.7 + ox + canopyDx, 10.4 + oy + canopyDy, 4.4, 3.5, PAL.oak, rng);
+  fg.blob(11.8 + ox + crownTopDx, 7.5 + oy + canopyDy, 5.4, 4.1, PAL.oak, rng);
+
+  // Subtle shadowed under-rim cast across the upper trunk collar from 60° above
+  for (let dx = -2; dx <= 2; dx++) {
+    const x = 12 + ox + canopyDx + dx;
+    const y = 15 + oy + canopyDy;
+    if (Math.abs(dx) <= 1) {
+      fg.set(x, y, PAL.oak.dark);
+    }
+  }
+}
+
+function drawOakChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const heartLit = hex('#edd09d');
+  const heartMid = hex('#b8834b');
+
+  // Broad 60° ground shadow remains anchored at (12, 19.3)
+  out.ellipse(12, 19.3, 7.2, 3.0, [12, 20, 12, 92], true);
+
+  // Frames 1–8 (idx 0..7) & Frames 14–16 (idx 13..15): exact unchanged 60° oak
+  // Frames 9–12 (idx 8..11): impact at frame 9 (idx 8) + wood chips + damped canopy shake
+  let canopyDx = 0;
+  const canopyDy = 0;
+  let trunkUpperDx = 0;
+
+  if (frame === 8) {
+    canopyDx = 1;
+    trunkUpperDx = 1;
+  } else if (frame === 9) {
+    canopyDx = -1;
+  } else if (frame === 10) {
+    canopyDx = 1;
+  }
+
+  paintOakReferenceBase(fg, 0, 0, canopyDx, canopyDy, trunkUpperDx, canopyDx);
+
+  // Crisp axe bite notch at lower exposed trunk waist (y = 18) on frames 9..12
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, heartLit);
+    fg.set(12, 18, heartMid);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, heartMid);
+  }
+
+  fg.outline(PAL.oak.outline);
+
+  // Un-outlined wood chips & shaken leaves at impact (Frames 9–13 / idx 8..12)
+  if (frame === 8) {
+    fx.set(9, 17, heartLit);
+    fx.set(8, 18, heartMid);
+    fx.set(10, 19, heartLit);
+    fx.set(15, 17, heartLit);
+  } else if (frame === 9) {
+    fx.set(8, 16, heartLit);
+    fx.set(7, 18, heartMid);
+    fx.set(9, 20, heartMid);
+    fx.set(16, 16, PAL.oak.hi);
+    fx.set(6, 15, PAL.oak.hi);
+  } else if (frame === 10) {
+    fx.set(7, 18, heartLit);
+    fx.set(8, 20, heartMid);
+    fx.set(17, 18, PAL.oak.hi);
+    fx.set(6, 17, PAL.oak.hi);
+  } else if (frame === 11) {
+    fx.set(7, 20, heartMid);
+    fx.set(17, 20, PAL.oak.lit);
+  } else if (frame === 12) {
+    fx.set(16, 20, PAL.oak.lit);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawOakFall(frame: number): HTMLCanvasElement {
+  // Equal 32×32 cell (128×128 sheet) keeping 1:1 oak pixel scale.
+  // Trunk-base anchor sits at (10, 24) (offset ox = -2, oy = +4 from 24×24's (12, 20)).
+  const W = 32;
+  const H = 32;
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(W, H);
+  const fg = new PixelGrid(W, H);
+  const fx = new PixelGrid(W, H);
+  const heartLit = hex('#edd09d');
+  const heartMid = hex('#b8834b');
+
+  const drawCleanStump = (withHeartwoodTop = true) => {
+    // Foreshortened 60° circular-top stump anchored at (10, 24)
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PAL.oak.barkHi);
+      fg.set(10, y, PAL.oak.bark);
+      fg.set(11, y, PAL.oak.barkDark);
+    }
+    fg.set(8, 23, PAL.oak.bark);
+    fg.set(12, 23, PAL.oak.barkDark);
+    if (withHeartwoodTop) {
+      fg.set(9, 21, heartLit);
+      fg.set(10, 21, heartLit);
+      fg.set(11, 21, heartMid);
+      fg.set(9, 22, heartLit);
+      fg.set(10, 22, heartMid);
+    }
+  };
+
+  if (frame <= 7) {
+    // Frames 1–8 (idx 0..7): 60° oak stands unchanged at exact scale & anchor (10, 24)
+    out.ellipse(10, 23.3, 7.2, 3.0, [12, 20, 12, 92], true);
+    paintOakReferenceBase(fg, ox, oy, 0, 0, 0, 0);
+  } else if (frame === 8) {
+    // Frame 9 (idx 8): Final impact & visible split wedge at exposed lower waist (y = 22)
+    out.ellipse(10, 23.3, 7.2, 3.0, [12, 20, 12, 92], true);
+    paintOakReferenceBase(fg, ox, oy, 1, 0, 1, 1);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, heartLit);
+    fg.set(11, 22, heartMid);
+    fg.set(10, 21, heartLit);
+    fx.set(7, 21, heartLit);
+    fx.set(6, 22, heartMid);
+    fx.set(8, 20, heartLit);
+    fx.set(14, 21, heartLit);
+  } else if (frame === 9) {
+    // Frame 10 (idx 9): Trunk separates; ~18° tip right in 60° overhead proportion
+    out.ellipse(11.5, 23.5, 7.4, 2.9, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(12, 19, 14, 15, PAL.oak.barkHi);
+    fg.line(13, 19, 15, 15, PAL.oak.bark);
+    fg.line(14, 19, 16, 15, PAL.oak.barkDark);
+    fg.set(12, 19, heartLit);
+    fg.set(13, 19, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(15.5, 14, 6.7, 4.1, PAL.oak, rng);
+    fg.blob(12.2, 11.5, 4.1, 3.3, PAL.oak, rng);
+    fg.blob(19.0, 13.5, 4.2, 3.3, PAL.oak, rng);
+    fg.blob(16.5, 9.6, 5.0, 3.8, PAL.oak, rng);
+
+    fx.set(8, 20, heartLit);
+    fx.set(20, 16, PAL.oak.hi);
+    fx.set(10, 15, PAL.oak.hi);
+  } else if (frame === 10) {
+    // Frame 11 (idx 10): ~38° tip right
+    out.ellipse(13.5, 23.8, 7.8, 2.9, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(13, 20, 17, 16, PAL.oak.barkHi);
+    fg.line(13, 21, 18, 17, PAL.oak.bark);
+    fg.line(14, 21, 18, 18, PAL.oak.barkDark);
+    fg.set(13, 20, heartLit);
+    fg.set(13, 21, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(18.5, 15.5, 6.2, 4.2, PAL.oak, rng);
+    fg.blob(15.5, 12.5, 4.0, 3.2, PAL.oak, rng);
+    fg.blob(22.0, 15.5, 4.1, 3.4, PAL.oak, rng);
+    fg.blob(20.5, 11.8, 4.6, 3.6, PAL.oak, rng);
+
+    fx.set(23, 18, PAL.oak.hi);
+    fx.set(15, 18, PAL.oak.lit);
+  } else if (frame === 11) {
+    // Frame 12 (idx 11): ~58° tip right
+    out.ellipse(15.5, 24.0, 8.6, 2.9, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(14, 21, 19, 18, PAL.oak.barkHi);
+    fg.line(14, 22, 20, 19, PAL.oak.bark);
+    fg.line(15, 22, 20, 20, PAL.oak.barkDark);
+    fg.set(14, 21, heartLit);
+    fg.set(14, 22, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(21.0, 17.5, 5.6, 4.4, PAL.oak, rng);
+    fg.blob(19.0, 14.5, 3.9, 3.4, PAL.oak, rng);
+    fg.blob(24.5, 18.5, 4.0, 3.5, PAL.oak, rng);
+    fg.blob(24.0, 15.2, 4.0, 3.2, PAL.oak, rng);
+
+    fx.set(25, 21, PAL.oak.hi);
+  } else if (frame === 12) {
+    // Frame 13 (idx 12): ~78° canopy descending onto ground plane
+    out.ellipse(17.5, 24.5, 9.2, 2.9, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(14, 21, 19, 20, PAL.oak.barkHi);
+    fg.line(14, 22, 19, 21, PAL.oak.bark);
+    fg.line(14, 23, 19, 22, PAL.oak.barkDark);
+    fg.set(14, 21, heartLit);
+    fg.set(14, 22, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(22.5, 20.8, 5.2, 4.6, PAL.oak, rng);
+    fg.blob(20.5, 17.8, 3.6, 3.2, PAL.oak, rng);
+    fg.blob(25.5, 21.8, 3.7, 3.3, PAL.oak, rng);
+    fg.blob(25.2, 18.8, 3.6, 3.1, PAL.oak, rng);
+
+    fx.set(23, 15, PAL.oak.hi);
+    fx.set(27, 23, PAL.oak.lit);
+  } else if (frame === 13) {
+    // Frame 14 (idx 13): Touchdown horizontal pose (~90°) hitting ground right of stump
+    out.ellipse(17.5, 24.5, 9.6, 3.0, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(14, 22, 19, 22, PAL.oak.barkHi);
+    fg.line(14, 23, 19, 23, PAL.oak.bark);
+    fg.line(14, 24, 19, 24, PAL.oak.barkDark);
+    fg.set(14, 22, heartLit);
+    fg.set(14, 23, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(23.0, 21.8, 5.2, 4.3, PAL.oak, rng);
+    fg.blob(21.0, 18.8, 3.5, 3.0, PAL.oak, rng);
+    fg.blob(25.5, 22.8, 3.5, 3.0, PAL.oak, rng);
+    fg.blob(25.2, 19.8, 3.4, 2.8, PAL.oak, rng);
+
+    fx.set(19, 26, heartLit);
+    fx.set(26, 26, heartLit);
+    fx.set(28, 24, PAL.oak.hi);
+    fx.set(20, 17, PAL.oak.hi);
+  } else if (frame === 14) {
+    // Frame 15 (idx 14): Settled felled tree on right; clean 60° stump on left
+    out.ellipse(17.5, 24.5, 9.6, 3.0, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+
+    fg.line(14, 22, 19, 22, PAL.oak.barkHi);
+    fg.line(14, 23, 19, 23, PAL.oak.bark);
+    fg.line(14, 24, 19, 24, PAL.oak.barkDark);
+    fg.set(14, 22, heartLit);
+    fg.set(14, 23, heartMid);
+
+    const rng = mulberry32(2025);
+    fg.blob(23.0, 21.8, 5.0, 4.1, PAL.oak, rng);
+    fg.blob(21.0, 18.8, 3.4, 2.9, PAL.oak, rng);
+    fg.blob(25.5, 22.8, 3.4, 2.9, PAL.oak, rng);
+    fg.blob(25.2, 19.8, 3.3, 2.7, PAL.oak, rng);
+
+    fx.set(28, 25, PAL.oak.lit);
+  } else {
+    // Frame 16 (idx 15): End on clean 60° circular-top stump at (10, 24)
+    out.ellipse(10, 23.6, 5.2, 2.5, [12, 20, 12, 92], true);
+    drawCleanStump(true);
+  }
+
+  fg.outline(PAL.oak.outline);
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+const TREE_HEART_LIT = hex('#edd09d');
+const TREE_HEART_MID = hex('#b8834b');
+const TREE_FALL_ANGLES = [18, 38, 58, 78, 90, 90] as const;
+
+function getTreeChopRecoil(frame: number): { dx: number; trunkUpperDx: number } {
+  if (frame === 8) return { dx: 1, trunkUpperDx: 1 };
+  if (frame === 9) return { dx: -1, trunkUpperDx: 0 };
+  if (frame === 10) return { dx: 1, trunkUpperDx: 0 };
+  return { dx: 0, trunkUpperDx: 0 };
+}
+
+function paintTreeChopHitFx(
+  fx: PixelGrid,
+  frame: number,
+  leafHi: RGBA,
+  leafLit: RGBA,
+  chipLit: RGBA = TREE_HEART_LIT,
+  chipMid: RGBA = TREE_HEART_MID,
+  waistY = 18
+): void {
+  const dy = waistY - 18;
+  if (frame === 8) {
+    fx.set(9, 17 + dy, chipLit);
+    fx.set(8, 18 + dy, chipMid);
+    fx.set(10, 19 + dy, chipLit);
+    fx.set(15, 17 + dy, chipLit);
+  } else if (frame === 9) {
+    fx.set(8, 16 + dy, chipLit);
+    fx.set(7, 18 + dy, chipMid);
+    fx.set(9, 20 + dy, chipMid);
+    fx.set(16, 16 + dy, leafHi);
+    fx.set(6, 15 + dy, leafHi);
+  } else if (frame === 10) {
+    fx.set(7, 18 + dy, chipLit);
+    fx.set(8, 20 + dy, chipMid);
+    fx.set(17, 18 + dy, leafHi);
+    fx.set(6, 17 + dy, leafHi);
+  } else if (frame === 11) {
+    fx.set(7, 20 + dy, chipMid);
+    fx.set(17, 20 + dy, leafLit);
+  } else if (frame === 12) {
+    fx.set(16, 20 + dy, leafLit);
+  }
+}
+
+function paintTreeFallFx(
+  fx: PixelGrid,
+  frame: number,
+  leafHi: RGBA,
+  leafLit: RGBA,
+  chipLit: RGBA = TREE_HEART_LIT,
+  chipMid: RGBA = TREE_HEART_MID
+): void {
+  if (frame === 8) {
+    fx.set(7, 21, chipLit);
+    fx.set(6, 22, chipMid);
+    fx.set(8, 20, chipLit);
+    fx.set(14, 21, chipLit);
+  } else if (frame === 9) {
+    fx.set(8, 20, chipLit);
+    fx.set(20, 16, leafHi);
+    fx.set(10, 15, leafHi);
+  } else if (frame === 10) {
+    fx.set(23, 18, leafHi);
+    fx.set(15, 18, leafLit);
+  } else if (frame === 11) {
+    fx.set(25, 21, leafHi);
+  } else if (frame === 12) {
+    fx.set(23, 15, leafHi);
+    fx.set(27, 23, leafLit);
+  } else if (frame === 13) {
+    fx.set(19, 26, chipLit);
+    fx.set(26, 26, chipLit);
+    fx.set(28, 24, leafHi);
+    fx.set(20, 17, leafHi);
+  } else if (frame === 14) {
+    fx.set(28, 25, leafLit);
+  }
+}
+
+const ANCIENT_OAK_PAL = {
+  outline: hex('#162113'),
+  dark: hex('#22471e'),
+  mid: hex('#346628'),
+  lit: hex('#4c8a32'),
+  hi: hex('#72ad42'),
+  barkDark: hex('#3b2419'),
+  bark: hex('#593826'),
+  barkHi: hex('#784e36'),
+  hollow: hex('#21130d'),
+};
+
+function paintOakAncientBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  canopyDx = 0,
+  trunkUpperDx = 0,
+  crownTopDx = canopyDx,
+  mossSway = 0
+): void {
+  const rng = mulberry32(4109);
+  const ancientPal = ANCIENT_OAK_PAL;
+
+  // Short foreshortened gnarled trunk & spreading surface roots (y = 14..20 + oy)
+  for (let y = 14; y <= 19; y++) {
+    const lean = y < 16 ? trunkUpperDx : 0;
+    fg.set(10 + ox + lean, y + oy, ancientPal.barkHi);
+    fg.set(11 + ox + lean, y + oy, ancientPal.barkHi);
+    fg.set(12 + ox + lean, y + oy, ancientPal.bark);
+    fg.set(13 + ox + lean, y + oy, ancientPal.bark);
+    fg.set(14 + ox + lean, y + oy, ancientPal.barkDark);
+  }
+  // Surface root flare spreading across ground plane
+  fg.set(8 + ox, 20 + oy, ancientPal.barkHi);
+  fg.set(9 + ox, 19 + oy, ancientPal.barkHi);
+  fg.set(9 + ox, 20 + oy, ancientPal.bark);
+  fg.set(10 + ox, 20 + oy, ancientPal.bark);
+  fg.set(14 + ox, 20 + oy, ancientPal.barkDark);
+  fg.set(15 + ox, 19 + oy, ancientPal.barkDark);
+  fg.set(16 + ox, 20 + oy, ancientPal.barkDark);
+  // Trunk hollow peeking below canopy rim
+  fg.set(12 + ox, 17 + oy, ancientPal.hollow);
+  fg.set(12 + ox, 18 + oy, ancientPal.hollow);
+
+  // Broad multi-lobed 60° overhead ancient canopy
+  fg.blob(12 + ox + canopyDx, 11.4 + oy, 8.3, 4.5, ancientPal, rng);
+  fg.blob(7.2 + ox + canopyDx, 10.2 + oy, 4.5, 3.6, ancientPal, rng);
+  fg.blob(16.8 + ox + canopyDx, 10.4 + oy, 4.5, 3.5, ancientPal, rng);
+  fg.blob(10.0 + ox + crownTopDx, 7.2 + oy, 4.9, 3.8, ancientPal, rng);
+  fg.blob(14.6 + ox + crownTopDx, 7.6 + oy, 4.6, 3.5, ancientPal, rng);
+
+  // Under-canopy shadow collar across top of trunk
+  fg.set(11 + ox + canopyDx, 15 + oy, ancientPal.dark);
+  fg.set(12 + ox + canopyDx, 15 + oy, ancientPal.dark);
+  fg.set(13 + ox + canopyDx, 15 + oy, ancientPal.dark);
+
+  // Short moss tufts tucked directly beneath outer canopy skirt
+  fg.set(6 + ox + mossSway + canopyDx, 14 + oy, ancientPal.lit);
+  fg.set(6 + ox + mossSway + canopyDx, 15 + oy, ancientPal.dark);
+  fg.set(17 + ox + mossSway + canopyDx, 14 + oy, ancientPal.mid);
+  fg.set(17 + ox + mossSway + canopyDx, 15 + oy, ancientPal.dark);
 }
 
 function drawOakAncient(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(4109);
   const t = (frame / 16) * Math.PI * 2;
   const swayTop = Math.round(Math.sin(t) * 0.9);
   const swayMid = Math.round(Math.sin(t - 0.6) * 0.7);
-  const mossSway = Math.round(Math.sin(t - 1.3) * 0.8);
+  const mossSway = Math.round(Math.sin(t - 1.3) * 0.7);
 
-  const ancientPal = {
-    outline: hex('#162113'),
-    dark: hex('#22471e'),
-    mid: hex('#346628'),
-    lit: hex('#4c8a32'),
-    hi: hex('#72ad42'),
-    barkDark: hex('#3b2419'),
-    bark: hex('#593826'),
-    barkHi: hex('#784e36'),
-    hollow: hex('#21130d'),
-  };
+  out.ellipse(12, 19.5, 8.2, 3.2, [10, 18, 12, 95], true);
+  paintOakAncientBase(fg, 0, 0, swayMid, Math.round(swayMid * 0.3), swayTop, mossSway);
 
-  out.ellipse(12, 21, 7.4, 2.2, [10, 18, 12, 95], true);
-
-  // Broad gnarled trunk + exposed roots
-  for (let y = 12; y <= 19; y++) {
-    const lean = y < 15 ? Math.round(swayMid * 0.3) : 0;
-    fg.set(10 + lean, y, ancientPal.barkHi);
-    fg.set(11 + lean, y, ancientPal.barkHi);
-    fg.set(12 + lean, y, ancientPal.bark);
-    fg.set(13 + lean, y, ancientPal.bark);
-    fg.set(14 + lean, y, ancientPal.barkDark);
-  }
-  // Root flare
-  fg.set(8, 20, ancientPal.barkHi);
-  fg.set(9, 19, ancientPal.barkHi);
-  fg.set(9, 20, ancientPal.bark);
-  fg.set(10, 20, ancientPal.bark);
-  fg.set(14, 20, ancientPal.barkDark);
-  fg.set(15, 19, ancientPal.barkDark);
-  fg.set(16, 20, ancientPal.barkDark);
-  // Trunk hollow
-  fg.set(12, 16, ancientPal.hollow);
-  fg.set(12, 17, ancientPal.hollow);
-
-  // Broad multi-lobed canopy
-  fg.blob(12 + swayMid, 11, 7.6, 4.2, ancientPal, rng);
-  fg.blob(7.5 + swayMid, 10, 4.2, 3.2, ancientPal, rng);
-  fg.blob(16.5 + swayMid, 10, 4.2, 3.2, ancientPal, rng);
-  fg.blob(10 + swayTop, 7, 4.5, 3.3, ancientPal, rng);
-  fg.blob(14.5 + swayTop, 7.5, 4.2, 3.0, ancientPal, rng);
-
-  // Hanging moss strands swaying gently
-  fg.set(6 + mossSway, 13, ancientPal.lit);
-  fg.set(6 + mossSway, 14, ancientPal.dark);
-  fg.set(17 + mossSway, 13, ancientPal.mid);
-  fg.set(17 + mossSway, 14, ancientPal.dark);
-
-  fg.outline(ancientPal.outline);
+  fg.outline(ANCIENT_OAK_PAL.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
 }
 
-function drawOakSapling(frame: number): HTMLCanvasElement {
+function drawOakAncientChopHit(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(5203);
-  const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.7);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 1.0);
-  const tipWhip = Math.round(Math.sin(t - 1.1) * 1.9);
+  const fx = new PixelGrid(24, 24);
+  const { dx, trunkUpperDx } = getTreeChopRecoil(frame);
 
-  const springPal = {
-    outline: hex('#1b2914'),
-    dark: hex('#377026'),
-    mid: hex('#529c34'),
-    lit: hex('#73c445'),
-    hi: hex('#9ee35b'),
-    bark: hex('#7d5238'),
-    barkDark: hex('#593825'),
-  };
+  out.ellipse(12, 19.5, 8.2, 3.2, [10, 18, 12, 95], true);
+  paintOakAncientBase(fg, 0, 0, dx, trunkUpperDx, dx, 0);
 
-  out.ellipse(12, 20.8, 4.2, 1.5, [12, 20, 12, 85], true);
-
-  // Slender flexible trunk
-  for (let y = 14; y <= 20; y++) {
-    const p = (20 - y) / 6;
-    const lean = Math.round(swayMid * p * 0.7);
-    fg.set(11 + lean, y, springPal.bark);
-    fg.set(12 + lean, y, springPal.barkDark);
+  // Axe bite notch into wide gnarled trunk waist (y = 18)
+  if (frame === 8 || frame === 9) {
+    fg.set(10, 18, TREE_HEART_LIT);
+    fg.set(11, 18, TREE_HEART_MID);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(10, 18, TREE_HEART_MID);
+    fg.set(11, 18, TREE_HEART_MID);
   }
-  fg.set(10, 20, springPal.bark);
 
-  // Youthful vibrant crown
-  fg.blob(12 + swayMid, 11.5, 4.3, 3.1, springPal, rng);
-  fg.blob(10 + swayMid, 10, 2.8, 2.4, springPal, rng);
-  fg.blob(14 + swayMid, 10.5, 2.8, 2.3, springPal, rng);
-  fg.blob(12 + swayTop, 7.5, 3.2, 2.6, springPal, rng);
+  fg.outline(ANCIENT_OAK_PAL.outline);
+  paintTreeChopHitFx(fx, frame, ANCIENT_OAK_PAL.hi, ANCIENT_OAK_PAL.lit);
 
-  // Bouncy top leaf shoot
-  fg.set(12 + tipWhip, 4, springPal.hi);
-  fg.set(13 + tipWhip, 4, springPal.lit);
-
-  fg.outline(springPal.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
   return res;
+}
+
+function drawOakAncientFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = ANCIENT_OAK_PAL;
+
+  const drawAncientStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(8, y, p.barkHi);
+      fg.set(9, y, p.barkHi);
+      fg.set(10, y, p.bark);
+      fg.set(11, y, p.bark);
+      fg.set(12, y, p.barkDark);
+    }
+    fg.set(6, 24, p.barkHi);
+    fg.set(7, 23, p.barkHi);
+    fg.set(7, 24, p.bark);
+    fg.set(8, 24, p.bark);
+    fg.set(12, 24, p.barkDark);
+    fg.set(13, 23, p.barkDark);
+    fg.set(14, 24, p.barkDark);
+    // Broad circular heartwood top
+    for (let x = 8; x <= 12; x++) {
+      fg.set(x, 21, x <= 10 ? TREE_HEART_LIT : TREE_HEART_MID);
+      fg.set(x, 22, x <= 9 ? TREE_HEART_LIT : TREE_HEART_MID);
+    }
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.5, 8.2, 3.2, [10, 18, 12, 95], true);
+    paintOakAncientBase(fg, ox, oy, 0, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.5, 8.2, 3.2, [10, 18, 12, 95], true);
+    paintOakAncientBase(fg, ox, oy, 1, 1, 1, 0);
+    fg.set(8, 22, [0, 0, 0, 0]);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(10.5 + s * 7.2, 23.5 + s * 1.1, 8.0 + s * 2.2, 3.0, [10, 18, 12, 92], true);
+    drawAncientStump();
+
+    // Thick detached upper trunk rotating right
+    const bx = 11.5 + s * 2.5;
+    const by = 20 + s * 2.6;
+    const tx = bx + s * 5.2;
+    const ty = by - c * 4.5;
+    for (let off = -1; off <= 1; off++) {
+      const col = off === -1 ? p.barkHi : off === 0 ? p.bark : p.barkDark;
+      fg.line(Math.round(bx), Math.round(by + off), Math.round(tx), Math.round(ty + off), col);
+    }
+    fg.set(Math.round(bx), Math.round(by - 1), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_MID);
+
+    const rng = mulberry32(4109);
+    const cx = tx + s * 3.8;
+    const cy = ty - c * 3.8 + s * 0.2;
+    const squash = 1 - s * 0.34;
+    fg.blob(cx, cy, 8.2 * squash, 4.4, p, rng);
+    fg.blob(cx - c * 4.2 + s * 1.4, cy - s * 2.2 - c * 0.6, 4.3 * squash, 3.4, p, rng);
+    fg.blob(cx + c * 4.2 + s * 2.0, cy + s * 1.5 - c * 0.4, 4.3 * squash, 3.3, p, rng);
+    fg.blob(cx + s * 3.4 - c * 1.2, cy - c * 3.2 - s * 1.0, 4.7 * squash, 3.6, p, rng);
+  } else {
+    out.ellipse(10, 23.8, 6.2, 2.7, [10, 18, 12, 92], true);
+    drawAncientStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+const APPLE_RED = hex('#de3341');
+const APPLE_HI = hex('#ff99a1');
+const APPLE_DARK = hex('#9e1f2b');
+
+function paintOakAppleBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  canopyDx = 0,
+  canopyDy = 0,
+  trunkUpperDx = 0,
+  crownTopDx = canopyDx,
+  frame = 0,
+  dropApples = false
+): void {
+  const rng = mulberry32(6317);
+
+  for (let y = 15; y <= 19; y++) {
+    const lean = y < 17 ? trunkUpperDx : 0;
+    fg.set(11 + ox + lean, y + oy, PAL.oak.barkHi);
+    fg.set(12 + ox + lean, y + oy, PAL.oak.bark);
+    fg.set(13 + ox + lean, y + oy, PAL.oak.barkDark);
+  }
+  fg.set(10 + ox, 19 + oy, PAL.oak.bark);
+  fg.set(14 + ox, 19 + oy, PAL.oak.barkDark);
+
+  fg.blob(12 + ox + canopyDx, 11.8 + oy + canopyDy, 7.1, 4.3, PAL.oak, rng);
+  fg.blob(8.3 + ox + canopyDx, 10.2 + oy + canopyDy, 4.3, 3.6, PAL.oak, rng);
+  fg.blob(15.7 + ox + canopyDx, 10.4 + oy + canopyDy, 4.3, 3.4, PAL.oak, rng);
+  fg.blob(11.8 + ox + crownTopDx, 7.5 + oy + canopyDy, 5.3, 4.0, PAL.oak, rng);
+
+  fg.set(11 + ox + canopyDx, 15 + oy + canopyDy, PAL.oak.dark);
+  fg.set(12 + ox + canopyDx, 15 + oy + canopyDy, PAL.oak.dark);
+  fg.set(13 + ox + canopyDx, 15 + oy + canopyDy, PAL.oak.dark);
+
+  const apples = [
+    { x: 7 + ox + canopyDx, y: 11 + oy + canopyDy },
+    { x: 11 + ox + crownTopDx, y: 7 + oy + canopyDy },
+    { x: 15 + ox + canopyDx, y: 9 + oy + canopyDy },
+    { x: 13 + ox + canopyDx, y: 12 + oy + canopyDy },
+    { x: 9 + ox + crownTopDx, y: 8 + oy + canopyDy },
+  ];
+  apples.forEach((ap, idx) => {
+    const glint = frame % 8 === idx % 8;
+    const dropShift = dropApples && (idx === 0 || idx === 3) && frame >= 9 && frame <= 13 ? frame - 8 : 0;
+    fg.set(ap.x, ap.y + dropShift, glint ? APPLE_HI : APPLE_RED);
+    fg.set(ap.x, ap.y + 1 + dropShift, APPLE_DARK);
+  });
 }
 
 function drawOakApple(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(6317);
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.3);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.85);
-  const swayBob = Math.round(Math.cos(t * 2) * 0.5);
+  const swayTop = Math.round(Math.sin(t) * 1.1);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.75);
+  const swayBob = Math.round(Math.cos(t * 2) * 0.4);
 
-  const appleRed = hex('#de3341');
-  const appleHi = hex('#ff99a1');
-  const appleDark = hex('#9e1f2b');
-
-  out.ellipse(12, 20.5, 6.5, 2.2, [12, 20, 12, 95], true);
-
-  for (let y = 13; y <= 19; y++) {
-    const lean = y < 16 ? Math.round(swayMid * 0.4) : 0;
-    fg.set(11 + lean, y, PAL.oak.barkHi);
-    fg.set(12 + lean, y, PAL.oak.bark);
-    fg.set(13 + lean, y, PAL.oak.barkDark);
-  }
-  fg.set(10, 19, PAL.oak.bark);
-  fg.set(14, 19, PAL.oak.barkDark);
-
-  fg.blob(12 + swayMid, 11 + swayBob, 6.4, 4.4, PAL.oak, rng);
-  fg.blob(9 + swayMid, 9 + swayBob, 4.1, 3.4, PAL.oak, rng);
-  fg.blob(15 + swayMid, 10 + swayBob, 4.0, 3.1, PAL.oak, rng);
-  fg.blob(12 + swayTop, 7 + swayBob, 4.7, 3.6, PAL.oak, rng);
-
-  // Ripe apples nestled in the swaying branches
-  const apples = [
-    { x: 8 + swayMid, y: 11 + swayBob },
-    { x: 11 + swayTop, y: 7 + swayBob },
-    { x: 15 + swayMid, y: 9 + swayBob },
-    { x: 13 + swayMid, y: 12 + swayBob },
-    { x: 9 + swayTop, y: 8 + swayBob },
-  ];
-  apples.forEach((ap, idx) => {
-    const glint = frame % 8 === idx % 8;
-    fg.set(ap.x, ap.y, glint ? appleHi : appleRed);
-    fg.set(ap.x, ap.y + 1, appleDark);
-  });
+  out.ellipse(12, 19.3, 7.2, 3.0, [12, 20, 12, 92], true);
+  paintOakAppleBase(fg, 0, 0, swayMid, swayBob, Math.round(swayMid * 0.35), swayTop, frame, false);
 
   fg.outline(PAL.oak.outline);
 
   // Drifting leaf fluttering gently to the ground
-  const leafY = 13 + Math.floor((frame / 16) * 7);
-  const leafX = 17 + Math.round(Math.sin(t * 2) * 1.4);
+  const leafY = 14 + Math.floor((frame / 16) * 6);
+  const leafX = 17 + Math.round(Math.sin(t * 2) * 1.3);
   fg.set(leafX, leafY, frame % 2 === 0 ? PAL.oak.hi : PAL.oak.lit);
 
   const res = out.toCanvas();
@@ -1561,42 +3205,428 @@ function drawOakApple(frame: number): HTMLCanvasElement {
   return res;
 }
 
+function drawOakAppleChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx, trunkUpperDx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.3, 7.2, 3.0, [12, 20, 12, 92], true);
+  paintOakAppleBase(fg, 0, 0, dx, 0, trunkUpperDx, dx, frame, false);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(PAL.oak.outline);
+  paintTreeChopHitFx(fx, frame, PAL.oak.hi, PAL.oak.lit);
+  // Shaken apples dropping on impact
+  if (frame >= 9 && frame <= 13) {
+    const dropY = 14 + (frame - 9);
+    fx.set(7, dropY, APPLE_RED);
+    fx.set(7, dropY + 1, APPLE_DARK);
+    if (frame <= 12) {
+      fx.set(15, dropY - 1, APPLE_RED);
+    }
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawOakAppleFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawCleanStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PAL.oak.barkHi);
+      fg.set(10, y, PAL.oak.bark);
+      fg.set(11, y, PAL.oak.barkDark);
+    }
+    fg.set(8, 23, PAL.oak.bark);
+    fg.set(12, 23, PAL.oak.barkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_LIT);
+    fg.set(11, 21, TREE_HEART_MID);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.3, 7.2, 3.0, [12, 20, 12, 92], true);
+    paintOakAppleBase(fg, ox, oy, 0, 0, 0, 0, 0, false);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.3, 7.2, 3.0, [12, 20, 12, 92], true);
+    paintOakAppleBase(fg, ox, oy, 1, 0, 1, 1, frame, false);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.0, 23.5 + s * 1.0, 7.4 + s * 2.2, 2.9, [12, 20, 12, 92], true);
+    drawCleanStump();
+
+    const bx = 12 + s * 2.0;
+    const by = 19 + s * 3.0;
+    const tx = bx + s * 5.0;
+    const ty = by - c * 4.0;
+    fg.line(Math.round(bx), Math.round(by), Math.round(tx), Math.round(ty), PAL.oak.barkHi);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(tx), Math.round(ty + 1), PAL.oak.bark);
+    fg.line(Math.round(bx), Math.round(by + 2), Math.round(tx), Math.round(ty + 2), PAL.oak.barkDark);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    const rng = mulberry32(6317);
+    const cx = 15.5 + s * 7.5;
+    const cy = 14.0 + s * 7.8;
+    const squash = 1 - s * 0.25;
+    fg.blob(cx, cy, 6.7 * squash, 4.1, PAL.oak, rng);
+    fg.blob(cx - 3.3 + s * 1.3, cy - 2.5 - s * 0.5, 4.1 * squash, 3.1, PAL.oak, rng);
+    fg.blob(cx + 3.5 - s * 1.0, cy - 0.5 + s * 1.5, 4.1 * squash, 3.1, PAL.oak, rng);
+    fg.blob(cx + 1.0 + s * 1.2, cy - 4.4 + s * 2.4, 4.9 * squash, 3.1, PAL.oak, rng);
+
+    // Apples rotating along with the felled canopy
+    const appleOffsets = [
+      { dx: -3.5, dy: -1.0 },
+      { dx: 0.0, dy: -4.0 },
+      { dx: 3.0, dy: -2.0 },
+      { dx: 1.5, dy: 0.5 },
+      { dx: -1.5, dy: -3.0 },
+    ];
+    appleOffsets.forEach((ap, aIdx) => {
+      const rx = cx + ap.dx * c - ap.dy * s;
+      const ry = cy + ap.dx * s * 0.5 + ap.dy * c * 0.85;
+      fg.set(Math.round(rx), Math.round(ry), aIdx === 1 ? APPLE_HI : APPLE_RED);
+    });
+  } else {
+    out.ellipse(10, 23.6, 5.2, 2.5, [12, 20, 12, 92], true);
+    drawCleanStump();
+  }
+
+  fg.outline(PAL.oak.outline);
+  paintTreeFallFx(fx, frame, PAL.oak.hi, PAL.oak.lit);
+  if (frame === 13 || frame === 14) {
+    fx.set(22, 26, APPLE_RED);
+    fx.set(26, 25, APPLE_RED);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintConiferTier60(
+  fg: PixelGrid,
+  cx: number,
+  topY: number,
+  baseY: number,
+  rx: number,
+  ry: number,
+  pal: { dark: RGBA; mid: RGBA; lit: RGBA; hi: RGBA },
+  snow?: { snowLit: RGBA; snowMid: RGBA; snowDark: RGBA }
+): void {
+  const x0 = Math.floor(cx - rx - 1);
+  const x1 = Math.ceil(cx + rx + 1);
+  const y0 = Math.floor(topY);
+  const y1 = Math.ceil(baseY + ry + 1);
+  const coneH = Math.max(1, baseY - topY);
+
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      const dxNorm = dx / rx;
+      if (Math.abs(dxNorm) > 1.0) continue;
+
+      // Upper cone triangle connects apex to widest base endpoints; lower bowl forms 60° curved circular skirt
+      const inUpperSlope = y >= topY && y <= baseY && Math.abs(dx) <= ((y - topY) / coneH) * rx + 0.35;
+      const dyNorm = (y - baseY) / ry;
+      const inLowerSkirt = y >= baseY && dxNorm * dxNorm + dyNorm * dyNorm <= 1.0;
+
+      if (!inUpperSlope && !inLowerSkirt) continue;
+
+      const yFront = baseY + ry * Math.sqrt(Math.max(0, 1 - dxNorm * dxNorm));
+      const depth = (y - topY) / Math.max(1, yFront - topY);
+
+      let col = pal.mid;
+      if (snow) {
+        const isSnow = depth <= 0.48 && dxNorm <= 0.55;
+        if (isSnow) {
+          col =
+            dxNorm < -0.1
+              ? snow.snowLit
+              : depth > 0.36 || dxNorm > 0.3
+              ? snow.snowDark
+              : snow.snowMid;
+        } else if (depth > 0.87 || dxNorm > 0.42) {
+          col = pal.dark;
+        } else if (dxNorm < -0.22 && depth < 0.82) {
+          col = pal.lit;
+        }
+      } else {
+        if (depth > 0.87 || dxNorm > 0.42) {
+          col = pal.dark;
+        } else if (dxNorm < -0.25 && depth < 0.78) {
+          col = pal.hi;
+        } else if (dxNorm < 0.12 && depth < 0.86) {
+          col = pal.lit;
+        }
+      }
+      fg.set(x, y, col);
+    }
+  }
+}
+
+const PINE_SNOW_PAL = {
+  outline: hex('#162329'),
+  dark: hex('#1b3d3b'),
+  mid: hex('#275952'),
+  lit: hex('#397a6e'),
+  hi: hex('#519c8b'),
+  snowLit: hex('#eef7fc'),
+  snowMid: hex('#cde2f2'),
+  snowDark: hex('#9cb9d4'),
+  bark: hex('#52372a'),
+  barkDark: hex('#38241b'),
+};
+
+const SPRUCE_TALL_PAL = {
+  outline: hex('#111f1a'),
+  dark: hex('#16382b'),
+  mid: hex('#204f3b'),
+  lit: hex('#2e6e4f'),
+  hi: hex('#439165'),
+  bark: hex('#593b2c'),
+  barkDark: hex('#3b251b'),
+};
+
+function paintConiferTier60Rotated(
+  fg: PixelGrid,
+  pivotX: number,
+  pivotY: number,
+  angleRad: number,
+  topOff: number,
+  baseOff: number,
+  rx: number,
+  ry: number,
+  pal: { dark: RGBA; mid: RGBA; lit: RGBA; hi: RGBA },
+  snow?: { snowLit: RGBA; snowMid: RGBA; snowDark: RGBA },
+  alongScale = 1.0
+): void {
+  const c = Math.cos(angleRad);
+  const s = Math.sin(angleRad);
+  const coneH = Math.max(1, baseOff - topOff);
+
+  const corners = [
+    [-rx - 1, topOff - 1],
+    [rx + 1, topOff - 1],
+    [-rx - 1, baseOff + ry + 1],
+    [rx + 1, baseOff + ry + 1],
+  ];
+  let minX = fg.w;
+  let maxX = -1;
+  let minY = fg.h;
+  let maxY = -1;
+  for (const [lx, ly] of corners) {
+    const wx = pivotX + lx * c - ly * alongScale * s;
+    const wy = pivotY + lx * s + ly * alongScale * c;
+    if (wx < minX) minX = wx;
+    if (wx > maxX) maxX = wx;
+    if (wy < minY) minY = wy;
+    if (wy > maxY) maxY = wy;
+  }
+
+  const x0 = Math.max(1, Math.floor(minX));
+  const x1 = Math.min(fg.w - 2, Math.ceil(maxX));
+  const y0 = Math.max(1, Math.floor(minY));
+  const y1 = Math.min(fg.h - 2, Math.ceil(maxY));
+
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dxW = x - pivotX;
+      const dyW = y - pivotY;
+      const lx = dxW * c + dyW * s;
+      const ly = (-dxW * s + dyW * c) / alongScale;
+
+      const dxNorm = lx / rx;
+      if (Math.abs(dxNorm) > 1.0) continue;
+
+      const inUpperSlope =
+        ly >= topOff && ly <= baseOff && Math.abs(lx) <= ((ly - topOff) / coneH) * rx + 0.35;
+      const dyNorm = (ly - baseOff) / ry;
+      const inLowerSkirt = ly >= baseOff && dxNorm * dxNorm + dyNorm * dyNorm <= 1.0;
+
+      if (!inUpperSlope && !inLowerSkirt) continue;
+
+      const yFront = baseOff + ry * Math.sqrt(Math.max(0, 1 - dxNorm * dxNorm));
+      const depth = (ly - topOff) / Math.max(1, yFront - topOff);
+
+      let col = pal.mid;
+      if (snow) {
+        const isSnow = depth <= 0.48 && dxNorm <= 0.55;
+        if (isSnow) {
+          col =
+            dxNorm < -0.1
+              ? snow.snowLit
+              : depth > 0.36 || dxNorm > 0.3
+              ? snow.snowDark
+              : snow.snowMid;
+        } else if (depth > 0.87 || dxNorm > 0.42) {
+          col = pal.dark;
+        } else if (dxNorm < -0.22 && depth < 0.82) {
+          col = pal.lit;
+        }
+      } else {
+        if (depth > 0.87 || dxNorm > 0.42) {
+          col = pal.dark;
+        } else if (dxNorm < -0.25 && depth < 0.78) {
+          col = pal.hi;
+        } else if (dxNorm < 0.12 && depth < 0.86) {
+          col = pal.lit;
+        }
+      }
+      fg.set(x, y, col);
+    }
+  }
+}
+
 function drawPineTree(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
-  const s1 = Math.round(Math.sin(t) * 0.6);
-  const s2 = Math.round(Math.sin(t - 0.5) * 1.1);
-  const s3 = Math.round(Math.sin(t - 1.0) * 1.6);
+  const s1 = Math.round(Math.sin(t) * 0.55);
+  const s2 = Math.round(Math.sin(t - 0.5) * 0.95);
+  const s3 = Math.round(Math.sin(t - 1.0) * 1.35);
 
-  out.ellipse(12, 21, 5.5, 2.0, [10, 18, 14, 95], true);
+  out.ellipse(12, 19.3, 6.8, 3.1, [10, 18, 14, 92], true);
 
-  for (let y = 17; y <= 20; y++) {
+  for (let y = 17; y <= 19; y++) {
     fg.set(11, y, PAL.pine.bark);
     fg.set(12, y, PAL.pine.barkDark);
   }
 
-  const tiers = [
-    { topY: 11, h: 6, maxW: 6, sway: s1 },
-    { topY: 7, h: 6, maxW: 5, sway: s2 },
-    { topY: 3, h: 5, maxW: 3, sway: s3 },
-  ];
-  for (const tr of tiers) {
-    for (let dy = 0; dy <= tr.h; dy++) {
-      const w = Math.max(0, Math.round((dy / tr.h) * tr.maxW));
-      const cx = 12 + Math.round(tr.sway * (1 - dy / tr.h));
-      for (let dx = -w; dx <= w; dx++) {
-        let col = PAL.pine.mid;
-        if (dx < -w * 0.3 && dy < tr.h * 0.7) col = PAL.pine.hi;
-        else if (dx < 0) col = PAL.pine.lit;
-        else if (dx > w * 0.35 || dy === tr.h) col = PAL.pine.dark;
-        fg.set(cx + dx, tr.topY + dy, col);
-      }
-    }
-  }
+  paintConiferTier60(fg, 12 + s1, 10, 14.2, 6.8, 3.1, PAL.pine);
+  paintConiferTier60(fg, 12 + s2, 6, 10.4, 5.4, 2.5, PAL.pine);
+  paintConiferTier60(fg, 12 + s3, 2, 6.5, 3.6, 1.7, PAL.pine);
+
   fg.outline(PAL.pine.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawPineChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.3, 6.8, 3.1, [10, 18, 14, 92], true);
+
+  for (let y = 17; y <= 19; y++) {
+    fg.set(11, y, PAL.pine.bark);
+    fg.set(12, y, PAL.pine.barkDark);
+  }
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  paintConiferTier60(fg, 12 + dx, 10, 14.2, 6.8, 3.1, PAL.pine);
+  paintConiferTier60(fg, 12 + dx, 6, 10.4, 5.4, 2.5, PAL.pine);
+  paintConiferTier60(fg, 12 + dx, 2, 6.5, 3.6, 1.7, PAL.pine);
+
+  fg.outline(PAL.pine.outline);
+  paintTreeChopHitFx(fx, frame, PAL.pine.hi, PAL.pine.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawPineFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawPineStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PAL.pine.bark);
+      fg.set(10, y, PAL.pine.barkDark);
+    }
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.3, 6.8, 3.1, [10, 18, 14, 92], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, PAL.pine.bark);
+      fg.set(12 + ox, y + oy, PAL.pine.barkDark);
+    }
+    paintConiferTier60(fg, 12 + ox, 10 + oy, 14.2 + oy, 6.8, 3.1, PAL.pine);
+    paintConiferTier60(fg, 12 + ox, 6 + oy, 10.4 + oy, 5.4, 2.5, PAL.pine);
+    paintConiferTier60(fg, 12 + ox, 2 + oy, 6.5 + oy, 3.6, 1.7, PAL.pine);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.3, 6.8, 3.1, [10, 18, 14, 92], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, PAL.pine.bark);
+      fg.set(12 + ox, y + oy, PAL.pine.barkDark);
+    }
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+    paintConiferTier60(fg, 13 + ox, 10 + oy, 14.2 + oy, 6.8, 3.1, PAL.pine);
+    paintConiferTier60(fg, 13 + ox, 6 + oy, 10.4 + oy, 5.4, 2.5, PAL.pine);
+    paintConiferTier60(fg, 13 + ox, 2 + oy, 6.5 + oy, 3.6, 1.7, PAL.pine);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.5, 23.5 + s * 1.0, 6.8 + s * 2.5, 2.9, [10, 18, 14, 92], true);
+    drawPineStump();
+
+    const px = 10 + s * 3.8;
+    const py = 22.8;
+    // Detached cut trunk butt separating right of stump
+    fg.line(Math.round(px), Math.round(py - 1), Math.round(px + s * 3.5), Math.round(py - c * 2.5 - 1), PAL.pine.bark);
+    fg.line(Math.round(px), Math.round(py), Math.round(px + s * 3.5), Math.round(py - c * 2.5), PAL.pine.barkDark);
+    fg.set(Math.round(px), Math.round(py - 1), TREE_HEART_LIT);
+    fg.set(Math.round(px), Math.round(py), TREE_HEART_MID);
+
+    const scale = 1 - s * 0.14;
+    paintConiferTier60Rotated(fg, px, py, rad, -9, -4.8, 6.6, 3.0, PAL.pine, undefined, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -13, -8.6, 5.2, 2.4, PAL.pine, undefined, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -17, -12.5, 3.5, 1.7, PAL.pine, undefined, scale);
+  } else {
+    out.ellipse(9.5, 23.6, 4.6, 2.3, [10, 18, 14, 92], true);
+    drawPineStump();
+  }
+
+  fg.outline(PAL.pine.outline);
+  paintTreeFallFx(fx, frame, PAL.pine.hi, PAL.pine.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
   return res;
 }
 
@@ -1605,55 +3635,21 @@ function drawPineSnow(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
   const s1 = Math.round(Math.sin(t) * 0.5);
-  const s2 = Math.round(Math.sin(t - 0.5) * 0.9);
-  const s3 = Math.round(Math.sin(t - 1.0) * 1.3);
+  const s2 = Math.round(Math.sin(t - 0.5) * 0.85);
+  const s3 = Math.round(Math.sin(t - 1.0) * 1.2);
 
-  const snowPal = {
-    outline: hex('#162329'),
-    dark: hex('#1b3d3b'),
-    mid: hex('#275952'),
-    lit: hex('#397a6e'),
-    hi: hex('#519c8b'),
-    snowLit: hex('#eef7fc'),
-    snowMid: hex('#cde2f2'),
-    snowDark: hex('#9cb9d4'),
-    bark: hex('#52372a'),
-    barkDark: hex('#38241b'),
-  };
+  out.ellipse(12, 19.3, 6.8, 3.1, [14, 22, 30, 90], true);
 
-  out.ellipse(12, 21, 5.6, 2.0, [14, 22, 30, 90], true);
-
-  for (let y = 17; y <= 20; y++) {
-    fg.set(11, y, snowPal.bark);
-    fg.set(12, y, snowPal.barkDark);
+  for (let y = 17; y <= 19; y++) {
+    fg.set(11, y, PINE_SNOW_PAL.bark);
+    fg.set(12, y, PINE_SNOW_PAL.barkDark);
   }
 
-  const tiers = [
-    { topY: 11, h: 6, maxW: 6, sway: s1 },
-    { topY: 7, h: 6, maxW: 5, sway: s2 },
-    { topY: 3, h: 5, maxW: 3, sway: s3 },
-  ];
-  for (const tr of tiers) {
-    for (let dy = 0; dy <= tr.h; dy++) {
-      const w = Math.max(0, Math.round((dy / tr.h) * tr.maxW));
-      const cx = 12 + Math.round(tr.sway * (1 - dy / tr.h));
-      for (let dx = -w; dx <= w; dx++) {
-        // Snow cap along top slopes of each tier
-        const isSnow = dy <= Math.floor(tr.h * 0.42) && dx <= Math.ceil(w * 0.5);
-        let col = snowPal.mid;
-        if (isSnow) {
-          col = dx < 0 ? snowPal.snowLit : dy === Math.floor(tr.h * 0.42) ? snowPal.snowDark : snowPal.snowMid;
-        } else if (dx < -w * 0.25) {
-          col = snowPal.lit;
-        } else if (dx > w * 0.35 || dy === tr.h) {
-          col = snowPal.dark;
-        }
-        fg.set(cx + dx, tr.topY + dy, col);
-      }
-    }
-  }
+  paintConiferTier60(fg, 12 + s1, 10, 14.2, 6.8, 3.1, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  paintConiferTier60(fg, 12 + s2, 6, 10.4, 5.4, 2.5, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  paintConiferTier60(fg, 12 + s3, 2, 6.5, 3.6, 1.7, PINE_SNOW_PAL, PINE_SNOW_PAL);
 
-  fg.outline(snowPal.outline);
+  fg.outline(PINE_SNOW_PAL.outline);
 
   // Two tiny drifting snowflakes
   const fy1 = 4 + ((frame + 2) % 16);
@@ -1668,318 +3664,741 @@ function drawPineSnow(frame: number): HTMLCanvasElement {
   return res;
 }
 
+function drawPineSnowChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.3, 6.8, 3.1, [14, 22, 30, 90], true);
+
+  for (let y = 17; y <= 19; y++) {
+    fg.set(11, y, PINE_SNOW_PAL.bark);
+    fg.set(12, y, PINE_SNOW_PAL.barkDark);
+  }
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  paintConiferTier60(fg, 12 + dx, 10, 14.2, 6.8, 3.1, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  paintConiferTier60(fg, 12 + dx, 6, 10.4, 5.4, 2.5, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  paintConiferTier60(fg, 12 + dx, 2, 6.5, 3.6, 1.7, PINE_SNOW_PAL, PINE_SNOW_PAL);
+
+  fg.outline(PINE_SNOW_PAL.outline);
+  paintTreeChopHitFx(fx, frame, PINE_SNOW_PAL.snowLit, PINE_SNOW_PAL.snowMid);
+  if (frame === 9 || frame === 10) {
+    fx.set(8, 11 + (frame - 8), PINE_SNOW_PAL.snowLit);
+    fx.set(15, 10 + (frame - 8), PINE_SNOW_PAL.snowMid);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawPineSnowFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawSnowPineStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PINE_SNOW_PAL.bark);
+      fg.set(10, y, PINE_SNOW_PAL.barkDark);
+    }
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.3, 6.8, 3.1, [14, 22, 30, 90], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, PINE_SNOW_PAL.bark);
+      fg.set(12 + ox, y + oy, PINE_SNOW_PAL.barkDark);
+    }
+    paintConiferTier60(fg, 12 + ox, 10 + oy, 14.2 + oy, 6.8, 3.1, PINE_SNOW_PAL, PINE_SNOW_PAL);
+    paintConiferTier60(fg, 12 + ox, 6 + oy, 10.4 + oy, 5.4, 2.5, PINE_SNOW_PAL, PINE_SNOW_PAL);
+    paintConiferTier60(fg, 12 + ox, 2 + oy, 6.5 + oy, 3.6, 1.7, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.3, 6.8, 3.1, [14, 22, 30, 90], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, PINE_SNOW_PAL.bark);
+      fg.set(12 + ox, y + oy, PINE_SNOW_PAL.barkDark);
+    }
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+    paintConiferTier60(fg, 13 + ox, 10 + oy, 14.2 + oy, 6.8, 3.1, PINE_SNOW_PAL, PINE_SNOW_PAL);
+    paintConiferTier60(fg, 13 + ox, 6 + oy, 10.4 + oy, 5.4, 2.5, PINE_SNOW_PAL, PINE_SNOW_PAL);
+    paintConiferTier60(fg, 13 + ox, 2 + oy, 6.5 + oy, 3.6, 1.7, PINE_SNOW_PAL, PINE_SNOW_PAL);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.5, 23.5 + s * 1.0, 6.8 + s * 2.5, 2.9, [14, 22, 30, 90], true);
+    drawSnowPineStump();
+
+    const px = 10 + s * 3.8;
+    const py = 22.8;
+    fg.line(Math.round(px), Math.round(py - 1), Math.round(px + s * 3.5), Math.round(py - c * 2.5 - 1), PINE_SNOW_PAL.bark);
+    fg.line(Math.round(px), Math.round(py), Math.round(px + s * 3.5), Math.round(py - c * 2.5), PINE_SNOW_PAL.barkDark);
+    fg.set(Math.round(px), Math.round(py - 1), TREE_HEART_LIT);
+    fg.set(Math.round(px), Math.round(py), TREE_HEART_MID);
+
+    const scale = 1 - s * 0.14;
+    paintConiferTier60Rotated(fg, px, py, rad, -9, -4.8, 6.6, 3.0, PINE_SNOW_PAL, PINE_SNOW_PAL, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -13, -8.6, 5.2, 2.4, PINE_SNOW_PAL, PINE_SNOW_PAL, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -17, -12.5, 3.5, 1.7, PINE_SNOW_PAL, PINE_SNOW_PAL, scale);
+  } else {
+    out.ellipse(9.5, 23.6, 4.6, 2.3, [14, 22, 30, 90], true);
+    drawSnowPineStump();
+  }
+
+  fg.outline(PINE_SNOW_PAL.outline);
+  paintTreeFallFx(fx, frame, PINE_SNOW_PAL.snowLit, PINE_SNOW_PAL.snowMid);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
 function drawPineTall(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
-  const s1 = Math.round(Math.sin(t) * 0.5);
-  const s2 = Math.round(Math.sin(t - 0.4) * 0.9);
-  const s3 = Math.round(Math.sin(t - 0.8) * 1.3);
-  const s4 = Math.round(Math.sin(t - 1.2) * 1.7);
+  const s1 = Math.round(Math.sin(t) * 0.45);
+  const s2 = Math.round(Math.sin(t - 0.4) * 0.8);
+  const s3 = Math.round(Math.sin(t - 0.8) * 1.15);
+  const s4 = Math.round(Math.sin(t - 1.2) * 1.5);
 
-  const sprucePal = {
-    outline: hex('#111f1a'),
-    dark: hex('#16382b'),
-    mid: hex('#204f3b'),
-    lit: hex('#2e6e4f'),
-    hi: hex('#439165'),
-    bark: hex('#593b2c'),
-    barkDark: hex('#3b251b'),
-  };
+  out.ellipse(12, 19.5, 5.8, 2.7, [10, 18, 14, 95], true);
 
-  out.ellipse(12, 21.2, 4.6, 1.7, [10, 18, 14, 95], true);
-
-  for (let y = 17; y <= 20; y++) {
-    fg.set(11, y, sprucePal.bark);
-    fg.set(12, y, sprucePal.barkDark);
+  for (let y = 17; y <= 19; y++) {
+    fg.set(11, y, SPRUCE_TALL_PAL.bark);
+    fg.set(12, y, SPRUCE_TALL_PAL.barkDark);
   }
 
-  const tiers = [
-    { topY: 13, h: 5, maxW: 4.5, sway: s1 },
-    { topY: 9, h: 5, maxW: 4.0, sway: s2 },
-    { topY: 5, h: 5, maxW: 3.0, sway: s3 },
-    { topY: 2, h: 4, maxW: 2.0, sway: s4 },
-  ];
-  for (const tr of tiers) {
-    for (let dy = 0; dy <= tr.h; dy++) {
-      const w = Math.max(0, Math.round((dy / tr.h) * tr.maxW));
-      const cx = 12 + Math.round(tr.sway * (1 - dy / tr.h));
-      for (let dx = -w; dx <= w; dx++) {
-        let col = sprucePal.mid;
-        if (dx < -w * 0.3 && dy < tr.h * 0.7) col = sprucePal.hi;
-        else if (dx < 0) col = sprucePal.lit;
-        else if (dx > w * 0.35 || dy === tr.h) col = sprucePal.dark;
-        fg.set(cx + dx, tr.topY + dy, col);
-      }
-    }
-  }
-  // Slender spire tip
-  fg.set(12 + s4, 1, sprucePal.hi);
+  paintConiferTier60(fg, 12 + s1, 11.5, 14.8, 5.5, 2.5, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + s2, 8.2, 11.4, 4.7, 2.1, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + s3, 4.8, 8.0, 3.6, 1.7, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + s4, 1.8, 4.8, 2.3, 1.1, SPRUCE_TALL_PAL);
+  fg.set(12 + s4, 1, SPRUCE_TALL_PAL.hi);
 
-  fg.outline(sprucePal.outline);
+  fg.outline(SPRUCE_TALL_PAL.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
 }
 
-function drawPineSapling(frame: number): HTMLCanvasElement {
+function drawPineTallChopHit(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const t = (frame / 16) * Math.PI * 2;
-  const s1 = Math.round(Math.sin(t) * 1.1);
-  const s2 = Math.round(Math.sin(t - 0.6) * 1.8);
+  const fx = new PixelGrid(24, 24);
+  const { dx } = getTreeChopRecoil(frame);
 
-  const sapPal = {
-    outline: hex('#15261c'),
-    dark: hex('#235436'),
-    mid: hex('#34784a'),
-    lit: hex('#4ba15f'),
-    hi: hex('#71cc7c'),
-    bark: hex('#6e4934'),
-    barkDark: hex('#4a3022'),
-  };
+  out.ellipse(12, 19.5, 5.8, 2.7, [10, 18, 14, 95], true);
 
-  out.ellipse(12, 21, 3.8, 1.3, [10, 18, 14, 85], true);
-
-  for (let y = 17; y <= 20; y++) {
-    const lean = y < 19 ? Math.round(s1 * 0.4) : 0;
-    fg.set(11 + lean, y, sapPal.bark);
-    fg.set(12 + lean, y, sapPal.barkDark);
+  for (let y = 17; y <= 19; y++) {
+    fg.set(11, y, SPRUCE_TALL_PAL.bark);
+    fg.set(12, y, SPRUCE_TALL_PAL.barkDark);
+  }
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
   }
 
-  const tiers = [
-    { topY: 12, h: 5, maxW: 4, sway: s1 },
-    { topY: 8, h: 5, maxW: 3, sway: s2 },
-  ];
-  for (const tr of tiers) {
-    for (let dy = 0; dy <= tr.h; dy++) {
-      const w = Math.max(0, Math.round((dy / tr.h) * tr.maxW));
-      const cx = 12 + Math.round(tr.sway * (1 - dy / tr.h));
-      for (let dx = -w; dx <= w; dx++) {
-        let col = sapPal.mid;
-        if (dx < -w * 0.25 && dy < tr.h * 0.7) col = sapPal.hi;
-        else if (dx < 0) col = sapPal.lit;
-        else if (dx > w * 0.35 || dy === tr.h) col = sapPal.dark;
-        fg.set(cx + dx, tr.topY + dy, col);
-      }
-    }
-  }
-  fg.set(12 + s2, 7, sapPal.hi);
+  paintConiferTier60(fg, 12 + dx, 11.5, 14.8, 5.5, 2.5, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + dx, 8.2, 11.4, 4.7, 2.1, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + dx, 4.8, 8.0, 3.6, 1.7, SPRUCE_TALL_PAL);
+  paintConiferTier60(fg, 12 + dx, 1.8, 4.8, 2.3, 1.1, SPRUCE_TALL_PAL);
+  fg.set(12 + dx, 1, SPRUCE_TALL_PAL.hi);
 
-  fg.outline(sapPal.outline);
+  fg.outline(SPRUCE_TALL_PAL.outline);
+  paintTreeChopHitFx(fx, frame, SPRUCE_TALL_PAL.hi, SPRUCE_TALL_PAL.lit);
+
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawPineTallFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawSpruceStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, SPRUCE_TALL_PAL.bark);
+      fg.set(10, y, SPRUCE_TALL_PAL.barkDark);
+    }
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.5, 5.8, 2.7, [10, 18, 14, 95], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, SPRUCE_TALL_PAL.bark);
+      fg.set(12 + ox, y + oy, SPRUCE_TALL_PAL.barkDark);
+    }
+    paintConiferTier60(fg, 12 + ox, 11.5 + oy, 14.8 + oy, 5.5, 2.5, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 12 + ox, 8.2 + oy, 11.4 + oy, 4.7, 2.1, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 12 + ox, 4.8 + oy, 8.0 + oy, 3.6, 1.7, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 12 + ox, 1.8 + oy, 4.8 + oy, 2.3, 1.1, SPRUCE_TALL_PAL);
+    fg.set(12 + ox, 1 + oy, SPRUCE_TALL_PAL.hi);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.5, 5.8, 2.7, [10, 18, 14, 95], true);
+    for (let y = 17; y <= 19; y++) {
+      fg.set(11 + ox, y + oy, SPRUCE_TALL_PAL.bark);
+      fg.set(12 + ox, y + oy, SPRUCE_TALL_PAL.barkDark);
+    }
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+    paintConiferTier60(fg, 13 + ox, 11.5 + oy, 14.8 + oy, 5.5, 2.5, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 13 + ox, 8.2 + oy, 11.4 + oy, 4.7, 2.1, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 13 + ox, 4.8 + oy, 8.0 + oy, 3.6, 1.7, SPRUCE_TALL_PAL);
+    paintConiferTier60(fg, 13 + ox, 1.8 + oy, 4.8 + oy, 2.3, 1.1, SPRUCE_TALL_PAL);
+    fg.set(13 + ox, 1 + oy, SPRUCE_TALL_PAL.hi);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.0 + s * 7.2, 23.5 + s * 0.8, 5.8 + s * 3.0, 2.6, [10, 18, 14, 95], true);
+    drawSpruceStump();
+
+    const px = 10 + s * 3.8;
+    const py = 22.8;
+    fg.line(Math.round(px), Math.round(py - 1), Math.round(px + s * 3.2), Math.round(py - c * 2.5 - 1), SPRUCE_TALL_PAL.bark);
+    fg.line(Math.round(px), Math.round(py), Math.round(px + s * 3.2), Math.round(py - c * 2.5), SPRUCE_TALL_PAL.barkDark);
+    fg.set(Math.round(px), Math.round(py - 1), TREE_HEART_LIT);
+    fg.set(Math.round(px), Math.round(py), TREE_HEART_MID);
+
+    const scale = 1 - s * 0.16;
+    paintConiferTier60Rotated(fg, px, py, rad, -7.5, -4.2, 5.3, 2.4, SPRUCE_TALL_PAL, undefined, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -10.8, -7.6, 4.5, 2.0, SPRUCE_TALL_PAL, undefined, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -14.2, -11.0, 3.5, 1.6, SPRUCE_TALL_PAL, undefined, scale);
+    paintConiferTier60Rotated(fg, px, py, rad, -17.2, -14.2, 2.2, 1.1, SPRUCE_TALL_PAL, undefined, scale);
+  } else {
+    out.ellipse(9.5, 23.6, 4.2, 2.2, [10, 18, 14, 95], true);
+    drawSpruceStump();
+  }
+
+  fg.outline(SPRUCE_TALL_PAL.outline);
+  paintTreeFallFx(fx, frame, SPRUCE_TALL_PAL.hi, SPRUCE_TALL_PAL.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+const GOLD_BIRCH_PAL = {
+  outline: hex('#33210b'),
+  dark: hex('#ad7213'),
+  mid: hex('#d99b1e'),
+  lit: hex('#f5c538'),
+  hi: hex('#fff07a'),
+};
+
+const CRIMSON_BIRCH_PAL = {
+  outline: hex('#2e1013'),
+  dark: hex('#731c22'),
+  mid: hex('#a8292b'),
+  lit: hex('#d94632'),
+  hi: hex('#f77e45'),
+};
+
+interface SingleBirchSpec {
+  seed: number;
+  pal: { outline: RGBA; dark: RGBA; mid: RGBA; lit: RGBA; hi: RGBA };
+  shadowRx: number;
+  shadowRy: number;
+  shadowCol: RGBA;
+  slender?: boolean;
+  hasRightRoot?: boolean;
+}
+
+const AUTUMN_SPEC: SingleBirchSpec = {
+  seed: 7711,
+  pal: PAL.autumn,
+  shadowRx: 6.9,
+  shadowRy: 3.0,
+  shadowCol: [22, 16, 12, 90],
+};
+
+const GOLDEN_SPEC: SingleBirchSpec = {
+  seed: 8123,
+  pal: GOLD_BIRCH_PAL,
+  shadowRx: 6.4,
+  shadowRy: 2.9,
+  shadowCol: [22, 18, 10, 90],
+  slender: true,
+};
+
+const CRIMSON_SPEC: SingleBirchSpec = {
+  seed: 9047,
+  pal: CRIMSON_BIRCH_PAL,
+  shadowRx: 7.0,
+  shadowRy: 3.0,
+  shadowCol: [24, 14, 14, 92],
+  hasRightRoot: true,
+};
+
+function paintSingleBirchBase(
+  fg: PixelGrid,
+  spec: SingleBirchSpec,
+  ox: number,
+  oy: number,
+  canopyDx = 0,
+  canopyDy = 0,
+  trunkUpperDx = 0,
+  crownTopDx = canopyDx
+): void {
+  const rng = mulberry32(spec.seed);
+  for (let y = 15; y <= 19; y++) {
+    const lean = y < 17 ? trunkUpperDx : 0;
+    fg.set(11 + ox + lean, y + oy, PAL.autumn.birch);
+    fg.set(12 + ox + lean, y + oy, y % 2 === 0 ? PAL.autumn.birchSpot : PAL.autumn.birch);
+    fg.set(13 + ox + lean, y + oy, PAL.autumn.birchShade);
+  }
+  fg.set(10 + ox, 19 + oy, PAL.autumn.birch);
+  if (spec.hasRightRoot) fg.set(14 + ox, 19 + oy, PAL.autumn.birchShade);
+
+  if (spec.slender) {
+    fg.blob(12 + ox + canopyDx, 11.6 + oy + canopyDy, 6.0, 4.0, spec.pal, rng);
+    fg.blob(9.0 + ox + canopyDx, 9.6 + oy + canopyDy, 3.9, 3.4, spec.pal, rng);
+    fg.blob(15.0 + ox + canopyDx, 9.8 + oy + canopyDy, 3.9, 3.2, spec.pal, rng);
+    fg.blob(12 + ox + crownTopDx, 6.8 + oy + canopyDy, 4.6, 3.6, spec.pal, rng);
+    fg.set(11 + ox + canopyDx, 15 + oy + canopyDy, spec.pal.dark);
+    fg.set(12 + ox + canopyDx, 15 + oy + canopyDy, spec.pal.dark);
+  } else {
+    fg.blob(12 + ox + canopyDx, 11.8 + oy + canopyDy, spec.hasRightRoot ? 7.0 : 6.8, 4.2, spec.pal, rng);
+    fg.blob(8.4 + ox + canopyDx, 10.0 + oy + canopyDy, spec.hasRightRoot ? 4.3 : 4.2, 3.5, spec.pal, rng);
+    fg.blob(15.6 + ox + canopyDx, 10.2 + oy + canopyDy, spec.hasRightRoot ? 4.3 : 4.1, 3.4, spec.pal, rng);
+    fg.blob(12 + ox + crownTopDx, spec.hasRightRoot ? 7.3 + oy + canopyDy : 7.4 + oy + canopyDy, spec.hasRightRoot ? 5.2 : 5.0, 3.8, spec.pal, rng);
+    fg.set(11 + ox + canopyDx, 15 + oy + canopyDy, spec.pal.dark);
+    fg.set(12 + ox + canopyDx, 15 + oy + canopyDy, spec.pal.dark);
+    fg.set(13 + ox + canopyDx, 15 + oy + canopyDy, spec.pal.dark);
+  }
+}
+
+function drawBirchChopHit(spec: SingleBirchSpec, frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx, trunkUpperDx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.3, spec.shadowRx, spec.shadowRy, spec.shadowCol, true);
+  paintSingleBirchBase(fg, spec, 0, 0, dx, 0, trunkUpperDx, dx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(spec.pal.outline);
+  paintTreeChopHitFx(fx, frame, spec.pal.hi, spec.pal.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawBirchFall(spec: SingleBirchSpec, frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawBirchStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PAL.autumn.birch);
+      fg.set(10, y, y === 23 ? PAL.autumn.birchSpot : PAL.autumn.birch);
+      fg.set(11, y, PAL.autumn.birchShade);
+    }
+    fg.set(8, 23, PAL.autumn.birch);
+    if (spec.hasRightRoot) fg.set(12, 23, PAL.autumn.birchShade);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_LIT);
+    fg.set(11, 21, TREE_HEART_MID);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.3, spec.shadowRx, spec.shadowRy, spec.shadowCol, true);
+    paintSingleBirchBase(fg, spec, ox, oy, 0, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.3, spec.shadowRx, spec.shadowRy, spec.shadowCol, true);
+    paintSingleBirchBase(fg, spec, ox, oy, 1, 0, 1, 1);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.0, 23.5 + s * 1.0, 7.0 + s * 2.4, 2.9, spec.shadowCol, true);
+    drawBirchStump();
+
+    const bx = 12 + s * 2.0;
+    const by = 19 + s * 3.0;
+    const tx = bx + s * 5.0;
+    const ty = by - c * 4.0;
+    fg.line(Math.round(bx), Math.round(by), Math.round(tx), Math.round(ty), PAL.autumn.birch);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(tx), Math.round(ty + 1), PAL.autumn.birchSpot);
+    fg.line(Math.round(bx), Math.round(by + 2), Math.round(tx), Math.round(ty + 2), PAL.autumn.birchShade);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    const rng = mulberry32(spec.seed);
+    const cx = 15.5 + s * 7.5;
+    const cy = 14.0 + s * 7.8;
+    const squash = 1 - s * 0.25;
+    const baseRx = spec.slender ? 5.9 : 6.6;
+    fg.blob(cx, cy, baseRx * squash, 4.0, spec.pal, rng);
+    fg.blob(cx - 3.2 + s * 1.2, cy - 2.5 - s * 0.5, 4.0 * squash, 3.0, spec.pal, rng);
+    fg.blob(cx + 3.4 - s * 0.9, cy - 0.5 + s * 1.4, 4.0 * squash, 3.0, spec.pal, rng);
+    fg.blob(cx + 1.0 + s * 1.3, cy - (spec.slender ? 4.8 : 4.3) + s * 2.3, 4.6 * squash, 3.1, spec.pal, rng);
+  } else {
+    out.ellipse(10, 23.6, 5.0, 2.4, spec.shadowCol, true);
+    drawBirchStump();
+  }
+
+  fg.outline(spec.pal.outline);
+  paintTreeFallFx(fx, frame, spec.pal.hi, spec.pal.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
   return res;
 }
 
 function drawAutumnTree(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(7711);
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.4);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.9);
+  const swayTop = Math.round(Math.sin(t) * 1.15);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.8);
 
-  out.ellipse(12, 20.5, 6, 2.2, [22, 16, 12, 90], true);
-
-  for (let y = 13; y <= 19; y++) {
-    const lean = y < 16 ? Math.round(swayMid * 0.4) : 0;
-    fg.set(11 + lean, y, PAL.autumn.birch);
-    fg.set(12 + lean, y, y % 3 === 0 ? PAL.autumn.birchSpot : PAL.autumn.birch);
-    fg.set(13 + lean, y, PAL.autumn.birchShade);
-  }
-
-  fg.blob(12 + swayMid, 11, 6, 4.2, PAL.autumn, rng);
-  fg.blob(9 + swayMid, 9, 4, 3.2, PAL.autumn, rng);
-  fg.blob(15 + swayMid, 9.5, 3.8, 3, PAL.autumn, rng);
-  fg.blob(12 + swayTop, 7, 4.5, 3.4, PAL.autumn, rng);
+  out.ellipse(12, 19.3, AUTUMN_SPEC.shadowRx, AUTUMN_SPEC.shadowRy, AUTUMN_SPEC.shadowCol, true);
+  paintSingleBirchBase(fg, AUTUMN_SPEC, 0, 0, swayMid, 0, Math.round(swayMid * 0.35), swayTop);
 
   fg.outline(PAL.autumn.outline);
 
-  const ly = 13 + Math.floor((frame / 16) * 7);
-  const lx = 17 + Math.round(Math.sin(t * 2) * 1.5);
+  const ly = 14 + Math.floor((frame / 16) * 6);
+  const lx = 17 + Math.round(Math.sin(t * 2) * 1.4);
   fg.set(lx, ly, frame % 2 === 0 ? PAL.autumn.hi : PAL.autumn.lit);
 
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
+}
+
+function drawAutumnChopHit(frame: number): HTMLCanvasElement {
+  return drawBirchChopHit(AUTUMN_SPEC, frame);
+}
+
+function drawAutumnFall(frame: number): HTMLCanvasElement {
+  return drawBirchFall(AUTUMN_SPEC, frame);
 }
 
 function drawAutumnGolden(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(8123);
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.3);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.85);
+  const swayTop = Math.round(Math.sin(t) * 1.1);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.75);
 
-  const goldPal = {
-    outline: hex('#33210b'),
-    dark: hex('#ad7213'),
-    mid: hex('#d99b1e'),
-    lit: hex('#f5c538'),
-    hi: hex('#fff07a'),
-  };
+  out.ellipse(12, 19.4, GOLDEN_SPEC.shadowRx, GOLDEN_SPEC.shadowRy, GOLDEN_SPEC.shadowCol, true);
+  paintSingleBirchBase(fg, GOLDEN_SPEC, 0, 0, swayMid, 0, Math.round(swayMid * 0.35), swayTop);
 
-  out.ellipse(12, 20.8, 5.6, 2.0, [22, 18, 10, 90], true);
-
-  // Tall slender birch trunk
-  for (let y = 12; y <= 19; y++) {
-    const lean = y < 16 ? Math.round(swayMid * 0.4) : 0;
-    fg.set(11 + lean, y, PAL.autumn.birch);
-    fg.set(12 + lean, y, y % 2 === 0 ? PAL.autumn.birchSpot : PAL.autumn.birch);
-    fg.set(13 + lean, y, PAL.autumn.birchShade);
-  }
-  fg.set(10, 19, PAL.autumn.birch);
-
-  // Airy tall golden-aspen crown
-  fg.blob(12 + swayMid, 11.5, 5.2, 3.6, goldPal, rng);
-  fg.blob(9.5 + swayMid, 9, 3.6, 3.2, goldPal, rng);
-  fg.blob(14.5 + swayMid, 9.5, 3.5, 3.0, goldPal, rng);
-  fg.blob(12 + swayTop, 6, 4.1, 3.4, goldPal, rng);
-
-  fg.outline(goldPal.outline);
+  fg.outline(GOLD_BIRCH_PAL.outline);
 
   // Two golden leaves fluttering down
-  const ly1 = 12 + Math.floor((frame / 16) * 8);
-  const lx1 = 7 + Math.round(Math.sin(t * 2 + 1) * 1.4);
-  const ly2 = 13 + Math.floor(((frame + 8) % 16) / 16 * 7);
-  const lx2 = 17 + Math.round(Math.cos(t * 2) * 1.3);
-  fg.set(lx1, ly1, goldPal.hi);
-  fg.set(lx2, ly2, goldPal.lit);
+  const ly1 = 13 + Math.floor((frame / 16) * 7);
+  const lx1 = 7 + Math.round(Math.sin(t * 2 + 1) * 1.3);
+  const ly2 = 14 + Math.floor((((frame + 8) % 16) / 16) * 6);
+  const lx2 = 17 + Math.round(Math.cos(t * 2) * 1.2);
+  fg.set(lx1, ly1, GOLD_BIRCH_PAL.hi);
+  fg.set(lx2, ly2, GOLD_BIRCH_PAL.lit);
 
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
+}
+
+function drawAutumnGoldenChopHit(frame: number): HTMLCanvasElement {
+  return drawBirchChopHit(GOLDEN_SPEC, frame);
+}
+
+function drawAutumnGoldenFall(frame: number): HTMLCanvasElement {
+  return drawBirchFall(GOLDEN_SPEC, frame);
 }
 
 function drawAutumnCrimson(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(9047);
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.2);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.8);
-  const bob = Math.round(Math.cos(t * 2) * 0.45);
+  const swayTop = Math.round(Math.sin(t) * 1.05);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.75);
+  const bob = Math.round(Math.cos(t * 2) * 0.4);
 
-  const crimsonPal = {
-    outline: hex('#2e1013'),
-    dark: hex('#731c22'),
-    mid: hex('#a8292b'),
-    lit: hex('#d94632'),
-    hi: hex('#f77e45'),
-  };
+  out.ellipse(12, 19.3, CRIMSON_SPEC.shadowRx, CRIMSON_SPEC.shadowRy, CRIMSON_SPEC.shadowCol, true);
+  paintSingleBirchBase(fg, CRIMSON_SPEC, 0, 0, swayMid, bob, Math.round(swayMid * 0.3), swayTop);
 
-  out.ellipse(12, 20.5, 6.4, 2.2, [24, 14, 14, 92], true);
+  fg.outline(CRIMSON_BIRCH_PAL.outline);
 
-  for (let y = 13; y <= 19; y++) {
-    const lean = y < 16 ? Math.round(swayMid * 0.35) : 0;
-    fg.set(11 + lean, y, PAL.autumn.birch);
-    fg.set(12 + lean, y, y % 3 === 1 ? PAL.autumn.birchSpot : PAL.autumn.birch);
-    fg.set(13 + lean, y, PAL.autumn.birchShade);
-  }
-  fg.set(10, 19, PAL.autumn.birch);
-  fg.set(14, 19, PAL.autumn.birchShade);
-
-  fg.blob(12 + swayMid, 11 + bob, 6.6, 4.0, crimsonPal, rng);
-  fg.blob(8.5 + swayMid, 9.5 + bob, 4.0, 3.2, crimsonPal, rng);
-  fg.blob(15.5 + swayMid, 9.5 + bob, 4.0, 3.1, crimsonPal, rng);
-  fg.blob(12 + swayTop, 7 + bob, 4.6, 3.4, crimsonPal, rng);
-
-  fg.outline(crimsonPal.outline);
-
-  const ly = 13 + Math.floor((frame / 16) * 7);
-  const lx = 16 + Math.round(Math.sin(t * 2) * 1.5);
-  fg.set(lx, ly, frame % 2 === 0 ? crimsonPal.hi : crimsonPal.lit);
+  const ly = 14 + Math.floor((frame / 16) * 6);
+  const lx = 16 + Math.round(Math.sin(t * 2) * 1.4);
+  fg.set(lx, ly, frame % 2 === 0 ? CRIMSON_BIRCH_PAL.hi : CRIMSON_BIRCH_PAL.lit);
 
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
 }
 
+function drawAutumnCrimsonChopHit(frame: number): HTMLCanvasElement {
+  return drawBirchChopHit(CRIMSON_SPEC, frame);
+}
+
+function drawAutumnCrimsonFall(frame: number): HTMLCanvasElement {
+  return drawBirchFall(CRIMSON_SPEC, frame);
+}
+
+function paintAutumnTwinBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  swayL = 0,
+  swayR = 0
+): void {
+  const rng = mulberry32(9511);
+  // Twin short diverging white birch trunks (y = 15..19 + oy)
+  for (let y = 15; y <= 19; y++) {
+    const p = (19 - y) / 4;
+    const lx = Math.round(11 - p * 2.0 + swayL * p * 0.35) + ox;
+    const rx = Math.round(13 + p * 2.0 + swayR * p * 0.35) + ox;
+    fg.set(lx, y + oy, PAL.autumn.birch);
+    fg.set(lx + 1, y + oy, y % 2 === 0 ? PAL.autumn.birchSpot : PAL.autumn.birchShade);
+    fg.set(rx - 1, y + oy, PAL.autumn.birch);
+    fg.set(rx, y + oy, y % 2 === 1 ? PAL.autumn.birchSpot : PAL.autumn.birchShade);
+  }
+  fg.set(12 + ox, 19 + oy, PAL.autumn.birch);
+
+  // Twin broad 60° overhead canopies
+  fg.blob(8.5 + ox + swayL, 10.6 + oy, 4.8, 3.8, PAL.autumn, rng);
+  fg.blob(7.2 + ox + swayL, 8.2 + oy, 3.6, 2.9, PAL.autumn, rng);
+  fg.blob(15.5 + ox + swayR, 11.2 + oy, 4.7, 3.7, PAL.autumn, rng);
+  fg.blob(16.5 + ox + swayR, 8.6 + oy, 3.6, 2.9, PAL.autumn, rng);
+  fg.blob(12 + ox + swayL, 9.2 + oy, 3.9, 3.0, PAL.autumn, rng);
+}
+
 function drawAutumnTwin(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(9511);
   const t = (frame / 16) * Math.PI * 2;
-  const swayL = Math.round(Math.sin(t) * 1.3);
-  const swayR = Math.round(Math.sin(t - 0.7) * 1.2);
+  const swayL = Math.round(Math.sin(t) * 1.1);
+  const swayR = Math.round(Math.sin(t - 0.7) * 1.0);
 
-  out.ellipse(12, 20.8, 7.0, 2.1, [22, 16, 12, 90], true);
-
-  // Twin diverging white birch trunks
-  for (let y = 13; y <= 19; y++) {
-    const p = (19 - y) / 6;
-    const lx = Math.round(11 - p * 2.2 + swayL * p * 0.4);
-    const rx = Math.round(13 + p * 2.2 + swayR * p * 0.4);
-    fg.set(lx, y, PAL.autumn.birch);
-    fg.set(lx + 1, y, y % 3 === 0 ? PAL.autumn.birchSpot : PAL.autumn.birchShade);
-    fg.set(rx - 1, y, PAL.autumn.birch);
-    fg.set(rx, y, y % 3 === 1 ? PAL.autumn.birchSpot : PAL.autumn.birchShade);
-  }
-  fg.set(12, 19, PAL.autumn.birch);
-
-  // Left amber-orange canopy & right golden-orange canopy
-  fg.blob(8.5 + swayL, 9.5, 4.5, 3.6, PAL.autumn, rng);
-  fg.blob(7 + swayL, 7.5, 3.2, 2.6, PAL.autumn, rng);
-  fg.blob(15.5 + swayR, 10.5, 4.4, 3.5, PAL.autumn, rng);
-  fg.blob(16.5 + swayR, 8, 3.2, 2.6, PAL.autumn, rng);
-  fg.blob(12 + swayL, 8.5, 3.3, 2.7, PAL.autumn, rng);
+  out.ellipse(12, 19.4, 7.6, 3.1, [22, 16, 12, 90], true);
+  paintAutumnTwinBase(fg, 0, 0, swayL, swayR);
 
   fg.outline(PAL.autumn.outline);
 
-  const ly = 13 + Math.floor((frame / 16) * 7);
-  const lx = 12 + Math.round(Math.sin(t * 2) * 1.6);
+  const ly = 14 + Math.floor((frame / 16) * 6);
+  const lx = 12 + Math.round(Math.sin(t * 2) * 1.5);
   fg.set(lx, ly, frame % 2 === 0 ? PAL.autumn.hi : PAL.autumn.lit);
 
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
   return res;
+}
+
+function drawAutumnTwinChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 7.6, 3.1, [22, 16, 12, 90], true);
+  paintAutumnTwinBase(fg, 0, 0, dx, dx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+    fg.set(13, 18, TREE_HEART_LIT);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+    fg.set(13, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(PAL.autumn.outline);
+  paintTreeChopHitFx(fx, frame, PAL.autumn.hi, PAL.autumn.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawAutumnTwinFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawTwinStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, PAL.autumn.birch);
+      fg.set(10, y, y === 23 ? PAL.autumn.birchSpot : PAL.autumn.birchShade);
+      fg.set(11, y, PAL.autumn.birch);
+      fg.set(12, y, PAL.autumn.birchShade);
+    }
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+    fg.set(11, 21, TREE_HEART_LIT);
+    fg.set(12, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.4, 7.6, 3.1, [22, 16, 12, 90], true);
+    paintAutumnTwinBase(fg, ox, oy, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.4, 7.6, 3.1, [22, 16, 12, 90], true);
+    paintAutumnTwinBase(fg, ox, oy, 1, 1);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.5, 23.6 + s * 1.0, 7.6 + s * 2.5, 3.0, [22, 16, 12, 90], true);
+    drawTwinStump();
+
+    // Twin detached birch trunks tipping right together
+    const bx = 12 + s * 2.2;
+    const by = 19.5 + s * 2.5;
+    const txL = bx + s * 5.0 - c * 1.5;
+    const tyL = by - c * 4.5 - s * 1.2;
+    const txR = bx + s * 5.2 + c * 1.5;
+    const tyR = by - c * 3.8 + s * 1.4;
+    fg.line(Math.round(bx), Math.round(by), Math.round(txL), Math.round(tyL), PAL.autumn.birch);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(txL), Math.round(tyL + 1), PAL.autumn.birchSpot);
+    fg.line(Math.round(bx), Math.round(by + 2), Math.round(txR), Math.round(tyR), PAL.autumn.birch);
+    fg.line(Math.round(bx), Math.round(by + 3), Math.round(txR), Math.round(tyR + 1), PAL.autumn.birchShade);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 2), TREE_HEART_LIT);
+
+    const rng = mulberry32(9511);
+    const squash = 1 - s * 0.25;
+    fg.blob(txL + s * 2.5, tyL - c * 1.5, 4.4 * squash, 3.4, PAL.autumn, rng);
+    fg.blob(txL + s * 4.5, tyL - c * 2.8, 3.4 * squash, 2.7, PAL.autumn, rng);
+    fg.blob(txR + s * 2.6, tyR + c * 0.4, 4.4 * squash, 3.3, PAL.autumn, rng);
+    fg.blob(txR + s * 4.6, tyR - c * 0.8, 3.4 * squash, 2.7, PAL.autumn, rng);
+    fg.blob((txL + txR) * 0.5 + s * 2.5, (tyL + tyR) * 0.5 - c * 1.2, 3.7 * squash, 2.8, PAL.autumn, rng);
+  } else {
+    out.ellipse(10.5, 23.7, 5.5, 2.5, [22, 16, 12, 90], true);
+    drawTwinStump();
+  }
+
+  fg.outline(PAL.autumn.outline);
+  paintTreeFallFx(fx, frame, PAL.autumn.hi, PAL.autumn.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+const PALM_FRONDS = [
+  { ang: -2.65, len: 6.2, phase: 0.2 },
+  { ang: -1.7, len: 4.5, phase: 0.6 },
+  { ang: -0.75, len: 6.0, phase: 1.0 },
+  { ang: 0.08, len: 6.4, phase: 1.3 },
+  { ang: 0.88, len: 5.2, phase: 1.7 },
+  { ang: 1.92, len: 4.6, phase: 2.1 },
+  { ang: 2.85, len: 6.0, phase: 2.5 },
+] as const;
+
+function paintPalmRosette(
+  fg: PixelGrid,
+  topX: number,
+  topY: number,
+  t: number,
+  rotRad = 0,
+  frondScale = 1.0,
+  swayAmp = 0.18
+): void {
+  for (const f of PALM_FRONDS) {
+    const wave = swayAmp > 0 ? Math.sin(t + f.phase) * swayAmp : 0;
+    const len = f.len * frondScale;
+    for (let s = 1; s <= len; s++) {
+      const p = s / len;
+      const a = f.ang + rotRad + wave * p + (Math.cos(f.ang) >= 0 ? 0.2 : -0.2) * p * 0.45;
+      const fx = Math.round(topX + Math.cos(a) * s);
+      const fy = Math.round(topY + Math.sin(a) * s * 0.68);
+      const col = p < 0.35 ? PAL.palm.hi : p < 0.7 ? PAL.palm.lit : PAL.palm.mid;
+      fg.set(fx, fy, col);
+      if (p < 0.85) {
+        fg.set(fx, fy + 1, p > 0.55 || Math.sin(a) > 0.2 ? PAL.palm.dark : PAL.palm.mid);
+        if (Math.abs(Math.sin(a)) > 0.55 && p > 0.25 && p < 0.75) {
+          fg.set(fx + (Math.cos(a) >= 0 ? 1 : -1), fy, PAL.palm.lit);
+        }
+      }
+    }
+  }
+  fg.set(Math.round(topX), Math.round(topY), PAL.palm.barkDark);
+  fg.set(Math.round(topX) + 1, Math.round(topY), PAL.palm.bark);
+  fg.set(Math.round(topX), Math.round(topY) + 1, PAL.palm.barkDark);
 }
 
 function drawPalmTree(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
-  const sway = Math.sin(t) * 1.3;
+  const sway = Math.sin(t) * 1.1;
 
-  out.ellipse(11, 21, 5.5, 1.8, [25, 22, 12, 85], true);
+  out.ellipse(12, 19.3, 6.8, 3.0, [25, 22, 12, 86], true);
 
   let topX = 12;
-  let topY = 9;
-  for (let i = 0; i <= 11; i++) {
-    const p = i / 11;
-    const x = Math.round(10 + Math.sin(p * 1.4) * 2.5 + sway * p * 0.8);
-    const y = 20 - i;
+  let topY = 10;
+  for (let i = 0; i <= 9; i++) {
+    const p = i / 9;
+    const x = Math.round(10.5 + Math.sin(p * 1.3) * 1.8 + sway * p * 0.7);
+    const y = 19 - i;
     fg.set(x, y, i % 2 === 0 ? PAL.palm.barkHi : PAL.palm.bark);
     fg.set(x + 1, y, PAL.palm.barkDark);
-    if (i === 11) {
+    if (i === 9) {
       topX = x;
       topY = y;
     }
   }
-
-  const fronds = [
-    { ang: -2.6, len: 6.5, phase: 0.2 },
-    { ang: -1.9, len: 5.5, phase: 0.6 },
-    { ang: -0.4, len: 6.5, phase: 1.0 },
-    { ang: 0.35, len: 6.0, phase: 1.4 },
-    { ang: 1.2, len: 4.5, phase: 1.8 },
-  ];
-  for (const f of fronds) {
-    const wave = Math.sin(t + f.phase) * 0.22;
-    for (let s = 1; s <= f.len; s++) {
-      const p = s / f.len;
-      const a = f.ang + wave * p + p * 0.45;
-      const fx = Math.round(topX + Math.cos(a) * s);
-      const fy = Math.round(topY + Math.sin(a) * s * 0.8);
-      const col = p < 0.35 ? PAL.palm.hi : p < 0.7 ? PAL.palm.lit : PAL.palm.mid;
-      fg.set(fx, fy, col);
-      fg.set(fx, fy + 1, PAL.palm.dark);
-    }
-  }
-  fg.set(topX, topY, PAL.palm.barkDark);
-  fg.set(topX + 1, topY + 1, PAL.palm.bark);
+  fg.set(10, 19, PAL.palm.bark);
+  paintPalmRosette(fg, topX, topY, t, 0, 1.0, 0.18);
 
   fg.outline(PAL.palm.outline);
   const res = out.toCanvas();
@@ -1987,41 +4406,182 @@ function drawPalmTree(frame: number): HTMLCanvasElement {
   return res;
 }
 
+function drawPalmChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.3, 6.8, 3.0, [25, 22, 12, 86], true);
+
+  let topX = 12;
+  let topY = 10;
+  for (let i = 0; i <= 9; i++) {
+    const p = i / 9;
+    const x = Math.round(10.5 + Math.sin(p * 1.3) * 1.8 + dx * p);
+    const y = 19 - i;
+    fg.set(x, y, i % 2 === 0 ? PAL.palm.barkHi : PAL.palm.bark);
+    fg.set(x + 1, y, PAL.palm.barkDark);
+    if (i === 9) {
+      topX = x;
+      topY = y;
+    }
+  }
+  fg.set(10, 19, PAL.palm.bark);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  paintPalmRosette(fg, topX, topY, 0, dx * 0.14, 1.0, 0);
+  fg.outline(PAL.palm.outline);
+  paintTreeChopHitFx(fx, frame, PAL.palm.hi, PAL.palm.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawPalmFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+
+  const drawPalmStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, y % 2 === 0 ? PAL.palm.barkHi : PAL.palm.bark);
+      fg.set(10, y, PAL.palm.barkDark);
+    }
+    fg.set(8, 23, PAL.palm.bark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7 || frame === 8) {
+    const recoil = frame === 8 ? 1 : 0;
+    out.ellipse(10, 23.3, 6.8, 3.0, [25, 22, 12, 86], true);
+    let topX = 10;
+    let topY = 14;
+    for (let i = 0; i <= 9; i++) {
+      const p = i / 9;
+      const x = Math.round(10.5 + Math.sin(p * 1.3) * 1.8 + recoil * p) + ox;
+      const y = 19 - i + oy;
+      fg.set(x, y, i % 2 === 0 ? PAL.palm.barkHi : PAL.palm.bark);
+      fg.set(x + 1, y, PAL.palm.barkDark);
+      if (i === 9) {
+        topX = x;
+        topY = y;
+      }
+    }
+    fg.set(10 + ox, 19 + oy, PAL.palm.bark);
+    if (frame === 8) {
+      fg.set(9, 22, TREE_HEART_LIT);
+      fg.set(10, 22, TREE_HEART_MID);
+    }
+    paintPalmRosette(fg, topX, topY, 0, recoil * 0.14, 1.0, 0);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.8, 23.5 + s * 0.9, 6.8 + s * 2.5, 2.9, [25, 22, 12, 86], true);
+    drawPalmStump();
+
+    // Curved ringed palm trunk rotating right from cut end (12..14, 22)
+    const bx = 11.5 + s * 2.4;
+    const by = 20.5 + s * 2.2;
+    const trunkLen = 9.0 - s * 1.1;
+    let hubX = bx;
+    let hubY = by;
+    for (let i = 0; i <= 8; i++) {
+      const p = i / 8;
+      const lx = Math.sin(p * 1.3) * 1.5;
+      const ly = -p * trunkLen;
+      const x = Math.round(bx + lx * c - ly * s);
+      const y = Math.round(by + lx * s + ly * c);
+      fg.set(x, y, i % 2 === 0 ? PAL.palm.barkHi : PAL.palm.bark);
+      fg.set(x, y + 1, PAL.palm.barkDark);
+      if (i === 8) {
+        hubX = x;
+        hubY = y;
+      }
+    }
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    paintPalmRosette(fg, hubX, hubY, 0, rad * 0.85, 1.0 - s * 0.22, 0);
+  } else {
+    out.ellipse(9.5, 23.6, 4.6, 2.3, [25, 22, 12, 86], true);
+    drawPalmStump();
+  }
+
+  fg.outline(PAL.palm.outline);
+  paintTreeFallFx(fx, frame, PAL.palm.hi, PAL.palm.lit);
+  if (frame === 13 || frame === 14) {
+    fx.set(22, 26, PAL.palm.barkDark);
+    fx.set(25, 26, PAL.palm.bark);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintSavannaAcaciaBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  swayMid = 0,
+  swayTop = swayMid,
+  bob = 0
+): void {
+  const rng = mulberry32(4103);
+  const p = PAL.savannaTree;
+  for (let y = 14; y <= 19; y++) {
+    const prog = (19 - y) / 5;
+    const tx = Math.round(11 + Math.sin(prog * 1.3) * 1.1 + swayMid * prog * 0.35) + ox;
+    fg.set(tx, y + oy, p.barkHi);
+    fg.set(tx + 1, y + oy, p.bark);
+    fg.set(tx + 2, y + oy, p.barkDark);
+  }
+  fg.set(10 + ox, 19 + oy, p.bark);
+  fg.set(14 + ox, 19 + oy, p.barkDark);
+  fg.line(12 + ox + swayMid, 14 + oy, 8 + ox + swayMid, 12 + oy + bob, p.bark);
+  fg.line(13 + ox + swayMid, 14 + oy, 16 + ox + swayMid, 12 + oy + bob, p.barkDark);
+
+  fg.blob(12 + ox + swayMid, 10.2 + oy + bob, 8.5, 4.1, p, rng);
+  fg.blob(6.8 + ox + swayMid, 9.8 + oy + bob, 4.4, 3.0, p, rng);
+  fg.blob(17.2 + ox + swayMid, 9.8 + oy + bob, 4.4, 3.0, p, rng);
+  fg.blob(12 + ox + swayTop, 7.5 + oy + bob, 6.2, 3.1, p, rng);
+
+  fg.set(11 + ox + swayMid, 14 + oy + bob, p.dark);
+  fg.set(12 + ox + swayMid, 14 + oy + bob, p.dark);
+  fg.set(13 + ox + swayMid, 14 + oy + bob, p.dark);
+}
+
 function drawSavannaAcacia(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(4103);
   const p = PAL.savannaTree;
   const t = (frame / 16) * Math.PI * 2;
-  const swayTop = Math.round(Math.sin(t) * 1.1);
-  const swayMid = Math.round(Math.sin(t - 0.5) * 0.7);
-  const bob = Math.round(Math.cos(t * 2) * 0.35);
+  const swayTop = Math.round(Math.sin(t) * 0.95);
+  const swayMid = Math.round(Math.sin(t - 0.5) * 0.65);
+  const bob = Math.round(Math.cos(t * 2) * 0.3);
 
-  out.ellipse(12, 20.8, 7.6, 2.0, [26, 20, 10, 88], true);
-
-  // Curved savanna acacia trunk + spreading Y-branches
-  for (let y = 12; y <= 20; y++) {
-    const prog = (20 - y) / 8;
-    const tx = Math.round(11 + Math.sin(prog * 1.4) * 1.4 + swayMid * prog * 0.35);
-    fg.set(tx, y, p.barkHi);
-    fg.set(tx + 1, y, p.bark);
-    fg.set(tx + 2, y, p.barkDark);
-  }
-  fg.set(10, 20, p.bark);
-  fg.set(14, 20, p.barkDark);
-  fg.line(12 + swayMid, 12, 7 + swayMid, 9 + bob, p.bark);
-  fg.line(13 + swayMid, 12, 17 + swayMid, 9 + bob, p.barkDark);
-
-  // Broad flat-topped umbrella canopy
-  fg.blob(12 + swayMid, 9 + bob, 8.6, 2.3, p, rng);
-  fg.blob(7 + swayMid, 8.5 + bob, 4.4, 1.8, p, rng);
-  fg.blob(17 + swayMid, 8.5 + bob, 4.4, 1.8, p, rng);
-  fg.blob(12 + swayTop, 6.8 + bob, 5.8, 1.7, p, rng);
+  out.ellipse(12, 19.4, 8.2, 3.4, [26, 20, 10, 88], true);
+  paintSavannaAcaciaBase(fg, 0, 0, swayMid, swayTop, bob);
 
   fg.outline(p.outline);
 
-  const ly = 11 + Math.floor((frame / 16) * 8);
-  const lx = 18 + Math.round(Math.sin(t * 2) * 1.3);
+  const ly = 13 + Math.floor((frame / 16) * 7);
+  const lx = 18 + Math.round(Math.sin(t * 2) * 1.2);
   fg.set(lx, ly, frame % 2 === 0 ? p.hi : p.lit);
 
   const res = out.toCanvas();
@@ -2029,37 +4589,143 @@ function drawSavannaAcacia(frame: number): HTMLCanvasElement {
   return res;
 }
 
-function drawSavannaBaobab(frame: number): HTMLCanvasElement {
+function drawSavannaAcaciaChopHit(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.savannaTree;
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 8.2, 3.4, [26, 20, 10, 88], true);
+  paintSavannaAcaciaBase(fg, 0, 0, dx, dx, 0);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawSavannaAcaciaFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.savannaTree;
+
+  const drawAcaciaStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, p.barkHi);
+      fg.set(10, y, p.bark);
+      fg.set(11, y, p.barkDark);
+    }
+    fg.set(8, 23, p.bark);
+    fg.set(12, 23, p.barkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+    fg.set(11, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.4, 8.2, 3.4, [26, 20, 10, 88], true);
+    paintSavannaAcaciaBase(fg, ox, oy, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.4, 8.2, 3.4, [26, 20, 10, 88], true);
+    paintSavannaAcaciaBase(fg, ox, oy, 1, 1, 0);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.8, 23.5 + s * 1.0, 8.2 + s * 2.0, 3.2, [26, 20, 10, 88], true);
+    drawAcaciaStump();
+
+    const bx = 12 + s * 2.0;
+    const by = 19.5 + s * 2.5;
+    const tx = bx + s * 5.2;
+    const ty = by - c * 4.5;
+    fg.line(Math.round(bx), Math.round(by), Math.round(tx), Math.round(ty), p.barkHi);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(tx), Math.round(ty + 1), p.bark);
+    fg.line(Math.round(bx), Math.round(by + 2), Math.round(tx), Math.round(ty + 2), p.barkDark);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    const rng = mulberry32(4103);
+    const cx = tx + s * 4.2;
+    const cy = ty - c * 3.8 + s * 0.4;
+    const squash = 1 - s * 0.36;
+    fg.blob(cx, cy, 8.2 * squash, 4.0, p, rng);
+    fg.blob(cx - c * 4.5 + s * 1.0, cy - s * 2.4, 4.2 * squash, 2.9, p, rng);
+    fg.blob(cx + c * 4.5 + s * 1.8, cy + s * 2.0, 4.2 * squash, 2.9, p, rng);
+    fg.blob(cx + s * 2.2, cy - c * 2.5, 5.8 * squash, 3.0, p, rng);
+  } else {
+    out.ellipse(10, 23.7, 5.2, 2.4, [26, 20, 10, 88], true);
+    drawAcaciaStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintSavannaBaobabBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  swayL = 0,
+  swayTop = 0,
+  swayR = 0
+): void {
   const rng = mulberry32(4421);
   const p = PAL.savannaTree;
-  const t = (frame / 16) * Math.PI * 2;
-  const swayL = Math.round(Math.sin(t) * 0.85);
-  const swayR = Math.round(Math.sin(t - 0.7) * 0.85);
-  const swayTop = Math.round(Math.sin(t - 0.35) * 0.9);
 
-  out.ellipse(12, 21, 6.5, 2.0, [26, 20, 10, 92], true);
-
-  // Iconic thick bottle-shaped baobab trunk
-  for (let y = 10; y <= 20; y++) {
-    const bulge = y >= 13 && y <= 18 ? 3 : y > 18 ? 3.5 : 2;
+  for (let y = 11; y <= 19; y++) {
+    const bulge = y >= 14 && y <= 18 ? 3.2 : y > 18 ? 3.8 : 2.3;
     for (let dx = -Math.round(bulge); dx <= Math.round(bulge); dx++) {
       let col = p.bark;
       if (dx <= -Math.round(bulge) + 1) col = p.barkHi;
       else if (dx >= Math.round(bulge) - 1) col = p.barkDark;
-      fg.set(12 + dx, y, col);
+      fg.set(12 + ox + dx, y + oy, col);
     }
   }
-  // Stubby radiating upper limbs
-  fg.line(10, 11, 7, 8, p.bark);
-  fg.line(11, 10, 12, 7, p.barkHi);
-  fg.line(14, 11, 17, 8, p.barkDark);
+  fg.line(10 + ox, 12 + oy, 7 + ox, 10 + oy, p.bark);
+  fg.line(11 + ox, 11 + oy, 12 + ox, 8 + oy, p.barkHi);
+  fg.line(14 + ox, 12 + oy, 17 + ox, 10 + oy, p.barkDark);
 
-  // Compact tuft canopies perched on branches
-  fg.blob(7 + swayL, 7.8, 3.6, 2.2, p, rng);
-  fg.blob(12 + swayTop, 5.8, 4.2, 2.4, p, rng);
-  fg.blob(17 + swayR, 8.2, 3.5, 2.1, p, rng);
+  fg.blob(7.2 + ox + swayL, 9.2 + oy, 4.1, 2.9, p, rng);
+  fg.blob(12 + ox + swayTop, 6.7 + oy, 4.8, 3.2, p, rng);
+  fg.blob(16.8 + ox + swayR, 9.4 + oy, 4.0, 2.8, p, rng);
+}
+
+function drawSavannaBaobab(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const p = PAL.savannaTree;
+  const t = (frame / 16) * Math.PI * 2;
+  const swayL = Math.round(Math.sin(t) * 0.75);
+  const swayR = Math.round(Math.sin(t - 0.7) * 0.75);
+  const swayTop = Math.round(Math.sin(t - 0.35) * 0.85);
+
+  out.ellipse(12, 19.5, 7.4, 3.2, [26, 20, 10, 92], true);
+  paintSavannaBaobabBase(fg, 0, 0, swayL, swayTop, swayR);
 
   fg.outline(p.outline);
   const res = out.toCanvas();
@@ -2067,41 +4733,855 @@ function drawSavannaBaobab(frame: number): HTMLCanvasElement {
   return res;
 }
 
+function drawSavannaBaobabChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.savannaTree;
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.5, 7.4, 3.2, [26, 20, 10, 92], true);
+  paintSavannaBaobabBase(fg, 0, 0, dx, dx, dx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(9, 17, TREE_HEART_LIT);
+    fg.set(10, 17, TREE_HEART_MID);
+    fg.set(9, 18, TREE_HEART_LIT);
+    fg.set(10, 18, TREE_HEART_MID);
+    fg.set(11, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(9, 18, TREE_HEART_MID);
+    fg.set(10, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawSavannaBaobabFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.savannaTree;
+
+  const drawBaobabStump = () => {
+    for (let y = 21; y <= 23; y++) {
+      const r = y === 23 ? 3 : 2;
+      for (let dx = -r; dx <= r; dx++) {
+        fg.set(10 + dx, y, dx <= -r + 1 ? p.barkHi : dx >= r - 1 ? p.barkDark : p.bark);
+      }
+    }
+    fg.set(6, 23, p.barkHi);
+    fg.set(14, 23, p.barkDark);
+    for (let x = 8; x <= 12; x++) {
+      fg.set(x, 20, x <= 10 ? TREE_HEART_LIT : TREE_HEART_MID);
+      fg.set(x, 21, x <= 9 ? TREE_HEART_LIT : TREE_HEART_MID);
+    }
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.5, 7.4, 3.2, [26, 20, 10, 92], true);
+    paintSavannaBaobabBase(fg, ox, oy, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.5, 7.4, 3.2, [26, 20, 10, 92], true);
+    paintSavannaBaobabBase(fg, ox, oy, 1, 1, 1);
+    fg.set(7, 22, [0, 0, 0, 0]);
+    fg.set(8, 22, TREE_HEART_LIT);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+    fg.set(9, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.8, 23.6 + s * 1.0, 7.4 + s * 2.5, 3.1, [26, 20, 10, 92], true);
+    drawBaobabStump();
+
+    // Thick heavy bottle trunk rotating onto right side
+    const bx = 12.5 + s * 2.5;
+    const by = 18.5 + s * 3.0;
+    const tx = bx + s * 6.5;
+    const ty = by - c * 6.0;
+    for (let off = -2; off <= 2; off++) {
+      const col = off <= -1 ? p.barkHi : off >= 1 ? p.barkDark : p.bark;
+      fg.line(Math.round(bx), Math.round(by + off), Math.round(tx), Math.round(ty + off), col);
+    }
+    for (let off = -1; off <= 1; off++) {
+      fg.set(Math.round(bx), Math.round(by + off), off <= 0 ? TREE_HEART_LIT : TREE_HEART_MID);
+    }
+
+    const rng = mulberry32(4421);
+    const squash = 1 - s * 0.25;
+    const topCx = tx + s * 4.5;
+    const topCy = ty - c * 4.2;
+    fg.blob(topCx - c * 4.2 + s * 0.4, topCy - s * 2.3 + c * 2.0, 4.0 * squash, 2.8, p, rng);
+    fg.blob(topCx, topCy, 4.7 * squash, 3.1, p, rng);
+    fg.blob(topCx + c * 4.2 + s * 1.2, topCy + s * 2.3 + c * 2.1, 3.9 * squash, 2.8, p, rng);
+  } else {
+    out.ellipse(10, 23.8, 6.0, 2.7, [26, 20, 10, 92], true);
+    drawBaobabStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintSavannaThornBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  s1 = 0,
+  s2 = 0,
+  podSwing = 0
+): void {
+  const rng = mulberry32(4789);
+  const p = PAL.savannaTree;
+
+  for (let y = 15; y <= 19; y++) {
+    const lean = y < 17 ? Math.round(s1 * 0.3) : 0;
+    fg.set(11 + ox + lean, y + oy, p.feverBark);
+    fg.set(12 + ox + lean, y + oy, p.feverBarkDark);
+  }
+  fg.set(10 + ox, 19 + oy, p.feverBark);
+  fg.set(13 + ox, 19 + oy, p.feverBarkDark);
+  fg.line(11 + ox + Math.round(s1 * 0.3), 15 + oy, 8 + ox + s1, 13 + oy, p.feverBark);
+  fg.line(12 + ox + Math.round(s1 * 0.3), 15 + oy, 15 + ox + s1, 13 + oy, p.feverBarkDark);
+  fg.line(12 + ox + Math.round(s1 * 0.3), 14 + oy, 12 + ox + s2, 9 + oy, p.feverBark);
+
+  fg.blob(7.8 + ox + s1, 12.0 + oy, 4.2, 2.7, p, rng);
+  fg.blob(16.2 + ox + s1, 12.2 + oy, 4.2, 2.7, p, rng);
+  fg.blob(12 + ox + s2, 7.8 + oy, 6.0, 3.4, p, rng);
+
+  fg.set(6 + ox + s1 + podSwing, 14 + oy, p.barkDark);
+  fg.set(17 + ox + s1 + podSwing, 14 + oy, p.barkDark);
+  fg.set(10 + ox + s2 + podSwing, 11 + oy, p.barkDark);
+}
+
 function drawSavannaThorn(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
-  const rng = mulberry32(4789);
   const p = PAL.savannaTree;
   const t = (frame / 16) * Math.PI * 2;
-  const s1 = Math.round(Math.sin(t) * 0.8);
-  const s2 = Math.round(Math.sin(t - 0.8) * 1.2);
+  const s1 = Math.round(Math.sin(t) * 0.7);
+  const s2 = Math.round(Math.sin(t - 0.8) * 1.0);
+  const podSwing = Math.round(Math.sin(t * 2) * 0.65);
 
-  out.ellipse(12, 20.8, 6.2, 1.9, [26, 20, 10, 86], true);
-
-  // Forked golden-bark fever/thorn trunk
-  for (let y = 13; y <= 20; y++) {
-    const lean = y < 16 ? Math.round(s1 * 0.35) : 0;
-    fg.set(11 + lean, y, p.feverBark);
-    fg.set(12 + lean, y, p.feverBarkDark);
-  }
-  fg.line(11 + Math.round(s1 * 0.35), 14, 8 + s1, 11, p.feverBark);
-  fg.line(12 + Math.round(s1 * 0.35), 14, 15 + s1, 11, p.feverBarkDark);
-  fg.line(12 + Math.round(s1 * 0.35), 13, 12 + s2, 7, p.feverBark);
-
-  // Lower flat tier + upper crown tier
-  fg.blob(8 + s1, 10.5, 3.8, 1.7, p, rng);
-  fg.blob(15.5 + s1, 11, 3.8, 1.7, p, rng);
-  fg.blob(12 + s2, 6.5, 5.4, 2.2, p, rng);
-
-  // Tiny swaying acacia seed-pods beneath canopies
-  const podSwing = Math.round(Math.sin(t * 2) * 0.7);
-  fg.set(6 + s1 + podSwing, 13, p.barkDark);
-  fg.set(17 + s1 + podSwing, 13, p.barkDark);
-  fg.set(10 + s2 + podSwing, 9, p.barkDark);
+  out.ellipse(12, 19.4, 7.2, 3.1, [26, 20, 10, 86], true);
+  paintSavannaThornBase(fg, 0, 0, s1, s2, podSwing);
 
   fg.outline(p.outline);
   const res = out.toCanvas();
   res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawSavannaThornChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.savannaTree;
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 7.2, 3.1, [26, 20, 10, 86], true);
+  paintSavannaThornBase(fg, 0, 0, dx, dx, dx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawSavannaThornFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.savannaTree;
+
+  const drawThornStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, p.feverBark);
+      fg.set(10, y, p.feverBarkDark);
+    }
+    fg.set(8, 23, p.feverBark);
+    fg.set(11, 23, p.feverBarkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.4, 7.2, 3.1, [26, 20, 10, 86], true);
+    paintSavannaThornBase(fg, ox, oy, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.4, 7.2, 3.1, [26, 20, 10, 86], true);
+    paintSavannaThornBase(fg, ox, oy, 1, 1, 1);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.5, 23.5 + s * 1.0, 7.2 + s * 2.2, 3.0, [26, 20, 10, 86], true);
+    drawThornStump();
+
+    const bx = 12 + s * 2.0;
+    const by = 20 + s * 2.5;
+    const tx = bx + s * 6.0;
+    const ty = by - c * 5.0;
+    fg.line(Math.round(bx), Math.round(by), Math.round(tx), Math.round(ty), p.feverBark);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(tx), Math.round(ty + 1), p.feverBarkDark);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    const rng = mulberry32(4789);
+    const squash = 1 - s * 0.25;
+    const midX = (bx + tx) * 0.5 + s * 2.0;
+    const midY = (by + ty) * 0.5 - c * 1.5;
+    fg.blob(midX - c * 3.8, midY - s * 2.0, 4.0 * squash, 2.7, p, rng);
+    fg.blob(midX + c * 3.8 + s * 0.8, midY + s * 2.1, 4.0 * squash, 2.7, p, rng);
+    fg.blob(tx + s * 4.0, ty - c * 3.5, 5.6 * squash, 3.2, p, rng);
+  } else {
+    out.ellipse(9.8, 23.6, 4.8, 2.3, [26, 20, 10, 86], true);
+    drawThornStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.hi, p.lit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+// =============================================================================
+// DESERT TREES (Date Palm, Joshua Tree, Sage Mesquite — Sway, Chop Hit & Fall)
+// =============================================================================
+
+const DESERT_DATE_FRONDS = [
+  { ang: -2.75, len: 6.8, phase: 0.1 },
+  { ang: -2.0, len: 5.2, phase: 0.5 },
+  { ang: -1.15, len: 5.5, phase: 0.9 },
+  { ang: -0.35, len: 6.6, phase: 1.3 },
+  { ang: 0.35, len: 6.8, phase: 1.7 },
+  { ang: 1.2, len: 5.4, phase: 2.1 },
+  { ang: 2.1, len: 5.2, phase: 2.5 },
+  { ang: 2.9, len: 6.4, phase: 2.9 },
+] as const;
+
+function paintDesertDateRosette(
+  fg: PixelGrid,
+  topX: number,
+  topY: number,
+  t: number,
+  rotRad = 0,
+  frondScale = 1.0,
+  swayAmp = 0.16,
+  showDates = true
+): void {
+  const p = PAL.desertTree;
+  if (showDates) {
+    const cx = Math.round(topX);
+    const cy = Math.round(topY);
+    const dateSway = swayAmp > 0 ? Math.round(Math.sin(t) * 0.6) : 0;
+    fg.set(cx - 2 + dateSway, cy + 2, p.dateLit);
+    fg.set(cx - 1 + dateSway, cy + 2, p.dateDark);
+    fg.set(cx - 2 + dateSway, cy + 3, p.dateDark);
+    fg.set(cx + 2 + dateSway, cy + 2, p.dateLit);
+    fg.set(cx + 3 + dateSway, cy + 2, p.dateDark);
+    fg.set(cx + 2 + dateSway, cy + 3, p.dateDark);
+  }
+  for (const f of DESERT_DATE_FRONDS) {
+    const wave = swayAmp > 0 ? Math.sin(t + f.phase) * swayAmp : 0;
+    const len = f.len * frondScale;
+    for (let s = 1; s <= len; s++) {
+      const pr = s / len;
+      const a = f.ang + rotRad + wave * pr + (Math.cos(f.ang) >= 0 ? 0.24 : -0.24) * pr * 0.48;
+      const fx = Math.round(topX + Math.cos(a) * s);
+      const fy = Math.round(topY + Math.sin(a) * s * 0.68);
+      const col = pr < 0.32 ? p.frondHi : pr < 0.68 ? p.frondLit : p.frondMid;
+      fg.set(fx, fy, col);
+      if (pr < 0.88) {
+        fg.set(fx, fy + 1, pr > 0.52 || Math.sin(a) > 0.2 ? p.frondDark : p.frondMid);
+        if (Math.abs(Math.sin(a)) > 0.5 && pr > 0.22 && pr < 0.72) {
+          fg.set(fx + (Math.cos(a) >= 0 ? 1 : -1), fy, p.frondLit);
+        }
+      }
+    }
+  }
+  fg.set(Math.round(topX), Math.round(topY), p.palmBarkDark);
+  fg.set(Math.round(topX) + 1, Math.round(topY), p.palmBark);
+  fg.set(Math.round(topX), Math.round(topY) + 1, p.palmBarkDark);
+}
+
+function drawDesertDatePalm(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const t = (frame / 16) * Math.PI * 2;
+  const sway = Math.sin(t) * 0.95;
+
+  out.ellipse(12, 19.4, 7.2, 3.1, [28, 22, 12, 82], true);
+
+  let topX = 12;
+  let topY = 9;
+  for (let i = 0; i <= 10; i++) {
+    const pr = i / 10;
+    const x = Math.round(11 + Math.sin(pr * 1.15) * 1.1 + sway * pr * 0.65);
+    const y = 19 - i;
+    fg.set(x, y, i % 2 === 0 ? p.palmBarkHi : p.palmBark);
+    fg.set(x + 1, y, p.palmBark);
+    fg.set(x + 2, y, p.palmBarkDark);
+    if (i === 10) {
+      topX = x + 1;
+      topY = y;
+    }
+  }
+  fg.set(10, 19, p.palmBark);
+  fg.set(14, 19, p.palmBarkDark);
+  paintDesertDateRosette(fg, topX, topY, t, 0, 1.0, 0.16, true);
+
+  fg.outline(p.outline);
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertDatePalmChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const { dx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 7.2, 3.1, [28, 22, 12, 82], true);
+
+  let topX = 12;
+  let topY = 9;
+  for (let i = 0; i <= 10; i++) {
+    const pr = i / 10;
+    const x = Math.round(11 + Math.sin(pr * 1.15) * 1.1 + dx * pr);
+    const y = 19 - i;
+    fg.set(x, y, i % 2 === 0 ? p.palmBarkHi : p.palmBark);
+    fg.set(x + 1, y, p.palmBark);
+    fg.set(x + 2, y, p.palmBarkDark);
+    if (i === 10) {
+      topX = x + 1;
+      topY = y;
+    }
+  }
+  fg.set(10, 19, p.palmBark);
+  fg.set(14, 19, p.palmBarkDark);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  paintDesertDateRosette(fg, topX, topY, 0, dx * 0.14, 1.0, 0, true);
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.frondHi, p.frondLit);
+  if (frame === 9 || frame === 10) {
+    fx.set(15, 19, p.dateLit);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertDatePalmFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.desertTree;
+
+  const drawDatePalmStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, y % 2 === 0 ? p.palmBarkHi : p.palmBark);
+      fg.set(10, y, p.palmBark);
+      fg.set(11, y, p.palmBarkDark);
+    }
+    fg.set(8, 23, p.palmBark);
+    fg.set(12, 23, p.palmBarkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+    fg.set(11, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7 || frame === 8) {
+    const recoil = frame === 8 ? 1 : 0;
+    out.ellipse(10, 23.4, 7.2, 3.1, [28, 22, 12, 82], true);
+    let topX = 10;
+    let topY = 13;
+    for (let i = 0; i <= 10; i++) {
+      const pr = i / 10;
+      const x = Math.round(11 + Math.sin(pr * 1.15) * 1.1 + recoil * pr) + ox;
+      const y = 19 - i + oy;
+      fg.set(x, y, i % 2 === 0 ? p.palmBarkHi : p.palmBark);
+      fg.set(x + 1, y, p.palmBark);
+      fg.set(x + 2, y, p.palmBarkDark);
+      if (i === 10) {
+        topX = x + 1;
+        topY = y;
+      }
+    }
+    fg.set(10 + ox, 19 + oy, p.palmBark);
+    fg.set(14 + ox, 19 + oy, p.palmBarkDark);
+    if (frame === 8) {
+      fg.set(9, 22, TREE_HEART_LIT);
+      fg.set(10, 22, TREE_HEART_MID);
+    }
+    paintDesertDateRosette(fg, topX, topY, 0, recoil * 0.14, 1.0, 0, true);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.8, 23.5 + s * 0.9, 7.2 + s * 2.5, 3.0, [28, 22, 12, 82], true);
+    drawDatePalmStump();
+
+    const bx = 12 + s * 2.2;
+    const by = 20 + s * 2.3;
+    const trunkLen = 9.5 - s * 1.1;
+    let hubX = bx;
+    let hubY = by;
+    for (let i = 0; i <= 9; i++) {
+      const pr = i / 9;
+      const lx = Math.sin(pr * 1.15) * 1.0;
+      const ly = -pr * trunkLen;
+      const x = Math.round(bx + lx * c - ly * s);
+      const y = Math.round(by + lx * s + ly * c);
+      fg.set(x, y, i % 2 === 0 ? p.palmBarkHi : p.palmBark);
+      fg.set(x, y + 1, p.palmBark);
+      fg.set(x, y + 2, p.palmBarkDark);
+      if (i === 9) {
+        hubX = x;
+        hubY = y + 1;
+      }
+    }
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    paintDesertDateRosette(fg, hubX, hubY, 0, rad * 0.85, 1.0 - s * 0.2, 0, true);
+  } else {
+    out.ellipse(10, 23.7, 4.9, 2.3, [28, 22, 12, 82], true);
+    drawDatePalmStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.frondHi, p.frondLit);
+  if (frame === 13 || frame === 14) {
+    fx.set(24, 26, p.dateLit);
+    fx.set(27, 25, p.dateDark);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintJoshuaRosette(
+  fg: PixelGrid,
+  cx: number,
+  cy: number,
+  scale = 1.0,
+  rotRad = 0,
+  withBloom = false
+): void {
+  const p = PAL.desertTree;
+  const blades = [
+    { ang: -2.4, len: 3.2 },
+    { ang: -1.75, len: 3.4 },
+    { ang: -1.1, len: 3.4 },
+    { ang: -0.45, len: 3.2 },
+    { ang: 0.2, len: 2.9 },
+    { ang: 2.95, len: 2.9 },
+    { ang: 0.85, len: 2.5 },
+    { ang: 2.25, len: 2.5 },
+  ];
+  for (const b of blades) {
+    const a = b.ang + rotRad;
+    const len = b.len * scale;
+    for (let s = 1; s <= len; s++) {
+      const pr = s / len;
+      const bx = Math.round(cx + Math.cos(a) * s);
+      const by = Math.round(cy + Math.sin(a) * s * 0.8);
+      const col =
+        pr > 0.72 ? p.yuccaHi : pr > 0.38 ? p.yuccaLit : Math.sin(a) > 0.3 ? p.yuccaDark : p.yuccaMid;
+      fg.set(bx, by, col);
+    }
+  }
+  fg.set(Math.round(cx), Math.round(cy), p.yuccaDark);
+  fg.set(Math.round(cx), Math.round(cy) - 1, p.yuccaMid);
+  if (withBloom) {
+    const bx = Math.round(cx + Math.sin(rotRad) * 1.8);
+    const by = Math.round(cy - 2 * Math.cos(rotRad));
+    fg.set(bx, by, p.bloomGold);
+    fg.set(bx, by - 1, p.bloom);
+  }
+}
+
+function paintDesertJoshuaBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  swayL = 0,
+  swayTop = 0,
+  swayR = 0,
+  trunkUpperDx = 0
+): void {
+  const p = PAL.desertTree;
+  // Shaggy fibrous trunk
+  for (let y = 12; y <= 19; y++) {
+    const lean = y < 16 ? trunkUpperDx : 0;
+    fg.set(11 + ox + lean, y + oy, y % 2 === 0 ? p.joshuaBarkHi : p.joshuaBark);
+    fg.set(12 + ox + lean, y + oy, y % 2 === 1 ? p.joshuaBarkDark : p.joshuaBark);
+  }
+  fg.set(10 + ox, 19 + oy, p.joshuaBark);
+  fg.set(13 + ox, 19 + oy, p.joshuaBarkDark);
+
+  // Forking crooked arms
+  const lx = 7 + ox + swayL;
+  const ly = 9 + oy;
+  fg.line(11 + ox + trunkUpperDx, 13 + oy, 8 + ox + Math.round(swayL * 0.5), 12 + oy, p.joshuaBark);
+  fg.line(8 + ox + Math.round(swayL * 0.5), 12 + oy, lx, ly, p.joshuaBarkHi);
+  fg.line(8 + ox + Math.round(swayL * 0.5), 13 + oy, lx + 1, ly + 1, p.joshuaBarkDark);
+
+  const rx = 17 + ox + swayR;
+  const ry = 9 + oy;
+  fg.line(12 + ox + trunkUpperDx, 13 + oy, 15 + ox + Math.round(swayR * 0.5), 12 + oy, p.joshuaBarkDark);
+  fg.line(15 + ox + Math.round(swayR * 0.5), 12 + oy, rx, ry, p.joshuaBark);
+  fg.line(15 + ox + Math.round(swayR * 0.5), 13 + oy, rx - 1, ry + 1, p.joshuaBarkDark);
+
+  const tx = 12 + ox + swayTop;
+  const ty = 7 + oy;
+  fg.line(12 + ox + trunkUpperDx, 12 + oy, tx, ty, p.joshuaBarkHi);
+  fg.line(13 + ox + trunkUpperDx, 12 + oy, tx + 1, ty + 1, p.joshuaBarkDark);
+
+  // Spiky yucca rosettes + desert crown blossoms
+  paintJoshuaRosette(fg, lx, ly, 0.92, swayL * 0.12, true);
+  paintJoshuaRosette(fg, rx, ry, 0.92, swayR * 0.12, false);
+  paintJoshuaRosette(fg, tx, ty, 1.05, swayTop * 0.14, true);
+}
+
+function drawDesertJoshua(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const t = (frame / 16) * Math.PI * 2;
+  const swayL = Math.round(Math.sin(t) * 0.7);
+  const swayR = Math.round(Math.sin(t - 0.6) * 0.7);
+  const swayTop = Math.round(Math.sin(t - 0.3) * 0.9);
+
+  out.ellipse(12, 19.4, 6.8, 3.0, [28, 22, 12, 82], true);
+  paintDesertJoshuaBase(fg, 0, 0, swayL, swayTop, swayR, Math.round(swayTop * 0.35));
+
+  fg.outline(p.outline);
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertJoshuaChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const { dx, trunkUpperDx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 6.8, 3.0, [28, 22, 12, 82], true);
+  paintDesertJoshuaBase(fg, 0, 0, dx, dx, dx, trunkUpperDx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.yuccaHi, p.yuccaLit);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertJoshuaFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.desertTree;
+
+  const drawJoshuaStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, y % 2 === 0 ? p.joshuaBarkHi : p.joshuaBark);
+      fg.set(10, y, p.joshuaBarkDark);
+    }
+    fg.set(8, 23, p.joshuaBark);
+    fg.set(11, 23, p.joshuaBarkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.4, 6.8, 3.0, [28, 22, 12, 82], true);
+    paintDesertJoshuaBase(fg, ox, oy, 0, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.4, 6.8, 3.0, [28, 22, 12, 82], true);
+    paintDesertJoshuaBase(fg, ox, oy, 1, 1, 1, 1);
+    fg.set(9, 22, TREE_HEART_LIT);
+    fg.set(10, 22, TREE_HEART_MID);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.5, 23.5 + s * 0.9, 6.8 + s * 2.4, 2.9, [28, 22, 12, 82], true);
+    drawJoshuaStump();
+
+    // Rotate base->fork->3 arms smoothly around cut pivot
+    const bx = 11.8 + s * 2.2;
+    const by = 20.5 + s * 2.2;
+    const rotPt = (lx: number, ly: number): [number, number] => [
+      bx + lx * c - ly * s,
+      by + lx * s + ly * c,
+    ];
+    const [fxPt, fyPt] = rotPt(0, -5.0);
+    const [lxPt, lyPt] = rotPt(-4.2, -8.5);
+    const [rxPt, ryPt] = rotPt(4.2, -8.5);
+    const [txPt, tyPt] = rotPt(0, -10.5);
+
+    fg.line(Math.round(bx), Math.round(by), Math.round(fxPt), Math.round(fyPt), p.joshuaBarkHi);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(fxPt), Math.round(fyPt + 1), p.joshuaBarkDark);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    fg.line(Math.round(fxPt), Math.round(fyPt), Math.round(lxPt), Math.round(lyPt), p.joshuaBark);
+    fg.line(Math.round(fxPt), Math.round(fyPt), Math.round(rxPt), Math.round(ryPt), p.joshuaBarkDark);
+    fg.line(Math.round(fxPt), Math.round(fyPt), Math.round(txPt), Math.round(tyPt), p.joshuaBarkHi);
+
+    const rScale = 1.0 - s * 0.2;
+    paintJoshuaRosette(fg, lxPt, lyPt, rScale * 0.9, rad * 0.85, true);
+    paintJoshuaRosette(fg, rxPt, ryPt, rScale * 0.9, rad * 0.85, false);
+    paintJoshuaRosette(fg, txPt, tyPt, rScale, rad * 0.85, true);
+  } else {
+    out.ellipse(9.8, 23.6, 4.7, 2.3, [28, 22, 12, 82], true);
+    drawJoshuaStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.yuccaHi, p.yuccaLit);
+  if (frame === 13 || frame === 14) {
+    fx.set(24, 24, p.bloomGold);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function paintDesertMesquiteBase(
+  fg: PixelGrid,
+  ox: number,
+  oy: number,
+  s1 = 0,
+  s2 = 0,
+  trunkUpperDx = 0
+): void {
+  const rng = mulberry32(5209);
+  const p = PAL.desertTree;
+
+  // Low twisted desert mesquite trunk & flared root base
+  for (let y = 15; y <= 19; y++) {
+    const lean = y < 17 ? trunkUpperDx : 0;
+    fg.set(11 + ox + lean, y + oy, p.barkHi);
+    fg.set(12 + ox + lean, y + oy, p.bark);
+    fg.set(13 + ox + lean, y + oy, p.barkDark);
+  }
+  fg.set(9 + ox, 19 + oy, p.barkHi);
+  fg.set(10 + ox, 19 + oy, p.bark);
+  fg.set(14 + ox, 19 + oy, p.barkDark);
+
+  // Spreading crooked boughs
+  fg.line(11 + ox + trunkUpperDx, 15 + oy, 7 + ox + s1, 13 + oy, p.bark);
+  fg.line(13 + ox + trunkUpperDx, 15 + oy, 16 + ox + s1, 13 + oy, p.barkDark);
+  fg.line(12 + ox + trunkUpperDx, 14 + oy, 12 + ox + s2, 10 + oy, p.barkHi);
+
+  // Airy dusty arid-sage desert canopy
+  fg.blob(7.6 + ox + s1, 11.4 + oy, 4.6, 3.0, p, rng);
+  fg.blob(16.4 + ox + s1, 11.5 + oy, 4.5, 2.9, p, rng);
+  fg.blob(12 + ox + s2, 8.6 + oy, 5.8, 3.5, p, rng);
+  fg.blob(10 + ox + s2, 10.6 + oy, 4.2, 2.8, p, rng);
+  fg.blob(14.5 + ox + s2, 10.4 + oy, 4.0, 2.7, p, rng);
+
+  // Warm golden desert blossoms
+  fg.set(7 + ox + s1, 10 + oy, p.flowerHi);
+  fg.set(11 + ox + s2, 7 + oy, p.flower);
+  fg.set(14 + ox + s2, 9 + oy, p.flowerHi);
+  fg.set(17 + ox + s1, 11 + oy, p.flower);
+}
+
+function drawDesertMesquite(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const t = (frame / 16) * Math.PI * 2;
+  const s1 = Math.round(Math.sin(t) * 0.7);
+  const s2 = Math.round(Math.sin(t - 0.5) * 0.95);
+
+  out.ellipse(12, 19.4, 8.0, 3.3, [28, 22, 12, 82], true);
+  paintDesertMesquiteBase(fg, 0, 0, s1, s2, Math.round(s1 * 0.4));
+
+  fg.outline(p.outline);
+
+  const by = 14 + Math.floor((frame / 16) * 6);
+  const bx = 17 + Math.round(Math.sin(t * 2) * 1.1);
+  fg.set(bx, by, frame % 2 === 0 ? p.hi : p.flowerHi);
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertMesquiteChopHit(frame: number): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const fx = new PixelGrid(24, 24);
+  const p = PAL.desertTree;
+  const { dx, trunkUpperDx } = getTreeChopRecoil(frame);
+
+  out.ellipse(12, 19.4, 8.0, 3.3, [28, 22, 12, 82], true);
+  paintDesertMesquiteBase(fg, 0, 0, dx, dx, trunkUpperDx);
+
+  if (frame === 8 || frame === 9) {
+    fg.set(11, 18, TREE_HEART_LIT);
+    fg.set(12, 18, TREE_HEART_MID);
+  } else if (frame === 10 || frame === 11) {
+    fg.set(11, 18, TREE_HEART_MID);
+  }
+
+  fg.outline(p.outline);
+  paintTreeChopHitFx(fx, frame, p.hi, p.lit);
+  if (frame === 9 || frame === 10) {
+    fx.set(16, 17, p.flowerHi);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
+  return res;
+}
+
+function drawDesertMesquiteFall(frame: number): HTMLCanvasElement {
+  const ox = -2;
+  const oy = 4;
+  const out = new PixelGrid(32, 32);
+  const fg = new PixelGrid(32, 32);
+  const fx = new PixelGrid(32, 32);
+  const p = PAL.desertTree;
+
+  const drawMesquiteStump = () => {
+    for (let y = 22; y <= 23; y++) {
+      fg.set(9, y, p.barkHi);
+      fg.set(10, y, p.bark);
+      fg.set(11, y, p.barkDark);
+    }
+    fg.set(7, 23, p.barkHi);
+    fg.set(8, 23, p.bark);
+    fg.set(12, 23, p.barkDark);
+    fg.set(9, 21, TREE_HEART_LIT);
+    fg.set(10, 21, TREE_HEART_MID);
+    fg.set(11, 21, TREE_HEART_MID);
+  };
+
+  if (frame <= 7) {
+    out.ellipse(10, 23.4, 8.0, 3.3, [28, 22, 12, 82], true);
+    paintDesertMesquiteBase(fg, ox, oy, 0, 0, 0);
+  } else if (frame === 8) {
+    out.ellipse(10, 23.4, 8.0, 3.3, [28, 22, 12, 82], true);
+    paintDesertMesquiteBase(fg, ox, oy, 1, 1, 1);
+    fg.set(9, 22, [0, 0, 0, 0]);
+    fg.set(10, 22, TREE_HEART_LIT);
+    fg.set(11, 22, TREE_HEART_MID);
+    fg.set(10, 21, TREE_HEART_LIT);
+  } else if (frame <= 14) {
+    const idx = frame - 9;
+    const rad = (TREE_FALL_ANGLES[idx] * Math.PI) / 180;
+    const s = Math.sin(rad);
+    const c = Math.cos(rad);
+    out.ellipse(11.5 + s * 6.8, 23.5 + s * 1.0, 8.0 + s * 2.2, 3.1, [28, 22, 12, 82], true);
+    drawMesquiteStump();
+
+    const bx = 12 + s * 2.1;
+    const by = 20 + s * 2.4;
+    const tx = bx + s * 5.2;
+    const ty = by - c * 4.5;
+    fg.line(Math.round(bx), Math.round(by), Math.round(tx), Math.round(ty), p.barkHi);
+    fg.line(Math.round(bx), Math.round(by + 1), Math.round(tx), Math.round(ty + 1), p.bark);
+    fg.line(Math.round(bx), Math.round(by + 2), Math.round(tx), Math.round(ty + 2), p.barkDark);
+    fg.set(Math.round(bx), Math.round(by), TREE_HEART_LIT);
+    fg.set(Math.round(bx), Math.round(by + 1), TREE_HEART_MID);
+
+    const rng = mulberry32(5209);
+    const squash = 1 - s * 0.28;
+    const cx = tx + s * 3.8;
+    const cy = ty - c * 3.5 + s * 0.4;
+    fg.blob(cx - c * 4.2, cy - s * 2.2, 4.4 * squash, 2.9, p, rng);
+    fg.blob(cx + c * 4.2 + s * 1.2, cy + s * 2.1, 4.3 * squash, 2.8, p, rng);
+    fg.blob(cx + s * 2.2, cy - c * 2.2, 5.5 * squash, 3.3, p, rng);
+    fg.set(Math.round(cx), Math.round(cy - 1), p.flowerHi);
+    fg.set(Math.round(cx + s * 3), Math.round(cy + 1), p.flower);
+  } else {
+    out.ellipse(10, 23.7, 5.2, 2.4, [28, 22, 12, 82], true);
+    drawMesquiteStump();
+  }
+
+  fg.outline(p.outline);
+  paintTreeFallFx(fx, frame, p.hi, p.lit);
+  if (frame === 13 || frame === 14) {
+    fx.set(27, 25, p.flowerHi);
+  }
+
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
   return res;
 }
 
@@ -2417,80 +5897,6 @@ function drawBiomeBush(biome: 'savanna' | 'desert' | 'snow' | 'autumn', frame: n
   return res;
 }
 
-function drawBiomeLeafPile(
-  biome: 'plains' | 'savanna' | 'desert' | 'snow' | 'autumn',
-  frame: number
-): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const t = (frame / 16) * Math.PI * 2;
-  const rustle = Math.round(Math.sin(t) * 0.75);
-  const seedMap = { plains: 3411, savanna: 3523, desert: 3637, snow: 3749, autumn: 3853 };
-  const rng = mulberry32(seedMap[biome]);
-
-  const pal =
-    biome === 'plains'
-      ? PAL.oak
-      : biome === 'savanna'
-      ? PAL.savannaTree
-      : biome === 'desert'
-      ? {
-          outline: PAL.desertVeg.scrubOutline,
-          dark: PAL.desertVeg.scrubDark,
-          mid: PAL.desertVeg.scrubMid,
-          lit: PAL.desertVeg.scrubLit,
-          hi: PAL.sand.lit,
-        }
-      : biome === 'snow'
-      ? PAL.pine
-      : PAL.autumn;
-
-  out.ellipse(8, 12.4, 5.4, 1.9, [20, 18, 14, 82], true);
-
-  fg.blob(8, 10.6, 4.9, 2.7, pal, rng, 0.94);
-  fg.blob(7.2 + rustle, 9.3, 3.3, 1.9, pal, rng, 0.92);
-
-  // Scattered edge leaves/twigs
-  fg.set(3, 12, pal.mid);
-  fg.set(13, 11, pal.lit);
-
-  if (biome === 'plains') {
-    // Meadow flower petal & fluttering green leaf
-    fg.set(9 + rustle, 9, PAL.grass.flower1);
-    const fy = 8 - Math.round(Math.abs(Math.sin(t)) * 2.2);
-    fg.set(11 + rustle, fy, PAL.oak.hi);
-  } else if (biome === 'savanna') {
-    // Dry golden grass chaff drifting
-    fg.set(6, 10, PAL.savanna.lit);
-    const cx = 10 + Math.round(Math.sin(t) * 1.4);
-    fg.set(cx, 7 + (frame % 2), PAL.savanna.lit);
-  } else if (biome === 'desert') {
-    // Windblown sand highlights along crest + drifting sand mote
-    fg.set(6 + rustle, 9, PAL.sand.lit);
-    fg.set(8 + rustle, 8, PAL.sand.base);
-    const sx = 2 + ((frame + 4) % 12);
-    out.blend(sx, 11 - (frame % 2), [250, 234, 175, 190]);
-  } else if (biome === 'snow') {
-    // Crisp frost cap on pine-needle mound + shaken snow motes
-    fg.ellipse(7.5 + rustle, 8.6, 2.5, 0.9, PAL.snow.base);
-    fg.set(6 + rustle, 8, PAL.snow.lit);
-    fg.set(10, 10, PAL.snow.sub);
-    const fy = 7 + Math.floor((frame / 16) * 6);
-    out.blend(12 + rustle, fy, [245, 251, 255, 210]);
-  } else {
-    // Golden & crimson maple accent leaves fluttering upward
-    fg.set(6, 10, PAL.autumn.hi);
-    fg.set(10 + rustle, 9, hex('#ffe066'));
-    const ly = 8 - Math.round(Math.abs(Math.sin(t)) * 2.4);
-    fg.set(11 + rustle, ly, frame % 2 === 0 ? PAL.autumn.hi : PAL.autumn.lit);
-  }
-
-  fg.outline(pal.outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
 function stampAscii16(
   rows: string[],
   legend: Record<string, RGBA>,
@@ -2511,740 +5917,861 @@ function stampAscii16(
   return g.toCanvas();
 }
 
-// 1. veg_grass_plains_meadow_4x4 — Short, leaning, and split grass tufts (muted greens, heights 3–5px)
+// =============================================================================
+// GROUNDCOVER & UNDERGROWTH — 60° Top-Down Detailed 4x4 Variation Sheets
+// =============================================================================
+
+function mergeShadowAndFg(out: PixelGrid, fg: PixelGrid): HTMLCanvasElement {
+  const res = out.toCanvas();
+  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
+  return res;
+}
+
+// 1. veg_grass_plains_meadow_4x4 — Clean, straight 60° top-down meadow grass tufts
 function drawPlainsMeadowGrass(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    d: hex('#3f7a29'),
-    m: hex('#4e8f33'),
-    l: hex('#63a641'),
-    t: hex('#77b84f'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [14, 24, 10, 42];
+  const dark = hex('#3b7028');
+  const mid = hex('#4e8a36');
+  const lit = hex('#65a347');
+  const tip = hex('#78b556');
+
+  type Blade = { dx: number; dy?: number; h: number; lean?: number; bright?: boolean };
+
+  const paintTuft = (cx: number, cy: number, rx: number, blades: Blade[]) => {
+    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
+    fg.line(cx - Math.max(1, Math.floor(rx * 0.5)), cy, cx + Math.max(1, Math.floor(rx * 0.5)), cy, dark);
+
+    const sorted = [...blades].sort((a, b) => (a.dy ?? 0) - (b.dy ?? 0));
+    for (const b of sorted) {
+      const bx = cx + b.dx;
+      const by = cy + (b.dy ?? 0);
+      const tx = bx + (b.lean ?? 0);
+      const ty = by - b.h;
+      fg.line(bx, by, tx, ty, mid);
+      fg.set(bx, by, dark);
+      if (b.h >= 3) {
+        fg.set(Math.round((bx + tx) * 0.5), by - Math.floor(b.h * 0.5), (b.dy ?? 0) > 0 ? lit : mid);
+      }
+      fg.set(tx, ty, b.bright ? tip : lit);
+    }
   };
-  const variants: string[][] = [
-    // 0: compact split V-tuft
-    [
-      '....t..t....',
-      '....l..m....',
-      '.....dd.....',
-    ],
-    // 1: short leaning right
-    [
-      '.......t....',
-      '.....l.m....',
-      '....m.m.....',
-      '....dd......',
-    ],
-    // 2: short leaning left
-    [
-      '...t........',
-      '...m..l.....',
-      '....m.m.....',
-      '.....dd.....',
-    ],
-    // 3: wide split twin clump
-    [
-      '..t......l..',
-      '...m.l..m...',
-      '...d.m.dd...',
-    ],
-    // 4: tiny 2-blade sprout
-    [
-      '.....t......',
-      '.....m.l....',
-      '.....dd.....',
-    ],
-    // 5: asymmetric tall left + low right
-    [
-      '....t.......',
-      '...l.m......',
-      '....m..t....',
-      '....m.ml....',
-      '....ddd.....',
-    ],
-    // 6: asymmetric low left + tall right
-    [
-      '.......t....',
-      '......m.l...',
-      '...t..m.....',
-      '...lm.m.....',
-      '....ddd.....',
-    ],
-    // 7: broad 4-blade meadow patch
-    [
-      '..l..t...t..',
-      '...m.l.m.m..',
-      '...ddm.dd...',
-    ],
-    // 8: swept right tuft
-    [
-      '........t...',
-      '......t.m...',
-      '....l.m.m...',
-      '....dddd....',
-    ],
-    // 9: swept left tuft
-    [
-      '...t........',
-      '...m.t......',
-      '...m.m.l....',
-      '....dddd....',
-    ],
-    // 10: separated split pair
-    [
-      '..t.....l...',
-      '...m...m.t..',
-      '...d..ddd...',
-    ],
-    // 11: compact upright fan
-    [
-      '...t...t....',
-      '....l.l.....',
-      '....mmm.....',
-      '.....d......',
-    ],
-    // 12: wide curling V-tuft
-    [
-      '..t......t..',
-      '...l....l...',
-      '....m..m....',
-      '....dddd....',
-    ],
-    // 13: low cropped tuft
-    [
-      '....l.t.l...',
-      '....m.m.m...',
-      '....dddd....',
-    ],
-    // 14: wide low meadow splay
-    [
-      '.t...l....t.',
-      '..m..m.l.m..',
-      '...dddmdd...',
-    ],
-    // 15: staggered double-tuft leaning right
-    [
-      '.......t....',
-      '....t..l....',
-      '....l.mm.l..',
-      '....ddddm...',
-    ],
+
+  const recipes: Array<() => void> = [
+    // 0: neat 5-blade staggered straight clump
+    () =>
+      paintTuft(8, 11, 3.6, [
+        { dx: -3, dy: 0, h: 3 },
+        { dx: -1, dy: -1, h: 4, bright: true },
+        { dx: 1, dy: -1, h: 5, bright: true },
+        { dx: 3, dy: 0, h: 3 },
+        { dx: 0, dy: 1, h: 3, bright: true },
+      ]),
+    // 1: twin small straight tufts (back-left + front-right)
+    () => {
+      paintTuft(5, 8, 2.2, [
+        { dx: -1, dy: 0, h: 3 },
+        { dx: 1, dy: -1, h: 4, bright: true },
+        { dx: 0, dy: 1, h: 2 },
+      ]);
+      paintTuft(10, 12, 2.5, [
+        { dx: -2, dy: 0, h: 3 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 2, dy: 0, h: 3 },
+        { dx: -1, dy: 1, h: 2, bright: true },
+      ]);
+    },
+    // 2: twin small straight tufts (back-right + front-left)
+    () => {
+      paintTuft(10, 8, 2.2, [
+        { dx: -1, dy: -1, h: 4, bright: true },
+        { dx: 1, dy: 0, h: 3 },
+        { dx: 0, dy: 1, h: 2 },
+      ]);
+      paintTuft(5, 12, 2.5, [
+        { dx: -2, dy: 0, h: 3 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 2, dy: 0, h: 3 },
+        { dx: 1, dy: 1, h: 2, bright: true },
+      ]);
+    },
+    // 3: straight tuft with gentle 1px right breeze on tall tips
+    () =>
+      paintTuft(8, 11, 3.5, [
+        { dx: -3, dy: 0, h: 3 },
+        { dx: -1, dy: -1, h: 4, lean: 1, bright: true },
+        { dx: 1, dy: -1, h: 4, lean: 1 },
+        { dx: 3, dy: 0, h: 3, lean: 1 },
+        { dx: 0, dy: 1, h: 3, bright: true },
+      ]),
+    // 4: straight tuft with gentle 1px left breeze on tall tips
+    () =>
+      paintTuft(8, 11, 3.5, [
+        { dx: -3, dy: 0, h: 3, lean: -1 },
+        { dx: -1, dy: -1, h: 4, lean: -1 },
+        { dx: 1, dy: -1, h: 4, lean: -1, bright: true },
+        { dx: 3, dy: 0, h: 3 },
+        { dx: 0, dy: 1, h: 3, bright: true },
+      ]),
+    // 5: 3-point subtle meadow patch
+    () => {
+      paintTuft(8, 7, 1.9, [
+        { dx: -1, dy: 0, h: 2 },
+        { dx: 1, dy: 0, h: 3, bright: true },
+      ]);
+      paintTuft(5, 12, 2.0, [
+        { dx: -1, dy: 0, h: 3, bright: true },
+        { dx: 1, dy: 0, h: 2 },
+      ]);
+      paintTuft(11, 12, 2.0, [
+        { dx: -1, dy: 0, h: 2 },
+        { dx: 1, dy: 0, h: 3, bright: true },
+      ]);
+    },
+    // 6: wide low lawn strip
+    () =>
+      paintTuft(8, 11, 4.0, [
+        { dx: -3, dy: 0, h: 2 },
+        { dx: -1, dy: -1, h: 3, bright: true },
+        { dx: 1, dy: -1, h: 3 },
+        { dx: 3, dy: 0, h: 2 },
+        { dx: -2, dy: 1, h: 2, bright: true },
+        { dx: 2, dy: 1, h: 2 },
+      ]),
+    // 7: tall central blade + straight side shoots
+    () =>
+      paintTuft(8, 11, 3.2, [
+        { dx: -2, dy: 0, h: 3 },
+        { dx: 0, dy: -1, h: 5, bright: true },
+        { dx: 2, dy: 0, h: 3 },
+        { dx: -1, dy: 1, h: 2 },
+        { dx: 1, dy: 1, h: 2 },
+      ]),
+    // 8: paired 3-blade straight tufts
+    () => {
+      paintTuft(5, 11, 2.1, [
+        { dx: -1, dy: 0, h: 3 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 1, dy: 1, h: 2 },
+      ]);
+      paintTuft(11, 11, 2.1, [
+        { dx: -1, dy: 1, h: 2 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 1, dy: 0, h: 3 },
+      ]);
+    },
+    // 9: even upright meadow row
+    () =>
+      paintTuft(8, 11, 3.6, [
+        { dx: -3, dy: 0, h: 3 },
+        { dx: -1, dy: -1, h: 4, bright: true },
+        { dx: 1, dy: -1, h: 4, bright: true },
+        { dx: 3, dy: 0, h: 3 },
+        { dx: 0, dy: 1, h: 2 },
+      ]),
+    // 10: tall-left + short-right pair
+    () => {
+      paintTuft(6, 10, 2.4, [
+        { dx: -2, dy: 0, h: 4, bright: true },
+        { dx: 0, dy: -1, h: 4 },
+        { dx: 1, dy: 1, h: 2 },
+      ]);
+      paintTuft(11, 12, 1.8, [
+        { dx: -1, dy: 0, h: 2, bright: true },
+        { dx: 1, dy: 0, h: 2 },
+      ]);
+    },
+    // 11: short-left + tall-right pair
+    () => {
+      paintTuft(5, 12, 1.8, [
+        { dx: -1, dy: 0, h: 2 },
+        { dx: 1, dy: 0, h: 2, bright: true },
+      ]);
+      paintTuft(10, 10, 2.4, [
+        { dx: -1, dy: 1, h: 2 },
+        { dx: 0, dy: -1, h: 4 },
+        { dx: 2, dy: 0, h: 4, bright: true },
+      ]);
+    },
+    // 12: staggered 2-row 60° turf
+    () =>
+      paintTuft(8, 11, 3.5, [
+        { dx: -3, dy: -1, h: 3 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 3, dy: -1, h: 3 },
+        { dx: -2, dy: 1, h: 3, bright: true },
+        { dx: 2, dy: 1, h: 3 },
+      ]),
+    // 13: twin compact straight sprigs
+    () => {
+      paintTuft(6, 12, 2.0, [
+        { dx: -1, dy: 0, h: 3, bright: true },
+        { dx: 1, dy: 0, h: 3 },
+      ]);
+      paintTuft(10, 9, 2.0, [
+        { dx: -1, dy: 0, h: 3 },
+        { dx: 1, dy: 0, h: 3, bright: true },
+      ]);
+    },
+    // 14: short trimmed meadow patch
+    () =>
+      paintTuft(8, 11, 3.6, [
+        { dx: -3, dy: 0, h: 2, bright: true },
+        { dx: -1, dy: -1, h: 3 },
+        { dx: 1, dy: -1, h: 3 },
+        { dx: 3, dy: 0, h: 2, bright: true },
+      ]),
+    // 15: minimal 3-blade upright sprout
+    () =>
+      paintTuft(8, 11, 2.4, [
+        { dx: -2, dy: 0, h: 3 },
+        { dx: 0, dy: -1, h: 4, bright: true },
+        { dx: 2, dy: 0, h: 2 },
+      ]),
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
 
-// 2. veg_grass_savanna_bunchgrass_4x4 — Taller upright straw & olive clumps, some with seed heads (5–8px)
+// 2. veg_grass_savanna_bunchgrass_4x4 — Straight, low-contrast 60° top-down dry olive & straw clumps
 function drawSavannaBunchgrass(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    r: hex('#6e6b29'),
-    o: hex('#8c8834'),
-    s: hex('#b8ab52'),
-    h: hex('#d6c872'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [28, 22, 10, 44];
+  const olive = hex('#636125');
+  const ochre = hex('#858032');
+  const straw = hex('#ab9e48');
+  const head = hex('#c7b55c');
+
+  type Stalk = { dx: number; topY: number; lean?: number; plume?: boolean };
+
+  const paintBunch = (
+    cx: number,
+    cy: number,
+    rx: number,
+    stalks: Stalk[],
+    frontBlades: number[]
+  ) => {
+    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
+    fg.line(cx - Math.max(1, Math.floor(rx * 0.55)), cy, cx + Math.max(1, Math.floor(rx * 0.55)), cy, olive);
+
+    for (const s of stalks) {
+      const bx = cx + s.dx;
+      const tx = bx + (s.lean ?? 0);
+      const h = Math.max(2, cy - s.topY);
+      for (let step = 0; step <= h; step++) {
+        const p = step / h;
+        const x = Math.round(bx + (tx - bx) * p);
+        fg.set(x, cy - step, p < 0.38 ? olive : p < 0.78 ? ochre : straw);
+      }
+      if (s.plume) {
+        fg.set(tx, s.topY, head);
+        fg.set(tx + (s.lean && s.lean < 0 ? -1 : 1), s.topY, straw);
+      }
+    }
+
+    for (const fdx of frontBlades) {
+      const fx = cx + fdx;
+      fg.set(fx, cy + 1, olive);
+      fg.set(fx, cy, ochre);
+      fg.set(fx, cy - 1, straw);
+    }
   };
-  const variants: string[][] = [
-    // 0: tall upright clump with twin seed heads
-    [
-      '....h..h....',
-      '....s..s....',
-      '....s.hs....',
-      '....o.so....',
-      '....o.oo....',
-      '....rrr.....',
-    ],
-    // 1: slender tall straw tuft with single nodding head
-    [
-      '......hh....',
-      '.....s......',
-      '....hs......',
-      '....so.s....',
-      '....oo.o....',
-      '.....rr.....',
-    ],
-    // 2: dense upright olive bunch (no seed heads)
-    [
-      '.....s......',
-      '...s.s.s....',
-      '...o.s.o....',
-      '...o.o.o....',
-      '....rrr.....',
-    ],
-    // 3: tall central culm + flanking seed stalks
-    [
-      '.....hh.....',
-      '.....s......',
-      '...h.s..h...',
-      '...s.o..s...',
-      '...o.o.oo...',
-      '....rrrr....',
-    ],
-    // 4: windswept dry bunch with high plume
-    [
-      '.......hh...',
-      '......s.....',
-      '....h.s.....',
-      '....s.o.s...',
-      '....o.o.o...',
-      '....rrrr....',
-    ],
-    // 5: compact spiky olive clump
-    [
-      '....s.s.....',
-      '...s.o.s....',
-      '...o.o.o....',
-      '....rrr.....',
-    ],
-    // 6: tall asymmetrical savanna reed clump (height 8)
-    [
-      '.....hh.....',
-      '.....s......',
-      '....hs..h...',
-      '....s...s...',
-      '....o.s.o...',
-      '....o.o.o...',
-      '....rrrr....',
-    ],
-    // 7: wide spreading dry bunchgrass
-    [
-      '..h......h..',
-      '..s..s...s..',
-      '...s.s..o...',
-      '...o.o..o...',
-      '....rrrr....',
-    ],
-    // 8: triple-plume tall clump
-    [
-      '...h..h.....',
-      '...s..s..h..',
-      '....s.s..s..',
-      '....o.o.oo..',
-      '....o.o.o...',
-      '....rrrr....',
-    ],
-    // 9: upright clipped straw bundle
-    [
-      '....s.s.....',
-      '....s.o.s...',
-      '....o.o.o...',
-      '....o.o.o...',
-      '....rrrr....',
-    ],
-    // 10: twin tall stalks leaning left with seed tips
-    [
-      '...hh.......',
-      '....s..h....',
-      '....s..s....',
-      '....o.so....',
-      '....o.oo....',
-      '.....rrr....',
-    ],
-    // 11: broad olive base with tall straw spike
-    [
-      '.....h......',
-      '.....s......',
-      '...s.s.s....',
-      '...o.o.o.s..',
-      '...rrooror..',
-    ],
-    // 12: split V bunchgrass with dry seed heads
-    [
-      '...h....h...',
-      '...s....s...',
-      '....s..s....',
-      '....o.oo....',
-      '....rrrr....',
-    ],
-    // 13: mid-height dry clump
-    [
-      '....s..s....',
-      '...s.oo.s...',
-      '...o.oo.o...',
-      '....rrrr....',
-    ],
-    // 14: tall fanned bunch with center seed head
-    [
-      '.....hh.....',
-      '...h.s......',
-      '...s.s..s...',
-      '....oo..o...',
-      '....o.o.o...',
-      '....rrrr....',
-    ],
-    // 15: sparse tall pair with heavy top tufts
-    [
-      '....hh......',
-      '.....s..hh..',
-      '.....s..s...',
-      '....so..o...',
-      '....oo..o...',
-      '.....rrr....',
-    ],
+
+  const recipes: Array<() => void> = [
+    () =>
+      paintBunch(8, 12, 3.4, [
+        { dx: -2, topY: 6, plume: true },
+        { dx: 0, topY: 8 },
+        { dx: 2, topY: 6, plume: true },
+      ], [-1, 1]),
+    () =>
+      paintBunch(8, 12, 3.1, [
+        { dx: -2, topY: 8 },
+        { dx: 0, topY: 5, plume: true },
+        { dx: 2, topY: 8 },
+      ], [-1, 1]),
+    () =>
+      paintBunch(8, 12, 3.5, [
+        { dx: -3, topY: 8 },
+        { dx: -1, topY: 7 },
+        { dx: 1, topY: 7 },
+        { dx: 3, topY: 8 },
+      ], [-2, 0, 2]),
+    () =>
+      paintBunch(8, 12, 3.6, [
+        { dx: -3, topY: 7, plume: true },
+        { dx: 0, topY: 5, plume: true },
+        { dx: 3, topY: 7, plume: true },
+      ], [-1, 2]),
+    () =>
+      paintBunch(8, 12, 3.4, [
+        { dx: -2, topY: 8 },
+        { dx: 0, topY: 6, lean: 1, plume: true },
+        { dx: 2, topY: 7, lean: 1, plume: true },
+      ], [-1, 1]),
+    () =>
+      paintBunch(8, 12, 3.4, [
+        { dx: -2, topY: 7, lean: -1, plume: true },
+        { dx: 0, topY: 6, lean: -1, plume: true },
+        { dx: 2, topY: 8 },
+      ], [-1, 1]),
+    () => {
+      paintBunch(5, 9, 2.0, [
+        { dx: -1, topY: 5, plume: true },
+        { dx: 1, topY: 6 },
+      ], [0]);
+      paintBunch(10, 13, 2.2, [
+        { dx: -1, topY: 9 },
+        { dx: 1, topY: 8, plume: true },
+      ], [0]);
+    },
+    () =>
+      paintBunch(8, 12, 3.9, [
+        { dx: -3, topY: 8, plume: true },
+        { dx: 0, topY: 8 },
+        { dx: 3, topY: 8, plume: true },
+      ], [-2, 0, 2]),
+    () =>
+      paintBunch(8, 12, 2.9, [
+        { dx: -2, topY: 8 },
+        { dx: 0, topY: 6, plume: true },
+        { dx: 2, topY: 8 },
+      ], [-1, 1]),
+    () => {
+      paintBunch(5, 12, 2.0, [
+        { dx: -1, topY: 6, plume: true },
+        { dx: 1, topY: 8 },
+      ], [0]);
+      paintBunch(11, 12, 2.0, [
+        { dx: -1, topY: 8 },
+        { dx: 1, topY: 6, plume: true },
+      ], [0]);
+    },
+    () =>
+      paintBunch(8, 12, 3.3, [
+        { dx: -2, topY: 8 },
+        { dx: 0, topY: 5, plume: true },
+        { dx: 2, topY: 8 },
+      ], [-2, 1]),
+    () =>
+      paintBunch(8, 12, 3.6, [
+        { dx: -3, topY: 9 },
+        { dx: 0, topY: 6, plume: true },
+        { dx: 3, topY: 9 },
+      ], [-2, 0, 2]),
+    () =>
+      paintBunch(8, 12, 3.2, [
+        { dx: -2, topY: 8 },
+        { dx: 0, topY: 6, lean: 1, plume: true },
+        { dx: 2, topY: 6, lean: 1, plume: true },
+      ], [-1, 2]),
+    () =>
+      paintBunch(8, 12, 3.4, [
+        { dx: -3, topY: 8 },
+        { dx: -1, topY: 6, plume: true },
+        { dx: 1, topY: 7 },
+        { dx: 3, topY: 8 },
+      ], [-2, 2]),
+    () =>
+      paintBunch(8, 12, 3.0, [
+        { dx: -2, topY: 6, plume: true },
+        { dx: 2, topY: 7, plume: true },
+      ], [-1, 1]),
+    () => {
+      paintBunch(5, 11, 1.9, [
+        { dx: -1, topY: 7, plume: true },
+        { dx: 1, topY: 8 },
+      ], [0]);
+      paintBunch(11, 12, 1.9, [
+        { dx: 0, topY: 8 },
+        { dx: 2, topY: 9 },
+      ], [1]);
+    },
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
 
-// 3. veg_undergrowth_woodland_fern_4x4 — Low spreading ferns & broadleaf rosettes (plains & autumn woodland)
+// 3. veg_undergrowth_woodland_fern_4x4 — Clean, low-contrast 60° top-down ferns & simple broadleaf rosettes
 function drawWoodlandFern(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    d: hex('#395c2b'),
-    m: hex('#4c7538'),
-    l: hex('#658f49'),
-    w: hex('#75663b'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [12, 20, 12, 46];
+  const dark = hex('#345427');
+  const mid = hex('#486e34');
+  const lit = hex('#5e8745');
+  const autumn = hex('#78693c');
+
+  const drawSimpleFrond = (
+    cx: number,
+    cy: number,
+    ang: number,
+    len: number,
+    autumnTip = false
+  ) => {
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang) * 0.62;
+    const isFront = Math.sin(ang) > 0.1;
+
+    for (let s = 1; s <= len; s++) {
+      const p = s / len;
+      const fx = Math.round(cx + ux * s);
+      const fy = Math.round(cy + uy * s);
+      let col = isFront ? lit : mid;
+      if (p < 0.32) col = dark;
+      else if (s === len && autumnTip) col = autumn;
+      fg.set(fx, fy, col);
+      // Clean 2px frond breadth in middle without noisy jagged spikes
+      if (s >= 2 && s < len) {
+        fg.set(fx + (Math.abs(ux) < 0.5 ? 1 : 0), fy + (Math.abs(ux) >= 0.5 ? 1 : 0), isFront ? mid : dark);
+      }
+    }
   };
-  const variants: string[][] = [
-    // 0: classic arching fern fan
-    [
-      '...l...l....',
-      '..mlm.mlm...',
-      '...mdmdm....',
-      '..l.ddd.l...',
-    ],
-    // 1: flat broadleaf woodland rosette
-    [
-      '....l..l....',
-      '..lmmddmml..',
-      '...mddddm...',
-      '..w..dd..w..',
-    ],
-    // 2: wide spreading bracken fern
-    [
-      '.l...l....l.',
-      '..ml.m.l.m..',
-      '...dmdmmd...',
-      '..w.dddd.w..',
-    ],
-    // 3: compact 5-leaf woodland rosette
-    [
-      '....lm......',
-      '..lmdml.....',
-      '...dddml....',
-      '..w.ddd.....',
-    ],
-    // 4: asymmetrical autumn-tinged fern
-    [
-      '...l....w...',
-      '..mlm..ml...',
-      '...ddmdm....',
-      '..w.ddd.l...',
-    ],
-    // 5: low spreading double-frond
-    [
-      '..l......l..',
-      '.mlm....mlm.',
-      '..dmmdmdmd..',
-      '....dddd....',
-    ],
-    // 6: broad heart-leaf rosette
-    [
-      '....l.l.....',
-      '..mmddmm....',
-      '.lmddddml...',
-      '..wwddww....',
-    ],
-    // 7: feathery upright-arching fern
-    [
-      '....l..l....',
-      '...ml..ml...',
-      '..lmdmmdml..',
-      '...dddddd...',
-    ],
-    // 8: low ground-hugging fern star
-    [
-      '.l...mm...l.',
-      '..mlddddlm..',
-      '...wddddw...',
-    ],
-    // 9: twin overlapping rosettes
-    [
-      '...l...l....',
-      '..mmd.dmm...',
-      '.lmdm.mdmw..',
-      '..ddd.ddd...',
-    ],
-    // 10: broad shaded fern spray
-    [
-      '..l...l..w..',
-      '...m.mlm.m..',
-      '..lmddddd...',
-      '...wdddd....',
-    ],
-    // 11: tidy symmetrical rosette
-    [
-      '....l..l....',
-      '..lmmddmml..',
-      '..mmddddmm..',
-      '...wddddw...',
-    ],
-    // 12: ruffled woodland fern tuft
-    [
-      '...m..l.....',
-      '..lmmdml.l..',
-      '...ddddmm...',
-      '..w.ddd..w..',
-    ],
-    // 13: flat wide autumn-edge rosette
-    [
-      '...w....w...',
-      '..lmmddmml..',
-      '..mddddddm..',
-      '...dddddd...',
-    ],
-    // 14: airy 3-frond forest fern
-    [
-      '.....l......',
-      '.l..mlm..l..',
-      '..m.ddd.m...',
-      '..wddddd....',
-    ],
-    // 15: low clustered broadleaf pad
-    [
-      '....l.m.....',
-      '..lmmddml...',
-      '..mddwddm...',
-      '...dddddd...',
-    ],
+
+  const drawSimpleLeaf = (
+    cx: number,
+    cy: number,
+    ang: number,
+    len: number,
+    autumnEdge = false
+  ) => {
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang) * 0.62;
+    const nx = -Math.sin(ang);
+    const ny = Math.cos(ang) * 0.62;
+    const isFront = Math.sin(ang) >= 0;
+
+    for (let s = 1; s <= len; s++) {
+      const p = s / len;
+      const w = p > 0.25 && p < 0.85 ? 1 : 0;
+      for (let side = -w; side <= w; side++) {
+        const lx = Math.round(cx + ux * s + nx * side);
+        const ly = Math.round(cy + uy * s + ny * side);
+        let col = isFront ? lit : mid;
+        if (p < 0.3) col = dark;
+        else if (autumnEdge && p > 0.78) col = autumn;
+        else if (side > 0) col = mid;
+        fg.set(lx, ly, col);
+      }
+    }
+  };
+
+  const paintFern = (cx: number, cy: number, rx: number, angles: number[], len: number, aut = false) => {
+    out.ellipse(cx, cy + 0.5, rx, rx * 0.54, sh, true);
+    fg.ellipse(cx, cy, 1.4, 0.9, dark);
+    const sorted = [...angles].sort((a, b) => Math.sin(a) - Math.sin(b));
+    sorted.forEach((a, i) => drawSimpleFrond(cx, cy, a, len, aut && i % 3 === 0));
+    fg.set(cx, cy, dark);
+  };
+
+  const paintRosette = (cx: number, cy: number, rx: number, angles: number[], len: number, aut = false) => {
+    out.ellipse(cx, cy + 0.5, rx, rx * 0.54, sh, true);
+    fg.ellipse(cx, cy, 1.5, 0.9, dark);
+    const sorted = [...angles].sort((a, b) => Math.sin(a) - Math.sin(b));
+    sorted.forEach((a, i) => drawSimpleLeaf(cx, cy, a, len, aut && i % 2 === 1));
+    fg.set(cx, cy, dark);
+  };
+
+  const recipes: Array<() => void> = [
+    () => paintFern(8, 9, 4.4, [-2.5, -1.5, -0.5, 0.5, 1.6, 2.6], 4.8),
+    () => paintRosette(8, 9, 4.3, [-2.4, -1.2, 0.0, 1.2, 2.4], 4.2),
+    () => paintFern(8, 9, 4.7, [-2.8, -1.8, -0.7, 0.4, 2.3], 5.0, true),
+    () => paintRosette(8, 9, 3.8, [-2.2, -0.9, 0.4, 1.9], 3.9),
+    () => paintFern(8, 9, 4.4, [-2.6, -1.4, -0.3, 0.9, 2.2], 4.6, true),
+    () => {
+      paintFern(5, 8, 2.8, [-2.4, -1.1, 0.4, 2.1], 3.3);
+      paintFern(11, 11, 2.8, [-2.5, -1.0, 0.5, 2.2], 3.3, true);
+    },
+    () => paintRosette(8, 9, 4.4, [-2.6, -1.6, -0.5, 0.6, 1.8], 4.2, true),
+    () => paintFern(8, 10, 4.5, [-2.8, -1.7, -0.6, 0.6], 4.8),
+    () => paintRosette(8, 9, 4.5, [-2.9, -1.9, -0.8, 0.3, 1.5, 2.5], 4.3),
+    () => {
+      paintRosette(5, 10, 2.7, [-2.2, -0.8, 0.8, 2.3], 3.2, true);
+      paintFern(10, 8, 2.9, [-2.4, -1.1, 0.3, 1.9], 3.5);
+    },
+    () => paintFern(7, 9, 4.3, [-2.7, -1.5, -0.4, 0.8, 2.1], 4.6, true),
+    () => paintRosette(8, 9, 4.2, [-2.6, -1.7, -0.8, 0.2, 1.2, 2.2], 4.0),
+    () => paintFern(8, 9, 4.4, [-2.8, -2.0, -1.1, -0.2, 0.9, 2.1], 4.3),
+    () => paintRosette(8, 9, 4.2, [-2.3, -0.7, 0.8, 2.3], 4.3, true),
+    () => paintFern(8, 10, 3.6, [-2.5, -1.3, -0.2, 1.4], 3.9),
+    () => {
+      paintRosette(6, 8, 2.6, [-2.3, -0.9, 0.6, 2.1], 3.1);
+      paintRosette(10, 11, 2.7, [-2.4, -0.8, 0.7, 2.2], 3.2, true);
+    },
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
 
-// 4. veg_flowers_plains_wildflower_4x4 — Small occasional clusters of cream or muted warm flowers (3–5px)
+// 4. veg_flowers_plains_wildflower_4x4 — Delicate, muted 60° top-down wildflowers (small low-contrast accents)
 function drawPlainsWildflower(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    d: hex('#45782c'),
-    s: hex('#5c913b'),
-    c: hex('#ebe3c7'),
-    w: hex('#deb478'),
-    o: hex('#bd8742'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [14, 22, 10, 38];
+  const leafDark = hex('#3b6928');
+  const leafMid = hex('#528538');
+  const creamSh = hex('#bfb699');
+  const cream = hex('#e3dbc0');
+  const warmSh = hex('#a3783d');
+  const warm = hex('#d4a96b');
+  const eye = hex('#94682e');
+
+  const paintBase = (cx: number, cy: number, w = 2) => {
+    out.ellipse(cx, cy + 0.4, w + 0.6, 1.4, sh, true);
+    fg.line(cx - w, cy, cx + w, cy, leafDark);
+    fg.set(cx - 1, cy - 1, leafMid);
+    fg.set(cx + 1, cy - 1, leafMid);
   };
-  const variants: string[][] = [
-    // 0: single cream blossom with side leaf
-    [
-      '....cc......',
-      '....os......',
-      '....ds......',
-    ],
-    // 1: pair of tiny cream buds
-    [
-      '...c...c....',
-      '...s...s....',
-      '....d.d.....',
-    ],
-    // 2: muted warm bloom + small shoot
-    [
-      '.....w......',
-      '....wos.....',
-      '....dd......',
-    ],
-    // 3: small 3-bloom wildflower trio (cream & warm)
-    [
-      '..c.....c...',
-      '..s..w..s...',
-      '...d.s.d....',
-    ],
-    // 4: delicate twin cream & ochre pair
-    [
-      '....c..w....',
-      '....s..s....',
-      '...ds..d....',
-    ],
-    // 5: low cream clover head
-    [
-      '....cc......',
-      '...sdds.....',
-    ],
-    // 6: leaning warm flower stem
-    [
-      '.......wo...',
-      '......s.....',
-      '....dsd.....',
-    ],
-    // 7: tiny off-center cream sprig
-    [
-      '...co.......',
-      '....s..s....',
-      '....ddd.....',
-    ],
-    // 8: low dual-tone warm cluster
-    [
-      '...w...w....',
-      '...s.c.s....',
-      '....ddd.....',
-    ],
-    // 9: single nodding cream wildflower
-    [
-      '....cc......',
-      '....co......',
-      '.....s......',
-      '....ds......',
-    ],
-    // 10: sparse two-stem meadow accent
-    [
-      '..w......c..',
-      '..s......s..',
-      '...d....d...',
-    ],
-    // 11: tiny cream floret on muted tuft
-    [
-      '.....c......',
-      '....soc.....',
-      '....ddd.....',
-    ],
-    // 12: warm goldenrod speck + leaf
-    [
-      '....w.......',
-      '....os..c...',
-      '....dd.sd...',
-    ],
-    // 13: minimal 2-pixel cream flower
-    [
-      '.....cc.....',
-      '.....s......',
-      '....dd......',
-    ],
-    // 14: muted warm trio low to ground
-    [
-      '..w..o..w...',
-      '..s..s..s...',
-      '...ddddd....',
-    ],
-    // 15: tiny cream & warm side-by-side
-    [
-      '....c.w.....',
-      '....s.s.....',
-      '...ds.dd....',
-    ],
+
+  const paintBloom = (bx: number, by: number, sx: number, sy: number, kind: 'cream' | 'warm', cross = false) => {
+    fg.line(sx, sy, bx, by + 1, leafDark);
+    const main = kind === 'cream' ? cream : warm;
+    const shade = kind === 'cream' ? creamSh : warmSh;
+    if (cross) {
+      fg.set(bx, by - 1, main);
+      fg.set(bx - 1, by, main);
+      fg.set(bx + 1, by, shade);
+      fg.set(bx, by + 1, shade);
+      fg.set(bx, by, eye);
+    } else {
+      fg.set(bx, by, main);
+      fg.set(bx + 1, by, shade);
+    }
+  };
+
+  const recipes: Array<() => void> = [
+    () => { paintBase(8, 12, 2); paintBloom(7, 8, 8, 11, 'cream', true); },
+    () => { paintBase(8, 12, 3); paintBloom(5, 8, 6, 11, 'cream', false); paintBloom(10, 9, 9, 11, 'cream', false); },
+    () => { paintBase(8, 12, 2); paintBloom(9, 8, 8, 11, 'warm', true); },
+    () => { paintBase(8, 12, 3); paintBloom(8, 7, 8, 10, 'warm', false); paintBloom(5, 10, 6, 12, 'cream', false); paintBloom(11, 10, 10, 12, 'cream', false); },
+    () => { paintBase(5, 12, 1); paintBase(11, 12, 1); paintBloom(5, 8, 5, 11, 'cream', false); paintBloom(11, 9, 11, 11, 'warm', false); },
+    () => { paintBase(8, 12, 3); paintBloom(6, 10, 7, 12, 'cream', false); paintBloom(10, 10, 9, 12, 'cream', false); },
+    () => { paintBase(7, 12, 2); paintBloom(10, 8, 8, 11, 'warm', true); },
+    () => { paintBase(8, 12, 2); paintBloom(6, 9, 7, 11, 'cream', false); paintBloom(10, 9, 9, 11, 'warm', false); },
+    () => { paintBase(8, 12, 3); paintBloom(5, 9, 6, 11, 'warm', false); paintBloom(8, 8, 8, 11, 'cream', true); paintBloom(11, 9, 10, 11, 'warm', false); },
+    () => { paintBase(8, 12, 2); paintBloom(7, 7, 8, 11, 'cream', true); },
+    () => { paintBase(5, 12, 1); paintBase(11, 11, 1); paintBloom(5, 8, 5, 11, 'warm', false); paintBloom(11, 8, 11, 10, 'cream', false); },
+    () => { paintBase(8, 12, 2); paintBloom(8, 9, 8, 11, 'cream', true); },
+    () => { paintBase(8, 12, 3); paintBloom(6, 8, 7, 11, 'warm', true); paintBloom(11, 10, 10, 12, 'cream', false); },
+    () => { paintBase(8, 12, 2); paintBloom(6, 9, 7, 11, 'cream', false); paintBloom(9, 9, 9, 11, 'cream', false); },
+    () => { paintBase(8, 12, 3); paintBloom(5, 10, 6, 12, 'warm', false); paintBloom(8, 9, 8, 12, 'warm', false); paintBloom(11, 10, 10, 12, 'warm', false); },
+    () => { paintBase(8, 12, 3); paintBloom(10, 8, 9, 11, 'warm', false); paintBloom(6, 10, 7, 12, 'cream', true); },
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
 
-// 5. veg_groundcover_desert_dry_stems_4x4 — Sparse dry stems distinct from cacti & scrub (3–5px)
+// 5. veg_groundcover_desert_dry_stems_4x4 — Clean sparse 60° top-down dry stems
 function drawDesertDryStems(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    b: hex('#8a6b43'),
-    m: hex('#ab8a5b'),
-    t: hex('#ccb080'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [36, 26, 12, 40];
+  const bark = hex('#7d603b');
+  const mid = hex('#9e7e51');
+  const lit = hex('#bfa172');
+
+  type Twig = { dx: number; dy: number; front?: boolean };
+
+  const paintStems = (cx: number, cy: number, rx: number, twigs: Twig[]) => {
+    out.ellipse(cx, cy + 0.4, rx, rx * 0.45, sh, true);
+    fg.set(cx, cy, bark);
+    for (const tw of twigs) {
+      const tx = cx + tw.dx;
+      const ty = cy + tw.dy;
+      const mx = cx + Math.round(tw.dx * 0.55);
+      const my = cy + Math.round(tw.dy * 0.55);
+      fg.line(cx, cy, mx, my, bark);
+      fg.set(mx, my, mid);
+      fg.set(tx, ty, tw.front ? mid : lit);
+    }
   };
-  const variants: string[][] = [
-    // 0: single forked dry twig
-    [
-      '....t..t....',
-      '.....mm.....',
-      '.....bb.....',
-    ],
-    // 1: sparse 2-reed angled wisp
-    [
-      '.......t....',
-      '....t.m.....',
-      '....m.b.....',
-      '....bb......',
-    ],
-    // 2: bent desert grass stem
-    [
-      '....tm......',
-      '....m.......',
-      '.....b.m....',
-      '.....bb.....',
-    ],
-    // 3: low V-shaped dry stalks
-    [
-      '...t....t...',
-      '....m..m....',
-      '....bbbb....',
-    ],
-    // 4: thin leaning dry reed
-    [
-      '...t........',
-      '....m.......',
-      '.....m.t....',
-      '.....bb.....',
-    ],
-    // 5: broken dry stem pair
-    [
-      '.....t......',
-      '.....m..t...',
-      '....bb..b...',
-    ],
-    // 6: wispy desert trident twig
-    [
-      '...t.t......',
-      '....m...t...',
-      '....b.m.m...',
-      '.....bbb....',
-    ],
-    // 7: very low dry stubble
-    [
-      '....t..m....',
-      '....b..b....',
-    ],
-    // 8: curved wind-bent stalk
-    [
-      '......tm....',
-      '.....m......',
-      '....b..t....',
-      '....b..b....',
-    ],
-    // 9: sparse triple dry bristles
-    [
-      '...t....t...',
-      '....m.t.m...',
-      '....b.b.b...',
-    ],
-    // 10: tiny angled desert twig
-    [
-      '.......t....',
-      '.....mm.....',
-      '....bb......',
-    ],
-    // 11: dual thin stalks with gap
-    [
-      '....t...t...',
-      '....m...m...',
-      '....b...b...',
-    ],
-    // 12: splayed dry reed cluster
-    [
-      '..t......t..',
-      '...m.t..m...',
-      '....bbbb....',
-    ],
-    // 13: short leaning twig left
-    [
-      '...tm.......',
-      '.....m......',
-      '.....bb.....',
-    ],
-    // 14: asymmetrical dry stem + low bristle
-    [
-      '......t.....',
-      '.....m......',
-      '...t.m..m...',
-      '...bbb..b...',
-    ],
-    // 15: minimal two-sprig desert stalks
-    [
-      '....t.......',
-      '....m..t....',
-      '....b..b....',
-    ],
+
+  const recipes: Array<() => void> = [
+    () => paintStems(8, 12, 3.0, [{ dx: -3, dy: -3 }, { dx: 2, dy: -4 }, { dx: 2, dy: 1, front: true }]),
+    () => paintStems(7, 12, 2.8, [{ dx: -2, dy: -3 }, { dx: 3, dy: -4 }, { dx: 1, dy: 1, front: true }]),
+    () => paintStems(8, 12, 3.0, [{ dx: -3, dy: -2 }, { dx: 2, dy: -3 }, { dx: -2, dy: 1, front: true }, { dx: 2, dy: 1, front: true }]),
+    () => paintStems(8, 12, 3.2, [{ dx: -3, dy: -3 }, { dx: 0, dy: -3 }, { dx: 3, dy: -2 }]),
+    () => paintStems(7, 12, 2.8, [{ dx: -2, dy: -4 }, { dx: 2, dy: -2 }, { dx: 3, dy: 1, front: true }]),
+    () => {
+      paintStems(5, 12, 1.8, [{ dx: -1, dy: -3 }, { dx: 1, dy: -2 }]);
+      paintStems(11, 11, 1.8, [{ dx: 0, dy: -2 }, { dx: 2, dy: -1 }]);
+    },
+    () => paintStems(8, 12, 3.1, [{ dx: -2, dy: -3 }, { dx: 0, dy: -4 }, { dx: 3, dy: -2 }, { dx: 1, dy: 1, front: true }]),
+    () => paintStems(8, 12, 2.6, [{ dx: -2, dy: -2 }, { dx: 2, dy: -2 }, { dx: 0, dy: 1, front: true }]),
+    () => paintStems(8, 12, 2.9, [{ dx: 2, dy: -4 }, { dx: -2, dy: -2 }, { dx: 2, dy: 1, front: true }]),
+    () => paintStems(8, 12, 3.1, [{ dx: -3, dy: -3 }, { dx: 0, dy: -3 }, { dx: 3, dy: -3 }]),
+    () => paintStems(8, 12, 2.4, [{ dx: 2, dy: -3 }, { dx: -1, dy: -2 }, { dx: 1, dy: 1, front: true }]),
+    () => {
+      paintStems(5, 11, 1.7, [{ dx: -1, dy: -3 }, { dx: 1, dy: -1 }]);
+      paintStems(11, 12, 1.7, [{ dx: 0, dy: -3 }, { dx: 1, dy: 1, front: true }]);
+    },
+    () => paintStems(8, 11, 3.4, [{ dx: -3, dy: -2 }, { dx: 3, dy: -2 }, { dx: -2, dy: 2, front: true }, { dx: 2, dy: 2, front: true }]),
+    () => paintStems(9, 12, 2.7, [{ dx: -3, dy: -3 }, { dx: -1, dy: -2 }, { dx: 1, dy: 1, front: true }]),
+    () => paintStems(8, 12, 3.0, [{ dx: -1, dy: -4 }, { dx: -3, dy: -2 }, { dx: 3, dy: -1 }, { dx: 1, dy: 1, front: true }]),
+    () => paintStems(8, 12, 2.5, [{ dx: -2, dy: -3 }, { dx: 2, dy: -2 }, { dx: 0, dy: 1, front: true }]),
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
 
-// 6. veg_groundcover_tundra_tussock_4x4 — Snow-dusted spiky grass clumps in gray-green & cream (3–6px)
+// 6. veg_groundcover_tundra_tussock_4x4 — Straight, low-contrast 60° top-down snow-dusted tussocks
 function drawTundraTussock(variant: number): HTMLCanvasElement {
-  const leg: Record<string, RGBA> = {
-    d: hex('#556961'),
-    m: hex('#6f857b'),
-    c: hex('#cfcbb4'),
-    s: hex('#e6eff7'),
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const sh: RGBA = [18, 26, 34, 44];
+  const sageDark = hex('#4d5e57');
+  const sageMid = hex('#697d73');
+  const cream = hex('#bdb9a0');
+  const snow = hex('#dce6f0');
+
+  type Spike = { dx: number; dy?: number; h: number; lean?: number; cream?: boolean; frost?: boolean };
+
+  const paintTussock = (cx: number, cy: number, rx: number, spikes: Spike[], snowTop = true) => {
+    out.ellipse(cx, cy + 0.5, rx, rx * 0.42, sh, true);
+    fg.line(cx - Math.max(1, Math.floor(rx * 0.55)), cy, cx + Math.max(1, Math.floor(rx * 0.55)), cy, sageDark);
+
+    const drawSpike = (s: Spike) => {
+      const bx = cx + s.dx;
+      const by = cy + (s.dy ?? 0);
+      const tx = bx + (s.lean ?? 0);
+      const ty = by - s.h;
+      fg.line(bx, by, tx, ty, s.cream ? cream : sageMid);
+      fg.set(bx, by, sageDark);
+      fg.set(tx, ty, s.frost ? snow : s.cream ? cream : sageMid);
+    };
+
+    spikes.filter((s) => (s.dy ?? 0) <= 0).forEach(drawSpike);
+    if (snowTop) {
+      fg.set(cx, cy, snow);
+      fg.set(cx + 1, cy, snow);
+    }
+    spikes.filter((s) => (s.dy ?? 0) > 0).forEach(drawSpike);
   };
-  const variants: string[][] = [
-    // 0: bristly tussock with frosted tips
-    [
-      '...s...s....',
-      '...c.s.c....',
-      '....mmm.....',
-      '....ddd.....',
-    ],
-    // 1: snow-dusted leaning tuft
-    [
-      '......sc....',
-      '...s..m.....',
-      '...c.mm.c...',
-      '....dddd....',
-    ],
-    // 2: spiky gray-green clump with snow fleck
-    [
-      '....s.c.....',
-      '...cmmms....',
-      '....dddd....',
-    ],
-    // 3: tall windswept tundra sedge
-    [
-      '.....s......',
-      '....sc..s...',
-      '....mm..c...',
-      '...dmd.md...',
-      '....dddd....',
-    ],
-    // 4: split snow-rimmed grass tuft
-    [
-      '..s......s..',
-      '..c..c...c..',
-      '...m.m..m...',
-      '...dddddd...',
-    ],
-    // 5: compact cream & sage tussock
-    [
-      '....sc......',
-      '...cmms.....',
-      '...dddd.....',
-    ],
-    // 6: frosted twin-blade clump
-    [
-      '...s...s....',
-      '...c.s.m....',
-      '...m.c.m....',
-      '....ddd.....',
-    ],
-    // 7: wide low snow-caught tuft
-    [
-      '..s..c...s..',
-      '..cm.m.s.c..',
-      '...dddddd...',
-    ],
-    // 8: bristly cream-heavy tussock
-    [
-      '....s..s....',
-      '...cm..c....',
-      '...cmmmc....',
-      '....ddd.....',
-    ],
-    // 9: asymmetric tundra clump leaning left
-    [
-      '...sc.......',
-      '....m..s....',
-      '...cm.mc....',
-      '....dddd....',
-    ],
-    // 10: tiny frost-tipped sedge
-    [
-      '....s..s....',
-      '....c..m....',
-      '....ddd.....',
-    ],
-    // 11: spiky crown with light frost cap
-    [
-      '....ss......',
-      '...cmms.s...',
-      '...ddddm....',
-    ],
-    // 12: split V-tuft with snow dust
-    [
-      '...s....s...',
-      '...c....c...',
-      '....m..m....',
-      '....dddd....',
-    ],
-    // 13: dry cream tussock with sage base
-    [
-      '...c..s.c...',
-      '...mc.mcm...',
-      '....dddd....',
-    ],
-    // 14: splayed frost-flecked clump
-    [
-      '..s...s..c..',
-      '...c.mm..m..',
-      '...dddddd...',
-    ],
-    // 15: taller central sedge spike with snow tip
-    [
-      '.....s......',
-      '....sc..s...',
-      '...cmm..c...',
-      '....dddd....',
-    ],
+
+  const recipes: Array<() => void> = [
+    () => paintTussock(8, 11, 3.6, [{ dx: -3, h: 3, frost: true }, { dx: -1, dy: -1, h: 4, cream: true, frost: true }, { dx: 1, dy: -1, h: 4 }, { dx: 3, h: 3 }, { dx: 0, dy: 1, h: 3, cream: true }]),
+    () => paintTussock(8, 11, 3.5, [{ dx: -2, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true }, { dx: 3, h: 3, frost: true }, { dx: -1, dy: 1, h: 3 }, { dx: 2, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 3, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 3.4, [{ dx: -2, h: 3, cream: true }, { dx: 0, dy: -1, h: 5, frost: true }, { dx: 2, h: 3, frost: true }, { dx: -1, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => {
+      paintTussock(5, 10, 2.1, [{ dx: -1, h: 3, frost: true }, { dx: 1, dy: -1, h: 3, cream: true }, { dx: 0, dy: 1, h: 2 }], false);
+      paintTussock(11, 12, 2.1, [{ dx: -1, h: 2, frost: true }, { dx: 1, h: 3, cream: true }, { dx: 0, dy: 1, h: 2 }]);
+    },
+    () => paintTussock(8, 11, 3.2, [{ dx: -2, h: 3, cream: true, frost: true }, { dx: 2, h: 3, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
+    () => paintTussock(8, 11, 3.6, [{ dx: -3, h: 2, frost: true }, { dx: -1, dy: -1, h: 4, cream: true }, { dx: 1, dy: -1, h: 4, frost: true }, { dx: 3, h: 2 }, { dx: 0, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 12, 3.8, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 3 }, { dx: -2, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }]),
+    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, cream: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 2, cream: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 2, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 11, 3.5, [{ dx: -3, h: 3, lean: -1, frost: true }, { dx: -1, dy: -1, h: 4, cream: true, frost: true }, { dx: 2, h: 3 }, { dx: -2, dy: 1, h: 2 }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 12, 2.7, [{ dx: -2, h: 3, frost: true }, { dx: 1, dy: -1, h: 4, cream: true }, { dx: 0, dy: 1, h: 2 }], false),
+    () => paintTussock(8, 11, 3.5, [{ dx: -3, h: 3, cream: true }, { dx: 0, dy: -1, h: 4, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 11, 3.4, [{ dx: -2, h: 4, frost: true }, { dx: 2, h: 4, frost: true }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2, cream: true }]),
+    () => paintTussock(8, 11, 3.4, [{ dx: -3, h: 3, cream: true }, { dx: 1, dy: -1, h: 4, frost: true }, { dx: 3, h: 3, cream: true }, { dx: -1, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2, cream: true }], false),
+    () => paintTussock(8, 11, 3.7, [{ dx: -3, h: 3, frost: true }, { dx: 0, dy: -1, h: 4, cream: true, frost: true }, { dx: 3, h: 3, frost: true }, { dx: -2, dy: 1, h: 2 }, { dx: 2, dy: 1, h: 2 }]),
+    () => paintTussock(8, 11, 3.2, [{ dx: -2, h: 3, frost: true }, { dx: 0, dy: -1, h: 5, cream: true, frost: true }, { dx: 2, h: 3 }, { dx: -1, dy: 1, h: 2, cream: true }, { dx: 1, dy: 1, h: 2 }]),
   ];
-  return stampAscii16(variants[variant % variants.length], leg);
+
+  recipes[variant % recipes.length]();
+  return mergeShadowAndFg(out, fg);
 }
+
+// 7–9. veg_grass_{plains,savanna,tundra}_sway_4x4 — Straight, low-contrast 60° top-down animated biome grass
+function drawBiomeGrassSway(
+  biome: 'plains' | 'savanna' | 'tundra',
+  frame: number
+): HTMLCanvasElement {
+  const out = new PixelGrid(16, 16);
+  const fg = new PixelGrid(16, 16);
+  const t = (frame / 16) * Math.PI * 2;
+
+  const pal =
+    biome === 'plains'
+      ? {
+          sh: [14, 24, 10, 42] as RGBA,
+          dark: hex('#376b24'),
+          mid: hex('#4c8733'),
+          lit: hex('#64a345'),
+          tip: hex('#78b856'),
+          accent: hex('#82bf5e'),
+        }
+      : biome === 'savanna'
+      ? {
+          sh: [28, 22, 10, 42] as RGBA,
+          dark: hex('#615e24'),
+          mid: hex('#827d30'),
+          lit: hex('#a89b45'),
+          tip: hex('#c7b55c'),
+          accent: hex('#d6c672'),
+        }
+      : {
+          sh: [18, 26, 34, 42] as RGBA,
+          dark: hex('#4a5c54'),
+          mid: hex('#667a70'),
+          lit: hex('#8d9987'),
+          tip: hex('#b5b199'),
+          accent: hex('#d9e3ed'),
+        };
+
+  out.ellipse(8, 12.2, 4.4, 1.5, pal.sh, true);
+  fg.line(5, 11, 11, 11, pal.dark);
+
+  const drawStraightBlade = (
+    bx: number,
+    by: number,
+    height: number,
+    phase: number,
+    swayAmp: number,
+    opts: { front?: boolean; frosted?: boolean; plume?: boolean } = {}
+  ) => {
+    const wave = Math.round(Math.sin(t + phase) * swayAmp);
+    const ty = by - height;
+    const tx = bx + wave;
+    const my = Math.round((by + ty) * 0.5);
+    const mx = bx + Math.round(wave * 0.4);
+
+    fg.line(bx, by, mx, my, opts.front ? pal.mid : pal.dark);
+    fg.line(mx, my, tx, ty, opts.front ? pal.lit : pal.mid);
+    fg.set(bx, by, pal.dark);
+    fg.set(tx, ty, opts.frosted ? pal.accent : opts.front ? pal.tip : pal.lit);
+
+    if (opts.plume) {
+      fg.set(tx + (wave < 0 ? -1 : 1), ty, pal.accent);
+      fg.set(tx, ty + 1, pal.tip);
+    }
+  };
+
+  if (biome === 'plains') {
+    // Staggered straight upright blades (back row y=10, front row y=12) — zero outward claw hooks
+    drawStraightBlade(5, 10, 4, 0.0, 0.65);
+    drawStraightBlade(8, 10, 6, 0.45, 0.75);
+    drawStraightBlade(11, 10, 4, 0.9, 0.65);
+    drawStraightBlade(6, 12, 4, 0.35, 0.6, { front: true });
+    drawStraightBlade(10, 12, 5, 0.8, 0.65, { front: true });
+  } else if (biome === 'savanna') {
+    drawStraightBlade(5, 10, 4, 0.0, 0.65);
+    drawStraightBlade(8, 10, 6, 0.45, 0.8, { plume: true });
+    drawStraightBlade(11, 10, 5, 0.9, 0.75, { plume: true });
+    drawStraightBlade(6, 12, 4, 0.35, 0.6, { front: true });
+    drawStraightBlade(10, 12, 4, 0.8, 0.6, { front: true });
+  } else {
+    drawStraightBlade(5, 10, 4, 0.0, 0.6, { frosted: true });
+    drawStraightBlade(8, 10, 6, 0.45, 0.7, { frosted: true });
+    drawStraightBlade(11, 10, 4, 0.9, 0.6);
+    fg.set(7, 11, pal.accent);
+    fg.set(9, 11, pal.accent);
+    drawStraightBlade(6, 12, 4, 0.35, 0.55, { front: true });
+    drawStraightBlade(10, 12, 4, 0.8, 0.55, { front: true, frosted: true });
+  }
+
+  return mergeShadowAndFg(out, fg);
+}
+
+// 10–12. veg_grass_{plains,savanna,tundra}_tall_4x4 — Straight, low-contrast 24×24 60° top-down tall grass
+function drawBiomeTallGrassSway(
+  biome: 'plains' | 'savanna' | 'tundra',
+  frame: number
+): HTMLCanvasElement {
+  const out = new PixelGrid(24, 24);
+  const fg = new PixelGrid(24, 24);
+  const t = (frame / 16) * Math.PI * 2;
+
+  const pal =
+    biome === 'plains'
+      ? {
+          sh: [14, 24, 10, 44] as RGBA,
+          dark: hex('#376b24'),
+          mid: hex('#4c8733'),
+          lit: hex('#64a345'),
+          tip: hex('#78b856'),
+          accent: hex('#82bf5e'),
+        }
+      : biome === 'savanna'
+      ? {
+          sh: [28, 22, 10, 44] as RGBA,
+          dark: hex('#615e24'),
+          mid: hex('#827d30'),
+          lit: hex('#a89b45'),
+          tip: hex('#c7b55c'),
+          accent: hex('#d6c672'),
+        }
+      : {
+          sh: [18, 26, 34, 44] as RGBA,
+          dark: hex('#4a5c54'),
+          mid: hex('#667a70'),
+          lit: hex('#8d9987'),
+          tip: hex('#b5b199'),
+          accent: hex('#d9e3ed'),
+        };
+
+  out.ellipse(12, 19.6, 5.8, 1.8, pal.sh, true);
+  fg.line(7, 19, 17, 19, pal.dark);
+
+  const drawStraightTallBlade = (
+    bx: number,
+    by: number,
+    height: number,
+    phase: number,
+    swayAmp: number,
+    opts: { front?: boolean; frosted?: boolean; plume?: boolean; thick?: boolean } = {}
+  ) => {
+    const wave = Math.round(Math.sin(t + phase) * swayAmp);
+    const ty = by - height;
+    const tx = bx + wave;
+    const my = Math.round((by + ty) * 0.5);
+    const mx = bx + Math.round(wave * 0.35);
+
+    if (opts.thick) {
+      fg.line(bx + 1, by, mx + 1, my, pal.dark);
+    }
+    fg.line(bx, by, mx, my, opts.front ? pal.mid : pal.dark);
+    fg.line(mx, my, tx, ty, opts.front ? pal.lit : pal.mid);
+    fg.set(bx, by, pal.dark);
+    fg.set(tx, ty, opts.frosted ? pal.accent : opts.front ? pal.tip : pal.lit);
+
+    if (opts.plume) {
+      fg.set(tx + (wave < 0 ? -1 : 1), ty, pal.accent);
+      fg.set(tx, ty + 1, pal.tip);
+      fg.set(tx + (wave < 0 ? -1 : 1), ty + 1, pal.lit);
+    }
+  };
+
+  if (biome === 'plains') {
+    // 6 straight upright tall blades staggered in depth (back y=17, front y=20)
+    drawStraightTallBlade(7, 17, 9, 0.0, 0.8, { thick: true });
+    drawStraightTallBlade(10, 17, 12, 0.4, 0.95, { thick: true });
+    drawStraightTallBlade(14, 17, 11, 0.85, 0.95, { thick: true });
+    drawStraightTallBlade(17, 18, 8, 1.25, 0.8);
+    drawStraightTallBlade(9, 20, 9, 0.55, 0.75, { front: true });
+    drawStraightTallBlade(13, 20, 10, 1.0, 0.8, { front: true });
+  } else if (biome === 'savanna') {
+    drawStraightTallBlade(7, 17, 9, 0.0, 0.8, { thick: true });
+    drawStraightTallBlade(10, 17, 12, 0.4, 1.0, { thick: true, plume: true });
+    drawStraightTallBlade(14, 17, 11, 0.85, 0.95, { thick: true, plume: true });
+    drawStraightTallBlade(17, 18, 8, 1.25, 0.8);
+    drawStraightTallBlade(9, 20, 8, 0.55, 0.75, { front: true });
+    drawStraightTallBlade(13, 20, 9, 1.0, 0.8, { front: true });
+  } else {
+    drawStraightTallBlade(7, 17, 9, 0.0, 0.75, { thick: true, frosted: true });
+    drawStraightTallBlade(10, 17, 12, 0.4, 0.9, { thick: true, frosted: true });
+    drawStraightTallBlade(14, 17, 11, 0.85, 0.9, { thick: true, frosted: true });
+    drawStraightTallBlade(17, 18, 8, 1.25, 0.75);
+    fg.line(9, 18, 14, 18, pal.accent);
+    drawStraightTallBlade(9, 20, 8, 0.55, 0.7, { front: true });
+    drawStraightTallBlade(13, 20, 9, 1.0, 0.75, { front: true, frosted: true });
+  }
+
+  return mergeShadowAndFg(out, fg);
+}
+
+
+
+
 
 // 1. food_forage_clover_4x4 — Wide, low clover cushions and tender meadow shoots (heights 3–4px, widths 8–11px)
 function drawForageClover(variant: number): HTMLCanvasElement {
@@ -3745,713 +7272,6 @@ function drawForageBerries(variant: number): HTMLCanvasElement {
     ],
   ];
   return stampAscii16(variants[variant % variants.length], leg);
-}
-
-function drawWindAnim(strong: boolean, frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const streaks = strong
-    ? [
-        { y0: 7, len: 15, speed: 1, amp: 2.2, curl: true },
-        { y0: 15, len: 18, speed: 1, amp: 1.8, curl: false },
-        { y0: 23, len: 13, speed: 1, amp: 2.4, curl: true },
-        { y0: 11, len: 10, speed: 2, amp: 1.2, curl: false },
-      ]
-    : [
-        { y0: 10, len: 14, speed: 1, amp: 1.8, curl: true },
-        { y0: 20, len: 12, speed: 1, amp: 1.5, curl: false },
-      ];
-
-  for (let sIdx = 0; sIdx < streaks.length; sIdx++) {
-    const s = streaks[sIdx];
-    const headX = ((p * s.speed + sIdx * 0.28) % 1) * 44 - 6;
-    for (let i = 0; i < s.len; i++) {
-      const x = Math.round(headX - i);
-      if (x < 0 || x >= 32) continue;
-      const frac = i / s.len;
-      let y = s.y0 + Math.sin(x * 0.25 + p * Math.PI * 2) * s.amp;
-      if (s.curl && i < 5) {
-        const ca = (i / 5) * Math.PI * 1.4;
-        y -= Math.sin(ca) * 2.5;
-      }
-      const alpha = Math.round((1 - frac) * (i === 0 ? 180 : 230));
-      const col: RGBA = frac < 0.35 ? [235, 250, 255, alpha] : [180, 230, 255, alpha];
-      g.blend(x, Math.round(y), col);
-      if (strong && i > 2 && i < s.len - 4 && i % 3 === 0) {
-        g.blend(x, Math.round(y) + 1, [160, 215, 250, Math.round(alpha * 0.55)]);
-      }
-    }
-  }
-  return g.toCanvas();
-}
-
-function drawFlyingLeaves(autumn: boolean, frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const leafColors = autumn
-    ? [PAL.autumn.hi, PAL.autumn.lit, PAL.autumn.mid, hex('#ffe066')]
-    : [PAL.oak.hi, PAL.oak.lit, PAL.oak.mid, PAL.palm.lit];
-  const outline = autumn ? PAL.autumn.outline : PAL.oak.outline;
-
-  const leaves = [
-    { x0: 2, y0: 7, vx: 1, vy: 0, amp: 3.0, phase: 0.0, col: 0 },
-    { x0: 14, y0: 13, vx: 1, vy: 1, amp: 2.5, phase: 1.7, col: 1 },
-    { x0: 24, y0: 20, vx: 1, vy: 0, amp: 3.2, phase: 3.1, col: 2 },
-    { x0: 8, y0: 25, vx: 1, vy: 1, amp: 2.2, phase: 4.5, col: 3 },
-    { x0: 20, y0: 4, vx: 2, vy: 0, amp: 2.0, phase: 2.3, col: 0 },
-  ];
-
-  for (let i = 0; i < leaves.length; i++) {
-    const lf = leaves[i];
-    const lx = Math.round(((lf.x0 + p * 32 * lf.vx) % 32 + 32) % 32);
-    const ly = Math.round(
-      ((lf.y0 + p * 32 * lf.vy + Math.sin(p * Math.PI * 2 + lf.phase) * lf.amp) % 32 + 32) % 32
-    );
-    const rot = (frame + i) % 4;
-    const c = leafColors[lf.col];
-    const cDark = autumn ? PAL.autumn.dark : PAL.oak.dark;
-
-    if (rot === 0) {
-      g.set(lx, ly, c);
-      g.set(lx + 1, ly, c);
-      g.set(lx + 1, ly + 1, cDark);
-    } else if (rot === 1) {
-      g.set(lx, ly, c);
-      g.set(lx + 1, ly + 1, cDark);
-    } else if (rot === 2) {
-      g.set(lx, ly, c);
-      g.set(lx, ly + 1, cDark);
-    } else {
-      g.set(lx + 1, ly, c);
-      g.set(lx, ly + 1, cDark);
-    }
-    g.blend(lx - 1, ly, [outline[0], outline[1], outline[2], 90]);
-  }
-  return g.toCanvas();
-}
-
-function drawPlainsFireflies(frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const t = (frame / 16) * Math.PI * 2;
-  const bugs = [
-    { x: 7, y: 10, rx: 2.2, ry: 1.6, phase: 0.0 },
-    { x: 21, y: 8, rx: 2.5, ry: 1.4, phase: 1.6 },
-    { x: 14, y: 18, rx: 1.8, ry: 2.0, phase: 3.1 },
-    { x: 25, y: 22, rx: 2.1, ry: 1.5, phase: 4.5 },
-    { x: 8, y: 24, rx: 2.0, ry: 1.7, phase: 5.4 },
-  ];
-
-  for (const b of bugs) {
-    const bx = Math.round(b.x + Math.sin(t + b.phase) * b.rx);
-    const by = Math.round(b.y + Math.cos(t * 2 + b.phase) * b.ry);
-    const glow = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2 + b.phase));
-    const haloA = Math.round(glow * 120);
-    g.blend(bx - 1, by, [205, 245, 95, haloA]);
-    g.blend(bx + 1, by, [205, 245, 95, haloA]);
-    g.blend(bx, by - 1, [205, 245, 95, haloA]);
-    g.blend(bx, by + 1, [205, 245, 95, haloA]);
-    g.blend(bx, by, [255, 250, 155, Math.round(140 + glow * 115)]);
-  }
-
-  // Gentle drifting meadow pollen motes
-  for (let i = 0; i < 4; i++) {
-    const px = Math.round(((i * 9 + (frame / 16) * 32) % 32 + 32) % 32);
-    const py = Math.round(5 + i * 7 + Math.sin(t + i) * 1.4);
-    g.blend(px, py, [247, 244, 210, 145]);
-  }
-  return g.toCanvas();
-}
-
-function drawSavannaDust(frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const streaks = [
-    { y0: 9, len: 12, amp: 1.6, phase: 0.0 },
-    { y0: 19, len: 15, amp: 2.0, phase: 1.8 },
-    { y0: 26, len: 10, amp: 1.4, phase: 3.4 },
-  ];
-
-  for (let sIdx = 0; sIdx < streaks.length; sIdx++) {
-    const s = streaks[sIdx];
-    const headX = ((p + sIdx * 0.34) % 1) * 42 - 5;
-    for (let i = 0; i < s.len; i++) {
-      const x = Math.round(headX - i);
-      if (x < 0 || x >= 32) continue;
-      const frac = i / s.len;
-      const y = Math.round(s.y0 + Math.sin(x * 0.22 + p * Math.PI * 2 + s.phase) * s.amp);
-      const alpha = Math.round((1 - frac) * 190);
-      g.blend(x, y, frac < 0.4 ? [242, 212, 114, alpha] : [204, 158, 78, alpha]);
-    }
-  }
-
-  // Drifting golden grass chaff / savanna seeds
-  const motes = [
-    { x0: 4, y0: 6, phase: 0.4 },
-    { x0: 15, y0: 14, phase: 2.1 },
-    { x0: 24, y0: 22, phase: 4.0 },
-    { x0: 10, y0: 27, phase: 5.2 },
-  ];
-  motes.forEach((m, i) => {
-    const mx = Math.round((m.x0 + p * 32) % 32);
-    const my = Math.round(m.y0 + Math.sin(p * Math.PI * 2 + m.phase) * 2.0);
-    g.set(mx, my, i % 2 === 0 ? PAL.savanna.lit : PAL.savanna.base);
-    g.set(mx + ((frame + i) % 2), my + 1, PAL.savanna.dark);
-  });
-
-  return g.toCanvas();
-}
-
-function drawDesertTumbleweed(frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(32, 32);
-  const fg = new PixelGrid(32, 32);
-  const p = frame / 16;
-
-  // Seamless left-to-right roll across 42px span (-5..37) so it enters/exits cleanly without splitting
-  const cx = Math.round(((p * 42 + 12) % 42) - 5);
-  const bounce = Math.round(Math.abs(Math.sin(p * Math.PI * 4)) * 4.8);
-  const cy = 20 - bounce;
-  const rot = frame % 4;
-
-  const twigOutline = hex('#332312');
-  const twigDark = hex('#75532b');
-  const twigMid = hex('#9e743f');
-  const twigLit = hex('#c99d59');
-
-  // Ground shadow shrinking softly as tumbleweed bounces upward
-  const shRx = Math.max(2.4, 4.4 - bounce * 0.35);
-  out.ellipse(cx, 25, shRx, 1.3, [30, 22, 10, Math.round(90 - bounce * 7)], true);
-
-  const plotClip = (lx: number, ly: number, col: RGBA) => {
-    const wx = Math.round(cx + lx);
-    const wy = Math.round(cy + ly);
-    if (wx >= 0 && wx < 32 && wy >= 0 && wy < 32) fg.set(wx, wy, col);
-  };
-
-  for (let dy = -4; dy <= 4; dy++) {
-    for (let dx = -4; dx <= 4; dx++) {
-      const dist = Math.hypot(dx, dy);
-      if (dist <= 4.3 && dist >= 1.2) {
-        const hash = Math.abs((dx * 7 + dy * 13 + rot * 5) % 5);
-        if (hash !== 0) {
-          const col = dy < -1 || dx < -1 ? twigLit : hash === 1 ? twigDark : twigMid;
-          plotClip(dx, dy, col);
-        }
-      }
-    }
-  }
-  // Rotating interior spoke twigs so spin is clearly readable
-  if (rot === 0 || rot === 2) {
-    for (let k = -3; k <= 3; k++) {
-      plotClip(k, 0, twigDark);
-      plotClip(0, k, twigMid);
-    }
-    plotClip(-4, -2, twigLit);
-    plotClip(4, 2, twigDark);
-  } else {
-    for (let k = -2; k <= 2; k++) {
-      plotClip(k, k, twigDark);
-      plotClip(k, -k, twigMid);
-    }
-    plotClip(-2, -4, twigLit);
-    plotClip(2, 4, twigDark);
-  }
-
-  fg.outline(twigOutline);
-
-  // Trailing kicked-up desert sand dust puffs
-  for (let i = 1; i <= 3; i++) {
-    const px = cx - 4 - i * 2;
-    const py = 24 - (i % 2);
-    if (px >= 0 && px < 32) {
-      out.blend(px, py, [235, 200, 118, 180 - i * 40]);
-    }
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawDesertSandstorm(frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-
-  // Sweeping golden sand gusts
-  const bands = [
-    { y0: 6, len: 16, speed: 1, amp: 1.5 },
-    { y0: 14, len: 20, speed: 2, amp: 1.8 },
-    { y0: 21, len: 14, speed: 1, amp: 1.4 },
-    { y0: 27, len: 18, speed: 1, amp: 1.2 },
-  ];
-  bands.forEach((b, idx) => {
-    const headX = ((p * b.speed + idx * 0.25) % 1) * 44 - 6;
-    for (let i = 0; i < b.len; i++) {
-      const x = Math.round(headX - i);
-      if (x < 0 || x >= 32) continue;
-      const frac = i / b.len;
-      const y = Math.round(b.y0 + Math.sin(x * 0.28 + p * Math.PI * 2) * b.amp);
-      const alpha = Math.round((1 - frac) * 215);
-      g.blend(x, y, frac < 0.35 ? [250, 234, 175, alpha] : [222, 185, 102, alpha]);
-    }
-  });
-
-  // Fast-driving sand grains
-  for (let i = 0; i < 10; i++) {
-    const gx = Math.round((i * 7 + p * 64) % 32);
-    const gy = Math.round((i * 5 + Math.sin(p * Math.PI * 2 + i) * 2 + 32) % 32);
-    g.blend(gx, gy, i % 2 === 0 ? [250, 234, 175, 205] : [212, 168, 86, 185]);
-  }
-  return g.toCanvas();
-}
-
-function drawSnowFalling(frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-
-  // Large 2px fluffy snowflakes with subtle horizontal wind sway
-  const bigFlakes = [
-    { x0: 5, y0: 2, speed: 1, phase: 0.0 },
-    { x0: 19, y0: 8, speed: 1, phase: 1.8 },
-    { x0: 11, y0: 18, speed: 1, phase: 3.4 },
-    { x0: 26, y0: 25, speed: 1, phase: 4.9 },
-  ];
-  bigFlakes.forEach((f, idx) => {
-    const fx = Math.round(((f.x0 + Math.sin(p * Math.PI * 2 + f.phase) * 2.2) % 32 + 32) % 32);
-    const fy = Math.round((f.y0 + p * 32 * f.speed) % 32);
-    const twinkle = (frame + idx) % 6 < 3;
-    g.setWrap(fx, fy, [255, 255, 255, 240]);
-    g.setWrap(fx + 1, fy, [211, 229, 245, twinkle ? 210 : 150]);
-    g.setWrap(fx, fy + 1, [211, 229, 245, 190]);
-  });
-
-  // Fine distant snow motes
-  for (let i = 0; i < 10; i++) {
-    const sx = Math.round(((i * 6 + 3 + Math.cos(p * Math.PI * 2 + i) * 1.5) % 32 + 32) % 32);
-    const sy = Math.round((i * 5 + p * 32) % 32);
-    g.blend(sx, sy, i % 2 === 0 ? [245, 251, 255, 215] : [174, 203, 227, 175]);
-  }
-  return g.toCanvas();
-}
-
-function drawSnowBlizzard(frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-
-  // Fast slanting icy wind gusts
-  const gusts = [
-    { x0: 0, y0: 6, len: 14 },
-    { x0: 16, y0: 15, len: 16 },
-    { x0: 8, y0: 24, len: 13 },
-  ];
-  gusts.forEach((gs, idx) => {
-    const hx = ((p + idx * 0.3) % 1) * 44 - 4;
-    for (let i = 0; i < gs.len; i++) {
-      const x = Math.round(hx - i);
-      const y = Math.round((gs.y0 + i * 0.32) % 32);
-      if (x >= 0 && x < 32) {
-        const a = Math.round((1 - i / gs.len) * 210);
-        g.blend(x, y, i < 5 ? [255, 255, 255, a] : [182, 220, 245, a]);
-      }
-    }
-  });
-
-  // Slanting driving snow pellets
-  for (let i = 0; i < 14; i++) {
-    const sx = Math.round((i * 5 + p * 64) % 32);
-    const sy = Math.round((i * 7 + p * 32) % 32);
-    g.setWrap(sx, sy, [245, 251, 255, 235]);
-    g.setWrap(sx - 1, sy, [174, 203, 227, 145]);
-  }
-  return g.toCanvas();
-}
-
-function drawWeatherCloud(variant: 'cumulus' | 'nimbus', frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(32, 32);
-  const fg = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const t = p * Math.PI * 2;
-  const driftX = p * 32;
-  const bobY = Math.round(Math.sin(t) * 0.8);
-
-  const pal =
-    variant === 'nimbus'
-      ? {
-          outline: hex('#1e2638'),
-          dark: hex('#333f59'),
-          mid: hex('#4e5e7d'),
-          lit: hex('#7283a3'),
-          hi: hex('#9aaac4'),
-        }
-      : {
-          outline: hex('#4a6280'),
-          dark: hex('#849fbd'),
-          mid: hex('#b6cde3'),
-          lit: hex('#e3eef7'),
-          hi: hex('#ffffff'),
-        };
-
-  const paintPuff = (cx: number, cy: number, rx: number, ry: number) => {
-    const x0 = Math.floor(cx - rx - 1);
-    const x1 = Math.ceil(cx + rx + 1);
-    const y0 = Math.floor(cy - ry - 1);
-    const y1 = Math.ceil(cy + ry + 1);
-    for (let y = y0; y <= y1; y++) {
-      if (y < 1 || y >= 31) continue;
-      for (let x = x0; x <= x1; x++) {
-        const dx = (x - cx) / rx;
-        const dy = (y - cy) / ry;
-        if (dx * dx + dy * dy <= 1.0) {
-          const wx = ((Math.round(x) % 32) + 32) % 32;
-          let col = pal.mid;
-          if (dy < -0.35) col = pal.hi;
-          else if (dy < 0.05) col = pal.lit;
-          else if (dy > 0.45) col = pal.dark;
-          fg.set(wx, y, col);
-        }
-      }
-    }
-  };
-
-  // Soft translucent ground/air shadow beneath cloud
-  for (let i = -7; i <= 7; i++) {
-    const sx = ((Math.round(16 + driftX + i) % 32) + 32) % 32;
-    out.blend(sx, 25, [15, 22, 36, variant === 'nimbus' ? 95 : 65]);
-    if (Math.abs(i) <= 4) {
-      out.blend(sx, 26, [15, 22, 36, variant === 'nimbus' ? 65 : 40]);
-    }
-  }
-
-  // Main drifting cloud cluster (seamless wrap across 32px)
-  const baseX = 16 + driftX;
-  const baseY = 13 + bobY;
-  const puffBreath = Math.sin(t) * 0.4;
-  paintPuff(baseX - 6, baseY + 1, 4.4, 3.0);
-  paintPuff(baseX + 6, baseY + 1, 4.4, 3.0);
-  paintPuff(baseX - 1, baseY - 2, 5.2 + puffBreath, 4.0);
-  paintPuff(baseX + 3, baseY - 1, 4.2, 3.4);
-  paintPuff(baseX, baseY + 2, 8.2, 2.5);
-
-  // Secondary wispy trailing puff
-  paintPuff(baseX - 14, 7 - bobY, 3.2, 2.0);
-  paintPuff(baseX - 12, 8 - bobY, 2.6, 1.7);
-
-  fg.outline(pal.outline);
-
-  // Subtle storm lightning glow & spark inside nimbus clouds
-  if (variant === 'nimbus' && (frame === 5 || frame === 6 || frame === 12 || frame === 13)) {
-    const flashCol = frame === 5 || frame === 12 ? hex('#fff6ba') : hex('#ffd86b');
-    const boltX = ((Math.round(baseX) % 32) + 32) % 32;
-    fg.set(boltX, baseY + 1, flashCol);
-    fg.set((boltX + 1) % 32, baseY + 2, flashCol);
-    if (frame === 6 || frame === 13) {
-      fg.set(boltX, baseY + 4, hex('#fff6ba'));
-      fg.set((boltX + 1) % 32, baseY + 5, hex('#ffd86b'));
-      fg.set(boltX, baseY + 6, hex('#fff6ba'));
-    }
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawBiomeRainOverlay(
-  biome: 'plains' | 'savanna' | 'desert' | 'snow',
-  frame: number
-): HTMLCanvasElement {
-  const out = new PixelGrid(32, 32);
-  const clouds = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const t = p * Math.PI * 2;
-
-  // Storm buildup phase: nimbus clouds appear/swell overhead then pour rain across the biome
-  const rainReach = frame === 0 ? 0.35 : frame === 1 ? 0.65 : frame >= 14 ? 0.8 : 1.0;
-  const cloudGather = frame <= 2 ? 0.72 + frame * 0.14 : 1.0;
-
-  const pal =
-    biome === 'plains'
-      ? {
-          outline: hex('#1b2436'),
-          dark: hex('#2e3c57'),
-          mid: hex('#485c80'),
-          lit: hex('#6c82a8'),
-          hi: hex('#93a8cc'),
-          dropHi: [176, 228, 255, 225] as RGBA,
-          dropMid: [92, 165, 232, 200] as RGBA,
-          dropLow: [54, 114, 184, 155] as RGBA,
-          splashHi: [214, 244, 255, 220] as RGBA,
-          splashMid: [118, 192, 245, 175] as RGBA,
-        }
-      : biome === 'savanna'
-      ? {
-          outline: hex('#24212e'),
-          dark: hex('#3b374a'),
-          mid: hex('#5a546e'),
-          lit: hex('#7e7894'),
-          hi: hex('#a29cb8'),
-          dropHi: [194, 232, 247, 225] as RGBA,
-          dropMid: [120, 180, 214, 195] as RGBA,
-          dropLow: [82, 134, 171, 145] as RGBA,
-          splashHi: [227, 192, 120, 195] as RGBA,
-          splashMid: [152, 190, 219, 165] as RGBA,
-        }
-      : biome === 'desert'
-      ? {
-          outline: hex('#2b2229'),
-          dark: hex('#4a3d47'),
-          mid: hex('#6b5a66'),
-          lit: hex('#8f7b88'),
-          hi: hex('#b5a0ad'),
-          dropHi: [194, 234, 255, 205] as RGBA,
-          dropMid: [125, 188, 224, 165] as RGBA,
-          dropLow: [92, 148, 184, 115] as RGBA,
-          splashHi: [247, 230, 190, 195] as RGBA,
-          splashMid: [219, 192, 138, 145] as RGBA,
-        }
-      : {
-          outline: hex('#273445'),
-          dark: hex('#42566e'),
-          mid: hex('#607894'),
-          lit: hex('#87a1bd'),
-          hi: hex('#b2c8de'),
-          dropHi: [255, 255, 255, 235] as RGBA,
-          dropMid: [176, 228, 250, 210] as RGBA,
-          dropLow: [118, 182, 222, 165] as RGBA,
-          splashHi: [255, 255, 255, 230] as RGBA,
-          splashMid: [186, 232, 255, 185] as RGBA,
-        };
-
-  // 1. Falling rain / sleet curtain beneath nimbus clouds
-  const windSlant = biome === 'savanna' ? -0.45 : biome === 'snow' ? -0.35 : -0.25;
-  const dropCount = biome === 'desert' ? 9 : 13;
-  const maxGroundY = Math.round(10 + rainReach * 19);
-
-  for (let i = 0; i < dropCount; i++) {
-    const colSeed = (i * 11 + 3) % 30;
-    const speed = i % 3 === 0 ? 2 : 1;
-    const progress = (p * speed + i * 0.19) % 1;
-    const headY = Math.round(8 + progress * 22);
-    const headX = Math.round(((colSeed + headY * windSlant) % 32 + 32) % 32);
-
-    if (headY <= maxGroundY) {
-      const len = biome === 'desert' ? 2 : 3;
-      for (let k = 0; k < len; k++) {
-        const dy = headY - k;
-        const dx = Math.round(((headX - k * windSlant) % 32 + 32) % 32);
-        if (dy < 8 || dy > 29) continue;
-        // Desert rain evaporates partway down into warm air
-        if (biome === 'desert' && dy > 24) continue;
-        const col = k === 0 ? pal.dropHi : k === 1 ? pal.dropMid : pal.dropLow;
-        out.blend(dx, dy, col);
-      }
-    }
-
-    // Snow biome mixes bright sleet pellets alongside freezing rain needles
-    if (biome === 'snow' && i % 2 === 0) {
-      const sx = Math.round(((i * 7 + p * 16) % 32 + 32) % 32);
-      const sy = Math.round(9 + ((p * 24 + i * 5) % 20));
-      if (sy <= maxGroundY) {
-        out.blend(sx, sy, pal.splashHi);
-      }
-    }
-  }
-
-  // 2. Ground impacts (only once rain reaches the bottom biome zone)
-  if (rainReach >= 0.85) {
-    const impactSpots = [5, 13, 21, 27];
-    impactSpots.forEach((ix, idx) => {
-      const phase = (frame + idx * 4) % 4;
-      const iy = 26 + (idx % 2) * 2;
-      if (biome === 'plains' || biome === 'savanna') {
-        if (phase === 0) {
-          out.blend(ix, iy, pal.splashHi);
-          out.blend(ix - 1, iy - 1, pal.splashMid);
-          out.blend(ix + 1, iy - 1, pal.splashMid);
-        } else if (phase === 1) {
-          out.blend(ix - 1, iy, pal.splashHi);
-          out.blend(ix + 1, iy, pal.splashHi);
-          out.blend(ix, iy + 1, pal.splashMid);
-        } else if (phase === 2) {
-          out.blend(ix - 2, iy, pal.splashMid);
-          out.blend(ix + 2, iy, pal.splashMid);
-        }
-      } else if (biome === 'desert') {
-        // Rising heat-steam wisps as rain hits scorching desert sand
-        const steamY = iy - phase;
-        const drift = phase % 2 === 0 ? 0 : 1;
-        out.blend(ix + drift, steamY, pal.splashHi);
-        if (phase >= 1) {
-          out.blend(ix, steamY + 1, pal.splashMid);
-        }
-      } else {
-        // Sparkling ice crystal glints on frozen ground
-        if (phase < 2) {
-          out.blend(ix, iy, pal.splashHi);
-          out.blend(ix - 1, iy, pal.splashMid);
-          out.blend(ix + 1, iy, pal.splashMid);
-          if (phase === 0) out.blend(ix, iy - 1, pal.splashHi);
-        }
-      }
-    });
-  }
-
-  // 3. Heavy nimbus cloud canopy hovering on top of the biome (y = 1..10)
-  const cloudDrift = p * 32;
-  const paintNimbus = (cx: number, cy: number, rx: number, ry: number) => {
-    const x0 = Math.floor(cx - rx - 1);
-    const x1 = Math.ceil(cx + rx + 1);
-    const y0 = Math.floor(cy - ry - 1);
-    const y1 = Math.ceil(cy + ry + 1);
-    for (let y = y0; y <= y1; y++) {
-      if (y < 1 || y > 10) continue;
-      for (let x = x0; x <= x1; x++) {
-        const dx = (x - cx) / rx;
-        const dy = (y - cy) / ry;
-        if (dx * dx + dy * dy <= 1.0) {
-          const wx = ((Math.round(x) % 32) + 32) % 32;
-          let col = pal.mid;
-          if (dy < -0.35) col = pal.hi;
-          else if (dy < 0.0) col = pal.lit;
-          else if (dy > 0.35) col = pal.dark;
-          clouds.set(wx, y, col);
-        }
-      }
-    }
-  };
-
-  const bob = Math.sin(t) * 0.4;
-  paintNimbus(6 + cloudDrift, 5 + bob, 6.2 * cloudGather, 3.2 * cloudGather);
-  paintNimbus(15 + cloudDrift, 4 - bob, 7.0 * cloudGather, 3.5 * cloudGather);
-  paintNimbus(24 + cloudDrift, 5 + bob, 6.4 * cloudGather, 3.3 * cloudGather);
-  paintNimbus(31 + cloudDrift, 6, 5.5 * cloudGather, 2.8 * cloudGather);
-  clouds.outline(pal.outline);
-
-  // Savanna monsoon internal lightning flash inside the gathering nimbus canopy
-  if (biome === 'savanna' && (frame === 6 || frame === 12)) {
-    const fx = ((Math.round(15 + cloudDrift) % 32) + 32) % 32;
-    clouds.set(fx, 5, hex('#fff6bd'));
-    clouds.set((fx + 1) % 32, 6, hex('#ffd55e'));
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(clouds.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawDroughtOverlay(variant: 'heat' | 'cracks', frame: number): HTMLCanvasElement {
-  const g = new PixelGrid(32, 32);
-  const p = frame / 16;
-  const t = p * Math.PI * 2;
-
-  if (variant === 'heat') {
-    // Blazing solar glare in top-right corner pulsing with heat waves
-    const pulse = 0.5 + 0.5 * Math.sin(t);
-    const sunR = 5.0 + pulse * 0.9;
-    for (let y = 0; y < 14; y++) {
-      for (let x = 18; x < 32; x++) {
-        const d = Math.hypot(30 - x, 1 - y);
-        if (d <= sunR * 0.55) {
-          g.blend(x, y, [255, 248, 196, 235]);
-        } else if (d <= sunR) {
-          g.blend(x, y, [255, 214, 92, 185]);
-        } else if (d <= sunR + 3.2) {
-          const a = Math.round((1 - (d - sunR) / 3.2) * (95 + pulse * 45));
-          g.blend(x, y, [242, 152, 51, a]);
-        }
-      }
-    }
-
-    // Radiating diagonal heat sunbeams
-    for (let b = 0; b < 3; b++) {
-      const len = 10 + Math.round(pulse * 2);
-      for (let k = 2; k < len; k++) {
-        const bx = 29 - k - b * 3;
-        const by = 2 + Math.round(k * (0.65 + b * 0.25));
-        if (bx >= 0 && by < 32) {
-          g.blend(bx, by, [255, 232, 148, Math.round((1 - k / len) * (85 + pulse * 35))]);
-        }
-      }
-    }
-
-    // Rising shimmering mirage heat waves undulating upward
-    const waves = [
-      { x0: 6, len: 8, phase: 0.0 },
-      { x0: 15, len: 9, phase: 1.9 },
-      { x0: 24, len: 7, phase: 3.6 },
-      { x0: 11, len: 7, phase: 5.0 },
-    ];
-    waves.forEach((w, idx) => {
-      const baseY = ((28 - p * 32 - idx * 7) % 32 + 32) % 32;
-      for (let i = 0; i < w.len; i++) {
-        const y = Math.round(((baseY - i) % 32 + 32) % 32);
-        const x = Math.round(w.x0 + Math.sin(t + i * 0.9 + w.phase) * 1.4);
-        const frac = i / w.len;
-        const a = Math.round(Math.sin(frac * Math.PI) * 185);
-        const col: RGBA = frac < 0.5 ? [255, 224, 130, a] : [235, 134, 45, Math.round(a * 0.85)];
-        g.blend(x, y, col);
-      }
-    });
-
-    // Parched floating heat embers / dust motes
-    for (let i = 0; i < 6; i++) {
-      const mx = Math.round(((i * 6 + 3 + Math.sin(t + i) * 1.6) % 32 + 32) % 32);
-      const my = Math.round(((30 - p * 32 - i * 5) % 32 + 32) % 32);
-      g.blend(mx, my, [255, 240, 170, 185]);
-    }
-    return g.toCanvas();
-  }
-
-  // 'cracks' variant: Parched cracked earth overlay + rising evaporation steam curlicues
-  const pulse = 0.5 + 0.5 * Math.sin(t);
-  const fissureDark: RGBA = [66, 38, 18, Math.round(185 + pulse * 45)];
-  const fissureMid: RGBA = [110, 66, 33, Math.round(150 + pulse * 40)];
-  const rimLit: RGBA = [235, 191, 118, Math.round(125 + pulse * 55)];
-
-  // Branching drought fissure network across the tile
-  const segments: Array<[number, number, number, number]> = [
-    [4, 24, 11, 20],
-    [11, 20, 17, 23],
-    [11, 20, 13, 14],
-    [17, 23, 24, 19],
-    [24, 19, 29, 22],
-    [24, 19, 25, 12],
-    [17, 23, 19, 29],
-    [6, 13, 13, 14],
-    [13, 14, 18, 9],
-  ];
-
-  segments.forEach(([x0, y0, x1, y1]) => {
-    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let s = 0; s <= steps; s++) {
-      const fx = Math.round(x0 + ((x1 - x0) * s) / steps);
-      const fy = Math.round(y0 + ((y1 - y0) * s) / steps);
-      g.blend(fx, fy - 1, rimLit);
-      g.blend(fx, fy, fissureDark);
-      if (pulse > 0.55 && s % 2 === 0) {
-        g.blend(fx, fy + 1, fissureMid);
-      }
-    }
-  });
-
-  // Rising thin moisture-evaporation wisps curling up from dry cracks
-  const wisps = [
-    { x: 11, y0: 19, phase: 0.0 },
-    { x: 24, y0: 18, phase: 2.2 },
-    { x: 16, y0: 22, phase: 4.3 },
-  ];
-  wisps.forEach((wp) => {
-    for (let k = 0; k < 7; k++) {
-      const lift = (p * 16 + k) % 10;
-      const wy = Math.round(wp.y0 - lift);
-      const wx = Math.round(wp.x + Math.sin(t + lift * 0.7 + wp.phase) * 1.1);
-      if (wy >= 1 && wy < 31) {
-        const a = Math.round((1 - lift / 10) * 175);
-        g.blend(wx, wy, [255, 238, 178, a]);
-      }
-    }
-  });
-
-  return g.toCanvas();
 }
 
 function drawSongbirdPerchedPose(
@@ -18537,677 +21357,23 @@ function drawAnimalFoxFennecPounce(frame: number): HTMLCanvasElement {
   return fg.toCanvas();
 }
 
-type HouseBiome = 'plains' | 'savanna' | 'desert' | 'snow';
-type HouseKind = 'cottage' | 'homestead' | 'manor';
-
-interface HousePalette {
-  outline: RGBA;
-  wallLit: RGBA;
-  wallMid: RGBA;
-  wallDark: RGBA;
-  woodLit: RGBA;
-  woodMid: RGBA;
-  woodDark: RGBA;
-  roofLit: RGBA;
-  roofMid: RGBA;
-  roofDark: RGBA;
-  stoneLit: RGBA;
-  stoneMid: RGBA;
-  stoneDark: RGBA;
-  banner: RGBA;
-  bannerHi: RGBA;
-}
-
-const HOUSE_PALETTES: Record<HouseBiome, HousePalette> = {
-  plains: {
-    outline: hex('#1d171c'),
-    wallLit: hex('#ebe1cc'),
-    wallMid: hex('#cfc2a6'),
-    wallDark: hex('#a39478'),
-    woodLit: hex('#9c6a46'),
-    woodMid: hex('#784e32'),
-    woodDark: hex('#4f311d'),
-    roofLit: hex('#e06e4d'),
-    roofMid: hex('#c45339'),
-    roofDark: hex('#8c3523'),
-    stoneLit: hex('#b3bdd1'),
-    stoneMid: hex('#8791a3'),
-    stoneDark: hex('#60697a'),
-    banner: hex('#d94141'),
-    bannerHi: hex('#ff8a7a'),
-  },
-  savanna: {
-    outline: hex('#211a12'),
-    wallLit: hex('#e8cfa3'),
-    wallMid: hex('#c9a875'),
-    wallDark: hex('#9c7d4e'),
-    woodLit: hex('#8f643e'),
-    woodMid: hex('#6e4b2c'),
-    woodDark: hex('#472e19'),
-    roofLit: hex('#ebd059'),
-    roofMid: hex('#c7992e'),
-    roofDark: hex('#8f681b'),
-    stoneLit: hex('#cfb588'),
-    stoneMid: hex('#a88e65'),
-    stoneDark: hex('#7a6341'),
-    banner: hex('#eb7b2d'),
-    bannerHi: hex('#ffc866'),
-  },
-  desert: {
-    outline: hex('#261b12'),
-    wallLit: hex('#f7e3b7'),
-    wallMid: hex('#dec087'),
-    wallDark: hex('#b5935b'),
-    woodLit: hex('#a67048'),
-    woodMid: hex('#825533'),
-    woodDark: hex('#57361e'),
-    roofLit: hex('#d9783b'),
-    roofMid: hex('#b05425'),
-    roofDark: hex('#7a3414'),
-    stoneLit: hex('#ebd09d'),
-    stoneMid: hex('#c7a772'),
-    stoneDark: hex('#947748'),
-    banner: hex('#3b94ab'),
-    bannerHi: hex('#7be0f5'),
-  },
-  snow: {
-    outline: hex('#171d29'),
-    wallLit: hex('#b5bfd1'),
-    wallMid: hex('#8e99ad'),
-    wallDark: hex('#646f85'),
-    woodLit: hex('#7a5b4d'),
-    woodMid: hex('#5c4338'),
-    woodDark: hex('#3b2922'),
-    roofLit: hex('#5f7599'),
-    roofMid: hex('#435675'),
-    roofDark: hex('#2b3952'),
-    stoneLit: hex('#a4b2c9'),
-    stoneMid: hex('#788499'),
-    stoneDark: hex('#505a6e'),
-    banner: hex('#4178d9'),
-    bannerHi: hex('#8fc2ff'),
-  },
-};
-
-function paintHouseInto(
-  fg: PixelGrid,
-  out: PixelGrid,
-  kind: HouseKind,
-  biome: HouseBiome,
-  frame: number,
-  maxBuildY = 0
-) {
-  const p = HOUSE_PALETTES[biome];
-  const t = (frame / 16) * Math.PI * 2;
-  const glowWarm = frame % 8 < 4 ? hex('#ffde6b') : hex('#ffc23d');
-  const glowBright = hex('#fff7c2');
-  const snowHi = hex('#ffffff');
-  const snowShade = hex('#cce4f7');
-
-  const put = (x: number, y: number, col: RGBA) => {
-    if (y >= maxBuildY) fg.set(x, y, col);
-  };
-  const putRect = (x: number, y: number, w: number, h: number, col: RGBA) => {
-    for (let yy = y; yy < y + h; yy++) {
-      if (yy < maxBuildY) continue;
-      for (let xx = x; xx < x + w; xx++) fg.set(xx, yy, col);
-    }
-  };
-
-  if (kind === 'cottage') {
-    // Ground shadow
-    if (maxBuildY <= 28) {
-      out.ellipse(16, 28.5, 9.8, 2.2, [14, 16, 22, 85], true);
-    }
-
-    // Foundation & main wall (x=7..24, y=18..28)
-    putRect(7, 18, 18, 10, p.wallMid);
-    putRect(7, 18, 2, 10, p.wallLit);
-    putRect(22, 18, 3, 10, p.wallDark);
-    putRect(7, 26, 18, 2, p.stoneMid);
-    for (let x = 7; x < 25; x += 3) put(x, 27, p.stoneDark);
-    // Corner timber posts
-    putRect(7, 18, 1, 8, p.woodMid);
-    putRect(24, 18, 1, 8, p.woodDark);
-
-    // Door (x=11..13, y=22..27)
-    putRect(11, 22, 3, 6, p.woodMid);
-    putRect(11, 22, 1, 6, p.woodLit);
-    put(13, 25, glowBright);
-
-    // Cozy glowing window (x=18..20, y=21..23)
-    putRect(17, 20, 5, 4, p.woodDark);
-    putRect(18, 21, 3, 2, glowWarm);
-    put(18, 21, glowBright);
-    if (biome === 'plains') {
-      putRect(18, 24, 3, 1, hex('#599e3b'));
-      put(19, 24, hex('#f05d75'));
-    }
-
-    // Chimney on right roof slope (x=20..22, y=10..17)
-    putRect(20, 10, 3, 7, p.stoneMid);
-    putRect(20, 10, 1, 7, p.stoneLit);
-    putRect(19, 10, 5, 1, p.stoneDark);
-
-    // Roof by biome
-    if (biome === 'desert') {
-      // Flat adobe roof terrace + wooden ceiling vigas + terracotta awning
-      putRect(6, 15, 20, 3, p.wallLit);
-      putRect(6, 17, 20, 1, p.wallDark);
-      for (let x = 6; x <= 24; x += 4) putRect(x, 14, 2, 1, p.wallLit);
-      for (let x = 8; x <= 23; x += 3) put(x, 18, p.woodDark);
-      putRect(10, 20, 5, 2, p.roofMid);
-      put(11, 20, p.roofLit);
-      put(13, 20, p.roofLit);
-    } else {
-      // Pitched roof (y=11..18)
-      for (let ry = 0; ry < 8; ry++) {
-        const y = 11 + ry;
-        const inset = 7 - ry;
-        const x0 = 6 + inset;
-        const x1 = 25 - inset;
-        for (let x = x0; x <= x1; x++) {
-          let col = (x + ry) % 2 === 0 ? p.roofMid : p.roofDark;
-          if (x < 15) col = ry < 2 || (x + ry) % 2 === 0 ? p.roofLit : p.roofMid;
-          if (biome === 'snow' && ry < 5) {
-            col = ry < 2 ? snowHi : snowShade;
-          }
-          put(x, y, col);
-        }
-      }
-      if (biome === 'snow') {
-        // Icicles under snowy eaves
-        put(7, 19, snowShade);
-        put(24, 19, snowShade);
-      }
-      if (biome === 'savanna') {
-        // Notched golden thatch edge
-        for (let x = 7; x <= 24; x += 2) put(x, 18, p.roofLit);
-      }
-    }
-
-    // Chimney smoke when finished
-    if (maxBuildY <= 8) {
-      for (let s = 0; s < 3; s++) {
-        const sy = Math.round(9 - ((frame / 2 + s * 2.5) % 7));
-        const sx = Math.round(21 + Math.sin(t + s * 1.4) * 1.1);
-        out.blend(sx, sy, [235, 240, 248, Math.max(45, 165 - (9 - sy) * 18)]);
-      }
-    }
-  } else if (kind === 'homestead') {
-    if (maxBuildY <= 28) {
-      out.ellipse(16, 28.5, 12.2, 2.4, [14, 16, 22, 90], true);
-    }
-
-    // Left porch veranda (x=4..9, y=20..28) + Main body (x=10..27, y=16..28)
-    putRect(10, 16, 18, 12, p.wallMid);
-    putRect(10, 16, 2, 12, p.wallLit);
-    putRect(25, 16, 3, 12, p.wallDark);
-    putRect(10, 26, 18, 2, p.stoneMid);
-    for (let x = 10; x < 28; x += 3) put(x, 27, p.stoneDark);
-
-    // Timber framing
-    putRect(10, 16, 1, 10, p.woodMid);
-    putRect(18, 16, 1, 10, p.woodMid);
-    putRect(27, 16, 1, 10, p.woodDark);
-    putRect(10, 21, 18, 1, p.woodDark);
-
-    // Porch floor, post & roof awning
-    putRect(4, 26, 6, 2, p.woodDark);
-    putRect(5, 20, 1, 6, p.woodMid);
-    putRect(4, 19, 6, 2, p.roofMid);
-    putRect(4, 19, 6, 1, biome === 'snow' ? snowHi : p.roofLit);
-
-    // Door & twin glowing windows
-    putRect(13, 22, 3, 6, p.woodMid);
-    put(13, 22, p.woodLit);
-    put(15, 25, glowBright);
-
-    putRect(20, 22, 3, 3, glowWarm);
-    put(20, 22, glowBright);
-    putRect(19, 22, 1, 3, p.woodDark);
-    putRect(23, 22, 1, 3, p.woodDark);
-
-    putRect(20, 17, 3, 3, glowWarm);
-    put(20, 17, glowBright);
-
-    // Stone chimney (x=22..24, y=7..15)
-    putRect(22, 7, 3, 8, p.stoneMid);
-    putRect(22, 7, 1, 8, p.stoneLit);
-    putRect(21, 7, 5, 1, p.stoneDark);
-
-    if (biome === 'desert') {
-      // Stepped sandstone courtyard roof + wooden terrace railing & beams
-      putRect(9, 13, 19, 3, p.wallLit);
-      putRect(9, 15, 19, 1, p.wallDark);
-      for (let x = 9; x <= 27; x += 3) putRect(x, 12, 2, 1, p.wallLit);
-      for (let x = 11; x <= 26; x += 3) put(x, 16, p.woodDark);
-    } else {
-      for (let ry = 0; ry < 7; ry++) {
-        const y = 10 + ry;
-        const inset = 6 - ry;
-        const x0 = 9 + inset;
-        const x1 = 28 - inset;
-        for (let x = x0; x <= x1; x++) {
-          let col = (x + ry) % 2 === 0 ? p.roofMid : p.roofDark;
-          if (x < 18) col = ry < 2 || (x + ry) % 2 === 0 ? p.roofLit : p.roofMid;
-          if (biome === 'snow' && ry < 4) col = ry < 2 ? snowHi : snowShade;
-          put(x, y, col);
-        }
-      }
-      if (biome === 'snow') {
-        put(9, 17, snowShade);
-        put(28, 17, snowShade);
-      }
-    }
-
-    if (maxBuildY <= 6) {
-      for (let s = 0; s < 3; s++) {
-        const sy = Math.round(6 - ((frame / 2 + s * 2.2) % 6));
-        const sx = Math.round(23 + Math.sin(t + s * 1.5) * 1.2);
-        out.blend(sx, sy, [235, 240, 248, Math.max(45, 170 - (6 - sy) * 20)]);
-      }
-    }
-  } else {
-    // MANOR — grand 2-story guild/hall dwelling (x=3..28, y=6..28)
-    if (maxBuildY <= 28) {
-      out.ellipse(16, 28.5, 13.5, 2.5, [14, 16, 22, 95], true);
-    }
-
-    // Two-story stone & timber walls (x=4..27, y=13..28)
-    putRect(4, 13, 24, 15, p.wallMid);
-    putRect(4, 13, 3, 15, p.wallLit);
-    putRect(25, 13, 3, 15, p.wallDark);
-    // Heavy stone ground plinth
-    putRect(4, 24, 24, 4, p.stoneMid);
-    for (let x = 4; x < 28; x += 3) put(x, 26, p.stoneDark);
-    putRect(4, 24, 24, 1, p.stoneLit);
-    // Timber pillars & floor beam
-    putRect(4, 13, 1, 11, p.woodMid);
-    putRect(11, 13, 1, 11, p.woodMid);
-    putRect(20, 13, 1, 11, p.woodMid);
-    putRect(27, 13, 1, 11, p.woodDark);
-    putRect(4, 18, 24, 1, p.woodDark);
-
-    // Grand double arched door (x=14..17, y=22..27)
-    putRect(13, 21, 6, 7, p.stoneDark);
-    putRect(14, 22, 4, 6, p.woodMid);
-    putRect(14, 22, 2, 6, p.woodLit);
-    put(16, 25, glowBright);
-
-    // Ground & upper story glowing windows
-    [
-      [7, 20],
-      [22, 20],
-      [7, 14],
-      [14, 14],
-      [22, 14],
-    ].forEach(([wx, wy]) => {
-      putRect(wx, wy, 3, 3, glowWarm);
-      put(wx, wy, glowBright);
-    });
-
-    // Twin-flue hearth chimney (x=23..26, y=4..12)
-    putRect(23, 4, 4, 9, p.stoneMid);
-    putRect(23, 4, 1, 9, p.stoneLit);
-    putRect(22, 4, 6, 1, p.stoneDark);
-
-    // Fluttering guild pennant/banner on front facade / cupola
-    const wave = Math.sin(t) > 0 ? 1 : 0;
-    putRect(15, 19, 2, 2, p.banner);
-    put(15, 19, p.bannerHi);
-    if (biome === 'desert') {
-      // Grand tiered sandstone manor with central dome/windcatcher & terrace
-      putRect(3, 11, 26, 2, p.wallLit);
-      for (let x = 3; x <= 27; x += 3) putRect(x, 10, 2, 1, p.wallLit);
-      putRect(11, 7, 10, 4, p.wallMid);
-      putRect(12, 6, 8, 1, p.roofMid);
-      putRect(14, 5, 4, 1, p.roofLit);
-      // Rooftop flagpole pennant
-      putRect(15, 2, 1, 3, p.woodDark);
-      putRect(16, 2, 3, 2, p.banner);
-      put(18 + wave, 2, p.bannerHi);
-    } else {
-      // Steep grand peaked roof + central dormer
-      for (let ry = 0; ry < 7; ry++) {
-        const y = 7 + ry;
-        const inset = Math.max(0, 5 - ry);
-        const x0 = 3 + inset;
-        const x1 = 28 - inset;
-        for (let x = x0; x <= x1; x++) {
-          let col = (x + ry) % 2 === 0 ? p.roofMid : p.roofDark;
-          if (x < 16) col = ry < 2 || (x + ry) % 2 === 0 ? p.roofLit : p.roofMid;
-          if (biome === 'snow' && ry < 4) col = ry < 2 ? snowHi : snowShade;
-          put(x, y, col);
-        }
-      }
-      // Central ridge spire + fluttering pennant
-      putRect(15, 3, 1, 4, p.woodDark);
-      putRect(16, 3, 3, 2, p.banner);
-      put(18 + wave, 3, p.bannerHi);
-      if (biome === 'snow') {
-        put(4, 14, snowShade);
-        put(27, 14, snowShade);
-      }
-    }
-
-    if (maxBuildY <= 4) {
-      for (let s = 0; s < 3; s++) {
-        const sy = Math.round(3 - ((frame / 2 + s * 1.5) % 4));
-        const sx = Math.round(25 + Math.sin(t + s * 1.6) * 1.1);
-        out.blend(sx, sy, [235, 240, 248, Math.max(45, 165 - (3 - sy) * 30)]);
-      }
-    }
-  }
-}
-
-function drawBiomeHouse(kind: HouseKind, biome: HouseBiome, frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(32, 32);
-  const fg = new PixelGrid(32, 32);
-  paintHouseInto(fg, out, kind, biome, frame, 0);
-  fg.outline(HOUSE_PALETTES[biome].outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawHouseConstructing(kind: HouseKind, frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(32, 32);
-  const fg = new PixelGrid(32, 32);
-  const p = HOUSE_PALETTES.plains;
-  const scafMid = hex('#96673f');
-  const scafDark = hex('#5e3d23');
-  const sparkHi = hex('#fff6b3');
-  const sparkMid = hex('#ffbf47');
-
-  const xSpan = kind === 'cottage' ? [6, 25] : kind === 'homestead' ? [4, 27] : [3, 28];
-  const topTarget = kind === 'cottage' ? 11 : kind === 'homestead' ? 9 : 6;
-
-  // Ground dirt plot & foundation shadow
-  out.ellipse(16, 28.5, kind === 'cottage' ? 9.8 : 12.8, 2.3, [20, 16, 12, 85], true);
-
-  // Build progress curve across frames 0..15:
-  // 0..2 foundation, 3..5 frame & scaffolding, 6..9 walls, 10..12 roof, 13..15 finish
-  let maxBuildY = 29;
-  if (frame <= 2) {
-    maxBuildY = 28 - frame; // stone plinth emerging
-  } else if (frame <= 5) {
-    maxBuildY = 25 - (frame - 3); // lower framing & walls
-  } else if (frame <= 9) {
-    maxBuildY = Math.round(22 - ((frame - 6) / 3) * 6); // rising walls
-  } else if (frame <= 12) {
-    maxBuildY = Math.round(16 - ((frame - 10) / 2) * (16 - topTarget)); // rising roof
-  } else {
-    maxBuildY = 0; // completed house!
-  }
-
-  paintHouseInto(fg, out, kind, 'plains', frame, maxBuildY);
-
-  // Timber stakes & stone piles during early frames (0..2)
-  if (frame <= 2) {
-    [xSpan[0], xSpan[1]].forEach((sx) => {
-      fg.line(sx, 25, sx, 28, scafMid);
-    });
-    fg.rect(12, 26, 5, 2, p.stoneMid);
-    fg.set(13, 26, p.stoneLit);
-  }
-
-  // Wooden scaffolding poles & cross-braces during active construction (frames 3..12)
-  if (frame >= 3 && frame <= 12) {
-    const scafTop = Math.max(topTarget + 2, maxBuildY - 3);
-    const lx = Math.max(1, xSpan[0] - 1);
-    const rx = Math.min(30, xSpan[1] + 1);
-    fg.line(lx, scafTop, lx, 28, scafMid);
-    fg.line(rx, scafTop, rx, 28, scafDark);
-    // Horizontal plank platform near active build height
-    const plankY = Math.min(25, Math.max(scafTop + 2, maxBuildY + 1));
-    fg.line(lx, plankY, rx, plankY, scafMid);
-    // Diagonal brace
-    fg.line(lx, 28, lx + 3, plankY, scafDark);
-    fg.line(rx, 28, rx - 3, plankY, scafDark);
-  }
-
-  fg.outline(p.outline);
-
-  // Un-outlined active construction hammer sparks & wood-dust puffs
-  if (frame >= 1 && frame <= 13) {
-    const sy = Math.min(26, Math.max(topTarget + 1, maxBuildY));
-    const sx = 8 + ((frame * 5) % 16);
-    if (frame % 2 === 0) {
-      out.blend(sx, sy, sparkHi);
-      out.blend(sx + 1, sy - 1, sparkMid);
-      out.blend(sx - 1, sy + 1, sparkMid);
-    }
-    // Dust puffs at base
-    out.blend(xSpan[0] + (frame % 3), 28 - (frame % 2), [235, 224, 200, 175]);
-    out.blend(xSpan[1] - (frame % 3), 27 - ((frame + 1) % 2), [210, 198, 174, 155]);
-  } else if (frame >= 14) {
-    // Celebratory completion sparkle near roof peak
-    out.blend(16, Math.max(2, topTarget - 2), sparkHi);
-    out.blend(15, Math.max(2, topTarget - 1), sparkMid);
-    out.blend(17, Math.max(2, topTarget - 1), sparkMid);
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawTent(variant: 'traveler' | 'nomad', frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
-  const fg = new PixelGrid(24, 24);
-  const t = (frame / 16) * Math.PI * 2;
-  const ripple = Math.sin(t) > 0.3 ? 1 : 0;
-
-  if (variant === 'traveler') {
-    const outline = hex('#211b17');
-    const canvasHi = hex('#f5eedc');
-    const canvasLit = hex('#e3d7be');
-    const canvasMid = hex('#c2b293');
-    const canvasDark = hex('#8f7e63');
-    const wood = hex('#6e482b');
-    const interior = hex('#241a16');
-    const lantern = frame % 8 < 4 ? hex('#ffd65e') : hex('#ffb833');
-
-    out.ellipse(12, 20.5, 8.2, 1.8, [16, 18, 22, 85], true);
-
-    // A-frame tent body (y=8..19)
-    for (let ry = 0; ry <= 11; ry++) {
-      const y = 8 + ry;
-      const half = Math.round(1 + ry * 0.62);
-      for (let x = 12 - half; x <= 12 + half; x++) {
-        let col = x < 12 ? canvasLit : canvasMid;
-        if (ry === 0 || x === 12 - half) col = canvasHi;
-        if (x >= 12 + half - 1) col = canvasDark;
-        if (ripple && ry > 5 && x === 12 - half + 1) col = canvasMid;
-        fg.set(x, y, col);
-      }
-    }
-    // Wooden ridge pole tip & open entry flap with warm interior lantern
-    fg.set(12, 7, wood);
-    fg.set(12, 20, wood);
-    for (let ry = 4; ry <= 11; ry++) {
-      const y = 8 + ry;
-      const openW = Math.round((ry - 3) * 0.38);
-      for (let x = 12 - openW; x <= 12 + openW; x++) {
-        fg.set(x, y, interior);
-      }
-    }
-    fg.set(12, 17, lantern);
-
-    // Guy ropes & ground pegs
-    fg.line(5, 17, 3, 20, canvasDark);
-    fg.set(3, 20, wood);
-    fg.line(19, 17, 21, 20, canvasDark);
-    fg.set(21, 20, wood);
-
-    fg.outline(outline);
-  } else {
-    // Nomad Pavilion / Yurt Tent
-    const outline = hex('#261814');
-    const clothHi = hex('#f7e8cc');
-    const clothMid = hex('#dec49b');
-    const clothDark = hex('#ad8f65');
-    const bandLit = hex('#eb7e36');
-    const bandMid = hex('#bd472b');
-    const wood = hex('#694328');
-    const interior = hex('#261914');
-    const banner = hex('#ffcf54');
-
-    out.ellipse(12, 20.5, 8.6, 2.0, [20, 16, 12, 85], true);
-
-    // Conical roof dome (y=7..12)
-    for (let ry = 0; ry <= 5; ry++) {
-      const y = 7 + ry;
-      const half = Math.round(1 + ry * 1.25);
-      for (let x = 12 - half; x <= 12 + half; x++) {
-        let col = x < 12 ? clothHi : clothMid;
-        if (ry === 5) col = x < 12 ? bandLit : bandMid;
-        else if (x > 14) col = clothDark;
-        fg.set(x, y, col);
-      }
-    }
-    // Cylindrical pavilion walls (y=13..19)
-    for (let y = 13; y <= 19; y++) {
-      for (let x = 5; x <= 19; x++) {
-        let col = x < 11 ? clothHi : x < 16 ? clothMid : clothDark;
-        if (y === 19) col = bandMid;
-        if (ripple && y === 16 && (x === 6 || x === 18)) col = clothDark;
-        fg.set(x, y, col);
-      }
-    }
-    // Arched entry flap
-    fg.rect(10, 15, 4, 5, interior);
-    fg.line(10, 14, 13, 14, bandLit);
-    // Pole & fluttering pennant
-    fg.line(12, 4, 12, 6, wood);
-    fg.set(13, 4, bandLit);
-    fg.set(14 + ripple, 4, banner);
-    fg.set(13, 5, bandMid);
-
-    fg.outline(outline);
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawCampfire(variant: 'stone' | 'cooking', frame: number): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
-  const fg = new PixelGrid(24, 24);
-  const t = (frame / 16) * Math.PI * 2;
-  const flicker = frame % 4;
-
-  const outline = hex('#211815');
-  const stoneLit = hex('#9aa4b5');
-  const stoneMid = hex('#6e788a');
-  const stoneDark = hex('#48505e');
-  const logLit = hex('#8c5b38');
-  const logDark = hex('#52321c');
-  const ember = hex('#eb4b23');
-  const flameRed = hex('#eb5123');
-  const flameOrange = hex('#ff9c2b');
-  const flameGold = hex('#ffdf59');
-  const flameCore = hex('#fff9c7');
-
-  // Warm firelight ground glow pulsing softly
-  const glowR = 6.5 + Math.sin(t * 2) * 0.6;
-  out.ellipse(12, 18.5, glowR, 2.6, [255, 145, 45, 75], true);
-
-  // Crossed firewood logs
-  fg.line(7, 19, 16, 17, logLit);
-  fg.line(7, 20, 16, 18, logDark);
-  fg.line(17, 19, 8, 17, logLit);
-  fg.line(17, 20, 8, 18, logDark);
-  fg.set(11, 18, ember);
-  fg.set(13, 18, ember);
-
-  // Stone hearth ring
-  [
-    [7, 19],
-    [9, 20],
-    [12, 20],
-    [15, 20],
-    [17, 19],
-  ].forEach(([sx, sy], idx) => {
-    fg.rect(sx, sy, 2, 2, idx % 2 === 0 ? stoneMid : stoneDark);
-    fg.set(sx, sy, stoneLit);
-  });
-
-  if (variant === 'cooking') {
-    const pole = hex('#633e24');
-    const potDark = hex('#272b36');
-    const potMid = hex('#414859');
-    const potLit = hex('#69738a');
-    // Tripod timber poles
-    fg.line(12, 5, 6, 19, pole);
-    fg.line(12, 5, 18, 19, pole);
-    fg.line(12, 5, 12, 10, pole);
-    // Hanging iron cauldron
-    fg.rect(9, 10, 6, 4, potMid);
-    fg.line(10, 14, 13, 14, potDark);
-    fg.set(10, 11, potLit);
-    fg.set(14, 12, potDark);
-    fg.line(9, 10, 14, 10, potLit);
-  }
-
-  // Roaring multi-tongue campfire flames
-  const sway = flicker === 0 ? -1 : flicker === 2 ? 1 : 0;
-  const flameH = variant === 'cooking' ? 4 : 6;
-  const baseY = 17;
-  for (let fy = 0; fy < flameH; fy++) {
-    const y = baseY - fy;
-    const w = Math.max(0, Math.round((flameH - fy) * 0.48));
-    for (let dx = -w; dx <= w; dx++) {
-      const x = 12 + dx + (fy >= 3 ? sway : 0);
-      let col = flameOrange;
-      if (fy <= 1 && Math.abs(dx) <= 1) col = flameCore;
-      else if (fy <= 2) col = flameGold;
-      else if (fy >= flameH - 1) col = flameRed;
-      fg.set(x, y, col);
-    }
-  }
-  if (variant === 'stone') {
-    // Secondary lively flame tip
-    fg.set(12 - sway, baseY - flameH, flameGold);
-  }
-
-  fg.outline(outline);
-
-  // Un-outlined rising ember sparks & smoke/steam wisps
-  for (let i = 0; i < 3; i++) {
-    const lift = (frame + i * 5) % 10;
-    const sy = (variant === 'cooking' ? 9 : 11) - lift;
-    const sx = Math.round(12 + Math.sin(t + i * 2.1) * 2.2);
-    if (sy >= 1) {
-      if (variant === 'cooking' && i < 2) {
-        out.blend(sx, sy, [235, 242, 248, Math.max(45, 175 - lift * 14)]);
-      } else {
-        out.blend(sx, sy, lift < 5 ? flameGold : flameOrange);
-      }
-    }
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
 // =============================================================================
 // CROPS & SUGAR CANES (Animated 4x4)
 // =============================================================================
 
-function paintSoilBed16(fg: PixelGrid, out: PixelGrid, yTop = 12) {
-  out.ellipse(8, yTop + 2.2, 6.2, 1.4, [18, 14, 10, 80], true);
-  const soilDark = hex('#4a3121');
-  const soilMid = hex('#6b4831');
-  const soilLit = hex('#8a6044');
-  fg.rect(3, yTop, 10, 2, soilMid);
-  fg.line(4, yTop, 11, yTop, soilLit);
-  fg.line(3, yTop + 2, 12, yTop + 2, soilDark);
-  fg.set(5, yTop + 1, soilDark);
-  fg.set(9, yTop + 1, soilDark);
+function paintCropRootAnchor(
+  base: PixelGrid,
+  x: number,
+  y: number,
+  w = 2
+): void {
+  const rootShadow: RGBA = [12, 16, 22, 90];
+  for (let dx = 0; dx < w; dx++) {
+    const px = x + dx;
+    if (px >= 0 && px < base.w && y >= 0 && y < base.h) {
+      base.set(px, y, rootShadow);
+    }
+  }
 }
 
 function drawCropWheat(frame: number): HTMLCanvasElement {
@@ -19221,25 +21387,34 @@ function drawCropWheat(frame: number): HTMLCanvasElement {
   const goldLit = hex('#f2cf4e');
   const goldHi = hex('#fff2a6');
 
-  paintSoilBed16(fg, out, 12);
+  // 6 thick blocky golden wheat sheaves arranged in 2 staggered 60° depth rows
+  const sheaves = [
+    { bx: 4, yRoot: 7, phase: 0.0 },
+    { bx: 8, yRoot: 7, phase: 0.7 },
+    { bx: 12, yRoot: 7, phase: 1.4 },
+    { bx: 3, yRoot: 14, phase: 0.4 },
+    { bx: 7, yRoot: 14, phase: 1.1 },
+    { bx: 12, yRoot: 14, phase: 1.8 },
+  ];
 
-  const xs = [4, 6, 8, 10, 12];
-  const heights = [6, 8, 9, 7, 6];
-  xs.forEach((bx, idx) => {
-    const h = heights[idx];
-    const phase = t + idx * 0.45;
-    const sway = Math.round(Math.sin(phase) * 1.15);
-    const topY = 12 - h;
-    fg.line(bx, 12, bx + Math.round(sway * 0.5), 12 - Math.floor(h * 0.5), stalk);
-    // Wheat grain head
-    for (let gy = topY; gy <= topY + 4; gy++) {
-      const gx = bx + sway + (gy > topY + 2 ? -Math.round(sway * 0.4) : 0);
-      const isGlint = (frame + idx * 3) % 16 < 3 && gy === topY + 1;
-      fg.set(gx, gy, isGlint ? goldHi : gy === topY ? goldLit : goldMid);
-      if (gy > topY && gy < topY + 4) {
-        fg.set(gx + (idx % 2 === 0 ? 1 : -1), gy, gy === topY + 1 ? goldLit : goldDark);
-      }
-    }
+  sheaves.forEach((st, idx) => {
+    const sway = Math.round(Math.sin(t + st.phase) * 0.8);
+    const gx = st.bx + sway;
+    const headTopY = st.yRoot - 5;
+
+    paintCropRootAnchor(out, st.bx - 1, st.yRoot, 4);
+
+    // Thick 2px stalk trunk + chunky side leaves
+    fg.rect(st.bx, st.yRoot - 2, 2, 3, stalk);
+    fg.set(st.bx - 1, st.yRoot - 1, goldDark);
+    fg.set(st.bx + 2, st.yRoot - 1, goldDark);
+
+    // Blocky 3x3 golden grain head viewed from 60° above
+    fg.rect(gx - 1, headTopY + 1, 3, 2, goldMid);
+    fg.rect(gx, headTopY, 2, 2, goldLit);
+    fg.set(gx, headTopY, (frame + idx * 3) % 16 < 4 ? goldHi : goldLit);
+    fg.set(gx + 1, headTopY + 2, goldDark);
+    fg.set(gx - 1, headTopY + 2, goldDark);
   });
 
   fg.outline(outline);
@@ -19253,9 +21428,6 @@ function drawCropCorn(frame: number): HTMLCanvasElement {
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
   const outline = hex('#192414');
-  const soilDark = hex('#4a3121');
-  const soilMid = hex('#6b4831');
-  const soilLit = hex('#8a6044');
   const leafDark = hex('#2d6124');
   const leafMid = hex('#489135');
   const leafLit = hex('#6fc24c');
@@ -19263,46 +21435,52 @@ function drawCropCorn(frame: number): HTMLCanvasElement {
   const cobHi = hex('#ffe98a');
   const tassel = hex('#ebd68a');
 
-  out.ellipse(12, 21, 7.6, 1.7, [16, 18, 12, 85], true);
-  fg.rect(5, 19, 14, 2, soilMid);
-  fg.line(6, 19, 17, 19, soilLit);
-  fg.line(5, 21, 18, 21, soilDark);
-
+  // 2 staggered depth rows in bottom-center 16x16 footprint (x=4..19, y=8..23)
   const stalks = [
-    { bx: 8, h: 12, cobSide: -1, phase: 0 },
-    { bx: 12, h: 15, cobSide: 1, phase: 0.7 },
-    { bx: 16, h: 13, cobSide: 1, phase: 1.4 },
+    { bx: 6, yRoot: 14, h: 10, cobSide: -2, phase: 0.0 },
+    { bx: 11, yRoot: 13, h: 11, cobSide: 2, phase: 0.7 },
+    { bx: 16, yRoot: 14, h: 10, cobSide: 2, phase: 1.4 },
+    { bx: 8, yRoot: 21, h: 10, cobSide: -2, phase: 0.4 },
+    { bx: 14, yRoot: 21, h: 10, cobSide: 2, phase: 1.1 },
   ];
 
   stalks.forEach((s, idx) => {
-    const sway = Math.round(Math.sin(t + s.phase) * 1.25);
+    const sway = Math.round(Math.sin(t + s.phase) * 0.95);
     const midSway = Math.round(sway * 0.5);
-    const topY = 19 - s.h;
+    const topY = s.yRoot - s.h;
 
-    // Stalk stem
-    fg.line(s.bx, 19, s.bx + midSway, 19 - Math.floor(s.h * 0.55), leafDark);
-    fg.line(s.bx + midSway, 19 - Math.floor(s.h * 0.55), s.bx + sway, topY + 2, leafMid);
+    paintCropRootAnchor(out, s.bx - 1, s.yRoot, 4);
 
-    // Arching side leaves
-    const leafY1 = 19 - Math.floor(s.h * 0.4);
-    fg.line(s.bx + midSway, leafY1, s.bx + midSway - 3, leafY1 - 1, leafMid);
-    fg.set(s.bx + midSway - 4, leafY1, leafLit);
+    // Thick 2px sturdy corn stalk
+    const midY = s.yRoot - Math.floor(s.h * 0.5);
+    for (let y = s.yRoot; y >= topY + 2; y--) {
+      const frac = (s.yRoot - y) / s.h;
+      const sx = s.bx + (frac > 0.65 ? sway : frac > 0.3 ? midSway : 0);
+      fg.set(sx, y, y <= midY ? leafLit : leafMid);
+      fg.set(sx + 1, y, leafDark);
+    }
 
-    const leafY2 = 19 - Math.floor(s.h * 0.7);
-    fg.line(s.bx + sway, leafY2, s.bx + sway + 3, leafY2 - 1, leafLit);
-    fg.set(s.bx + sway + 4, leafY2, leafMid);
+    // Thick 2px-tall chunky broad leaves fanning left & right
+    const leafY1 = s.yRoot - Math.floor(s.h * 0.42);
+    fg.rect(s.bx + midSway - 3, leafY1, 3, 2, leafDark);
+    fg.line(s.bx + midSway - 3, leafY1, s.bx + midSway - 1, leafY1, leafMid);
+    fg.set(s.bx + midSway - 2, leafY1 - 1, leafLit);
 
-    // Golden corn cob tucked against stalk
-    const cobY = 19 - Math.floor(s.h * 0.58);
+    const leafY2 = s.yRoot - Math.floor(s.h * 0.68);
+    fg.rect(s.bx + sway + 1, leafY2, 3, 2, leafMid);
+    fg.line(s.bx + sway + 1, leafY2, s.bx + sway + 3, leafY2, leafLit);
+    fg.set(s.bx + sway + 3, leafY2 + 1, leafDark);
+
+    // Chunky 2x3 golden corn cob nestled against stalk
+    const cobY = s.yRoot - Math.floor(s.h * 0.58);
     const cobX = s.bx + midSway + s.cobSide;
     fg.rect(cobX, cobY, 2, 3, cobMid);
     fg.set(cobX, cobY, (frame + idx * 4) % 16 < 4 ? cobHi : cobMid);
-    fg.set(cobX, cobY + 3, leafDark);
+    fg.set(cobX + 1, cobY, cobHi);
+    fg.rect(cobX, cobY + 2, 2, 1, leafDark);
 
-    // Top feather tassel
-    fg.set(s.bx + sway, topY + 1, tassel);
-    fg.set(s.bx + sway - 1, topY, tassel);
-    fg.set(s.bx + sway + 1, topY, tassel);
+    // Blocky 4x2 golden tassel crown viewed from 60° above
+    fg.rect(s.bx + sway - 1, topY, 4, 2, tassel);
   });
 
   fg.outline(outline);
@@ -19324,26 +21502,33 @@ function drawCropCarrot(frame: number): HTMLCanvasElement {
   const leafLit = hex('#69bd4d');
   const leafHi = hex('#9ae06e');
 
-  paintSoilBed16(fg, out, 12);
-
+  // 4 chunky top-down carrots in 2 staggered garden rows
   const spots = [
-    { bx: 5, phase: 0 },
-    { bx: 8, phase: 0.9 },
-    { bx: 11, phase: 1.8 },
+    { bx: 3, yRoot: 6, phase: 0.0 },
+    { bx: 10, yRoot: 6, phase: 0.9 },
+    { bx: 4, yRoot: 13, phase: 0.5 },
+    { bx: 10, yRoot: 13, phase: 1.5 },
   ];
 
   spots.forEach((sp, idx) => {
-    const sway = Math.round(Math.sin(t + sp.phase) * 0.9);
-    const bob = Math.round(Math.cos(t * 2 + sp.phase) * 0.45);
-    // Carrot shoulder emerging from tilled soil
-    fg.set(sp.bx, 11, carrotMid);
-    fg.set(sp.bx + 1, 11, idx === 1 ? carrotLit : carrotDark);
-    fg.set(sp.bx, 10, carrotLit);
-    // Feathery green top fronds
-    fg.set(sp.bx + sway, 9 + bob, leafDark);
-    fg.line(sp.bx + sway, 9 + bob, sp.bx + sway - 1, 6 + bob, leafMid);
-    fg.line(sp.bx + sway, 9 + bob, sp.bx + sway + 1, 6 + bob, leafLit);
-    fg.set(sp.bx + sway, 5 + bob, (frame + idx * 5) % 16 < 3 ? leafHi : leafLit);
+    const sway = Math.round(Math.sin(t + sp.phase) * 0.75);
+    const bob = Math.round(Math.cos(t * 2 + sp.phase) * 0.3);
+
+    paintCropRootAnchor(out, sp.bx, sp.yRoot + 1, 4);
+
+    // Chunky 3x2 plump carrot shoulder poking from soil
+    fg.rect(sp.bx, sp.yRoot - 1, 3, 2, carrotMid);
+    fg.line(sp.bx, sp.yRoot - 1, sp.bx + 1, sp.yRoot - 1, carrotLit);
+    fg.line(sp.bx + 1, sp.yRoot, sp.bx + 2, sp.yRoot, carrotDark);
+
+    // Thick blocky 4x3 feathery green leaf cluster
+    const fx = sp.bx + sway;
+    const fy = sp.yRoot - 3 + bob;
+    fg.rect(fx, fy + 1, 3, 1, leafDark);
+    fg.rect(fx - 1, fy, 4, 2, leafMid);
+    fg.rect(fx, fy - 1, 3, 2, leafLit);
+    fg.set(fx, fy - 1, (frame + idx * 5) % 16 < 3 ? leafHi : leafLit);
+    fg.set(fx + 2, fy + 1, leafDark);
   });
 
   fg.outline(outline);
@@ -19356,7 +21541,7 @@ function drawCropPumpkin(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
   const t = (frame / 16) * Math.PI * 2;
-  const rustle = Math.round(Math.sin(t) * 0.8);
+  const rustle = Math.round(Math.sin(t) * 0.7);
   const outline = hex('#211711');
   const vineDark = hex('#214f22');
   const vineMid = hex('#3a8234');
@@ -19367,30 +21552,38 @@ function drawCropPumpkin(frame: number): HTMLCanvasElement {
   const pumpHi = hex('#ffc163');
   const stem = hex('#5c3e24');
 
-  paintSoilBed16(fg, out, 12);
+  // Thick blocky rambling vines & chunky leaf pads
+  fg.rect(2, 10, 11, 2, vineDark);
+  fg.rect(5, 5, 2, 7, vineDark);
+  fg.rect(2, 4 + rustle, 3, 3, vineMid);
+  fg.rect(2, 4 + rustle, 2, 1, vineLit);
+  fg.rect(10 + rustle, 10, 4, 3, vineMid);
+  fg.rect(11 + rustle, 10, 2, 1, vineLit);
 
-  // Sprawling vine & animated leaf tips
-  fg.line(3, 11, 13, 11, vineDark);
-  fg.rect(3 + rustle, 9, 2, 2, vineMid);
-  fg.set(3 + rustle, 9, vineLit);
-  fg.rect(12 - rustle, 10, 2, 2, vineMid);
-  fg.set(13 - rustle, 10, vineLit);
+  // Back-right chunky ribbed pumpkin (x=9..14, y=2..7)
+  paintCropRootAnchor(out, 9, 7, 6);
+  fg.rect(9, 3, 6, 4, pumpMid);
+  fg.line(10, 2, 13, 2, pumpLit);
+  fg.line(10, 7, 13, 7, pumpDark);
+  fg.line(9, 4, 9, 6, pumpDark);
+  fg.line(14, 4, 14, 6, pumpDark);
+  fg.line(12, 4, 12, 6, pumpDark);
+  fg.rect(10, 3, 2, 2, pumpHi);
+  fg.rect(11, 3, 2, 1, stem);
 
-  // Main hero pumpkin (left-center)
-  fg.rect(4, 8, 6, 4, pumpMid);
-  fg.line(5, 7, 8, 7, pumpLit);
-  fg.line(4, 8, 4, 11, pumpDark);
-  fg.line(9, 8, 9, 11, pumpDark);
-  fg.line(7, 8, 7, 11, pumpDark);
-  fg.set(6, 8, frame % 8 < 3 ? pumpHi : pumpLit);
-  fg.set(6, 6, stem);
-  fg.set(7 + rustle, 6, vineLit);
-
-  // Companion smaller pumpkin (right)
-  fg.rect(10, 9, 3, 3, pumpMid);
-  fg.set(11, 9, pumpLit);
-  fg.set(12, 10, pumpDark);
-  fg.set(11, 8, stem);
+  // Front-left bold hero pumpkin (x=2..9, y=7..14)
+  paintCropRootAnchor(out, 3, 14, 6);
+  fg.rect(2, 8, 8, 5, pumpMid);
+  fg.line(3, 7, 8, 7, pumpLit);
+  fg.line(3, 13, 8, 13, pumpDark);
+  fg.line(2, 9, 2, 12, pumpDark);
+  fg.line(9, 9, 9, 12, pumpDark);
+  fg.line(5, 9, 5, 13, pumpDark);
+  fg.line(6, 9, 6, 13, pumpDark);
+  fg.rect(3, 8, 2, 2, frame % 8 < 3 ? pumpHi : pumpLit);
+  fg.rect(7, 8, 2, 2, pumpLit);
+  fg.rect(5, 7, 2, 2, stem);
+  fg.set(7 + rustle, 7, vineLit);
 
   fg.outline(outline);
   const res = out.toCanvas();
@@ -19402,7 +21595,7 @@ function drawCropTomato(frame: number): HTMLCanvasElement {
   const out = new PixelGrid(16, 16);
   const fg = new PixelGrid(16, 16);
   const t = (frame / 16) * Math.PI * 2;
-  const sway = Math.round(Math.sin(t) * 0.8);
+  const sway = Math.round(Math.sin(t) * 0.7);
   const outline = hex('#1d1914');
   const stake = hex('#754d30');
   const stakeLit = hex('#9c6b46');
@@ -19414,37 +21607,42 @@ function drawCropTomato(frame: number): HTMLCanvasElement {
   const tomHi = hex('#ff9c8a');
   const blossom = hex('#ffe66b');
 
-  paintSoilBed16(fg, out, 12);
-
-  // Wooden trellis stake
-  fg.line(8, 3, 8, 12, stake);
-  fg.set(8, 3, stakeLit);
-  fg.line(6, 6, 10, 6, stake);
-
-  // Leafy tomato bush clinging to stake
-  fg.rect(5 + sway, 6, 6, 5, leafMid);
-  fg.rect(6 + sway, 4, 4, 3, leafLit);
-  fg.set(5 + sway, 10, leafDark);
-  fg.set(10 + sway, 10, leafDark);
-  fg.set(4 + sway, 8, leafMid);
-  fg.set(11 + sway, 8, leafLit);
-
-  // Glossy ripe tomatoes + blossom
-  const fruits = [
-    [6, 7],
-    [10, 8],
-    [7, 10],
-    [9, 6],
+  // 3 chunky staked tomato bushes (back-left, back-right, front-center)
+  const bushes = [
+    { cx: 5, yRoot: 6, phase: 0.0, fruitOff: [-2, 0] },
+    { cx: 11, yRoot: 6, phase: 0.8, fruitOff: [1, -2] },
+    { cx: 8, yRoot: 13, phase: 1.5, fruitOff: [-2, 1] },
   ];
-  fruits.forEach(([fx, fy], idx) => {
-    const x = fx + sway;
-    fg.set(x, fy, tomMid);
-    fg.set(x, fy + 1, tomDark);
-    if ((frame + idx * 4) % 16 < 3) {
-      fg.set(x, fy, tomHi);
-    }
+
+  bushes.forEach((b, bIdx) => {
+    const bSway = bIdx === 2 ? sway : Math.round(Math.sin(t + b.phase) * 0.65);
+    paintCropRootAnchor(out, b.cx - 2, b.yRoot + 1, 5);
+
+    // Chunky 2px wooden stake anchored in base
+    fg.rect(b.cx, b.yRoot - 5, 2, 6, stake);
+    fg.line(b.cx, b.yRoot - 5, b.cx + 1, b.yRoot - 5, stakeLit);
+
+    // Thick blocky 6x4 leafy shrub dome
+    const rx = b.cx + bSway;
+    const ry = b.yRoot - 4;
+    fg.rect(rx - 3, ry + 1, 6, 3, leafMid);
+    fg.rect(rx - 2, ry, 4, 4, leafLit);
+    fg.line(rx - 2, ry + 3, rx + 2, ry + 3, leafDark);
+    fg.set(rx - 3, ry + 3, leafDark);
+    fg.set(rx + 2, ry + 3, leafDark);
+
+    // Plump 2x2 glossy tomatoes + bright blossom
+    const fx1 = rx + b.fruitOff[0];
+    const fx2 = rx + b.fruitOff[1];
+    fg.rect(fx1, ry + 1, 2, 2, tomMid);
+    fg.set(fx1, ry + 1, (frame + bIdx * 4) % 16 < 3 ? tomHi : tomMid);
+    fg.set(fx1 + 1, ry + 2, tomDark);
+
+    fg.rect(fx2, ry + 2, 2, 2, tomMid);
+    fg.set(fx2, ry + 2, tomHi);
+    fg.set(fx2 + 1, ry + 3, tomDark);
+    fg.set(rx, ry, blossom);
   });
-  fg.set(6 + sway, 5, blossom);
 
   fg.outline(outline);
   const res = out.toCanvas();
@@ -19452,15 +21650,14 @@ function drawCropTomato(frame: number): HTMLCanvasElement {
   return res;
 }
 
-function drawCropSugarCane(variant: 'lush' | 'plume', frame: number): HTMLCanvasElement {
+function drawCropSugarCane(
+  variant: 'lush' | 'plume',
+  frame: number
+): HTMLCanvasElement {
   const out = new PixelGrid(24, 24);
   const fg = new PixelGrid(24, 24);
   const t = (frame / 16) * Math.PI * 2;
   const outline = hex('#162417');
-  const bankDark = hex('#4a3524');
-  const bankMid = hex('#6b4d35');
-  const waterEdge = hex('#409fd9');
-  const waterGlint = hex('#8cd6ff');
 
   const caneDark = variant === 'lush' ? hex('#28612b') : hex('#3a692b');
   const caneMid = variant === 'lush' ? hex('#44963e') : hex('#639c3e');
@@ -19472,63 +21669,64 @@ function drawCropSugarCane(variant: 'lush' | 'plume', frame: number): HTMLCanvas
   const plumeMid = hex('#ded3b4');
   const plumeLit = hex('#fff7e0');
 
-  // Moist riverbank soil + subtle water ripple strip at base
-  out.ellipse(12, 21.2, 7.6, 1.7, [14, 22, 16, 85], true);
-  fg.rect(5, 19, 14, 2, bankMid);
-  fg.line(5, 21, 18, 21, bankDark);
-  const waveShift = frame % 8 < 4 ? 0 : 1;
-  out.line(5 + waveShift, 22, 16 + waveShift, 22, waterEdge);
-  out.set(8 + waveShift * 2, 22, waterGlint);
-
+  // 2 depth rows of thick chunky cane stalks anchored in bottom-center 16x16 (x=4..19, y=8..23)
   const stalks = [
-    { bx: 7, h: 12, phase: 0 },
-    { bx: 10, h: 15, phase: 0.6 },
-    { bx: 13, h: 14, phase: 1.2 },
-    { bx: 16, h: 11, phase: 1.8 },
+    { bx: 5, yRoot: 14, h: 9, phase: 0.0 },
+    { bx: 11, yRoot: 14, h: 10, phase: 0.6 },
+    { bx: 16, yRoot: 14, h: 9, phase: 1.2 },
+    { bx: 7, yRoot: 21, h: 10, phase: 0.9 },
+    { bx: 13, yRoot: 21, h: 10, phase: 1.7 },
   ];
 
   stalks.forEach((st, idx) => {
-    const swayTop = Math.round(Math.sin(t + st.phase) * 1.4);
+    const swayTop = Math.round(Math.sin(t + st.phase) * 1.05);
     const swayMid = Math.round(swayTop * 0.5);
-    const topY = 19 - st.h;
+    const topY = st.yRoot - st.h;
 
+    paintCropRootAnchor(out, st.bx, st.yRoot, 3);
+
+    // Chunky 3px-wide segmented bamboo/cane column
     for (let dy = 0; dy <= st.h; dy++) {
-      const y = 19 - dy;
+      const y = st.yRoot - dy;
       const frac = dy / st.h;
       const x = st.bx + (frac > 0.68 ? swayTop : frac > 0.34 ? swayMid : 0);
       const isNode = dy > 0 && dy < st.h && dy % 3 === 0;
 
-      fg.set(x, y, isNode ? caneNode : frac > 0.55 ? caneLit : caneMid);
-      fg.set(x + 1, y, isNode ? caneLit : caneDark);
+      fg.set(x, y, isNode ? caneNode : caneLit);
+      fg.set(x + 1, y, isNode ? caneNode : caneMid);
+      fg.set(x + 2, y, isNode ? caneLit : caneDark);
     }
 
-    // Long arching sugar cane blades
+    // Thick 2px-tall chunky leaf clusters fanning outward
     const tipX = st.bx + swayTop;
     const leafCol = (frame + idx * 4) % 16 < 3 ? leafHi : leafLit;
     const sideDir = idx % 2 === 0 ? -1 : 1;
-    fg.line(tipX, topY + 2, tipX + sideDir * 3, topY + 1, leafCol);
-    fg.set(tipX + sideDir * 4, topY + 2, leafDark);
-    fg.line(tipX + 1, topY + 4, tipX + 1 - sideDir * 2, topY + 3, leafLit);
+    const lx1 = sideDir < 0 ? tipX - 3 : tipX + 2;
+    fg.rect(lx1, topY + 2, 3, 2, leafCol);
+    fg.line(lx1, topY + 3, lx1 + 2, topY + 3, leafDark);
+
+    const lx2 = sideDir < 0 ? tipX + 2 : tipX - 2;
+    fg.rect(lx2, topY + 5, 3, 2, leafLit);
+    fg.set(lx2 + 1, topY + 6, leafDark);
 
     if (variant === 'plume') {
-      // Silvery-cream flowering sugar cane plume
-      fg.set(tipX, topY, plumeMid);
-      fg.set(tipX + swayTop, topY - 1, plumeLit);
-      fg.set(tipX + swayTop + 1, topY - 1, plumeMid);
-      if (idx === 1 || idx === 2) {
-        fg.set(tipX + swayTop, topY - 2, plumeLit);
+      // Bold blocky flowering reed plume
+      fg.rect(tipX, topY - 2, 3, 3, plumeMid);
+      fg.rect(tipX, topY - 2, 2, 2, plumeLit);
+      if (idx === 1 || idx === 4) {
+        fg.rect(tipX, topY - 3, 2, 1, plumeLit);
       }
     } else {
-      fg.set(tipX, topY, leafCol);
-      fg.set(tipX - sideDir, topY - 1, leafLit);
+      fg.rect(tipX, topY - 1, 3, 2, leafCol);
+      fg.set(tipX + 2, topY, leafDark);
     }
   });
 
   fg.outline(outline);
 
-  // Subtle un-outlined dew / pollen motes in breeze
+  // Subtle dew / pollen motes
   const moteX = Math.round(12 + Math.sin(t) * 5);
-  const moteY = 4 + ((frame * 2) % 8);
+  const moteY = 3 + ((frame * 2) % 7);
   out.blend(
     moteX,
     moteY,
@@ -19769,6 +21967,1649 @@ function drawResWoodTrunks(index: number): HTMLCanvasElement {
   return res;
 }
 
+// =============================================================================
+// SHARED CIVILIZATION STOCKPILE (24x24 aligned base + disjoint food/wood overlays)
+// Ground contact y = 21 (bottom #1f1510 outline at y = 22), zero baked shadows
+// =============================================================================
+
+function drawStockpileBase(): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WOOD_PALS.oak;
+
+  // Low timber runners grounded at y = 21 (bottom outline sits at y = 22)
+  fg.rect(4, 20, 3, 2, p.barkDark);
+  fg.set(4, 20, p.barkMid);
+  fg.rect(17, 20, 3, 2, p.barkDark);
+  fg.set(19, 20, p.barkMid);
+  fg.line(7, 20, 16, 20, p.barkDark);
+
+  // Low back rail & corner stakes so empty stockpile reads clearly
+  fg.rect(4, 15, 2, 4, p.barkMid);
+  fg.set(4, 15, p.heartLit);
+  fg.set(5, 15, p.heartMid);
+  fg.rect(18, 15, 2, 4, p.barkMid);
+  fg.set(18, 15, p.heartLit);
+  fg.set(19, 15, p.heartMid);
+  fg.line(6, 17, 17, 17, p.barkDark);
+  fg.line(7, 17, 16, 17, p.barkMid);
+
+  // Rough-hewn horizontal plank platform (y = 18..19)
+  fg.rect(4, 18, 16, 2, p.barkMid);
+  fg.line(4, 18, 19, 18, p.barkLit);
+  fg.line(4, 19, 19, 19, p.barkDark);
+  // Subtle bay divider notch & cross-cleat grain
+  fg.set(11, 17, p.barkDark);
+  fg.set(11, 18, p.barkDark);
+  fg.set(12, 18, p.barkDark);
+  fg.set(6, 19, p.heartDark);
+  fg.set(17, 19, p.heartDark);
+  fg.set(8, 18, p.heartMid);
+  fg.set(15, 18, p.heartMid);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawStockpileFoodOverlay(): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const outline = WOOD_PALS.oak.outline;
+  // Disjoint Left Bay (interior x = 5..10, outline x = 4..11; never reaches x >= 12)
+  const rootDark = hex('#5c4330');
+  const rootMid = hex('#856346');
+  const rootLit = hex('#ad8762');
+  const leafDark = hex('#426e2c');
+  const leafLit = hex('#5f943c');
+  const seedGold = hex('#cca849');
+  const seedLit = hex('#ebd075');
+  const berryRed = hex('#9e3b42');
+  const berryLit = hex('#bd5959');
+  const berryPlum = hex('#6b395c');
+
+  // Resting neatly on deck y = 18
+  fg.set(5, 18, rootDark);
+  fg.set(6, 18, rootMid);
+  fg.set(7, 18, rootLit);
+  fg.set(8, 18, leafDark);
+  fg.set(9, 18, leafLit);
+  fg.set(10, 18, rootMid);
+
+  fg.set(5, 17, rootMid);
+  fg.set(6, 17, rootLit);
+  fg.set(7, 17, berryRed);
+  fg.set(8, 17, seedGold);
+  fg.set(9, 17, leafLit);
+  fg.set(10, 17, berryPlum);
+
+  fg.set(5, 16, leafDark);
+  fg.set(6, 16, leafLit);
+  fg.set(7, 16, berryLit);
+  fg.set(8, 16, seedLit);
+  fg.set(9, 16, berryRed);
+
+  fg.set(6, 15, leafLit);
+  fg.set(7, 15, berryLit);
+  fg.set(8, 15, seedGold);
+
+  fg.outline(outline);
+  return fg.toCanvas();
+}
+
+function drawStockpileWoodOverlay(): HTMLCanvasElement {
+  const fg = new PixelGrid(24, 24);
+  const p = WOOD_PALS.oak;
+  const twineLit = hex('#d4b475');
+  const twineDark = hex('#9e744b');
+
+  // Disjoint Right Bay (interior x = 13..18, outline x = 12..19; never reaches x <= 11)
+  // Bottom log resting on deck (y = 17..18)
+  fg.rect(13, 17, 4, 2, p.barkMid);
+  fg.line(13, 17, 16, 17, p.barkLit);
+  fg.line(13, 18, 16, 18, p.barkDark);
+  fg.set(17, 17, p.heartLit);
+  fg.set(18, 17, p.heartMid);
+  fg.set(17, 18, p.heartMid);
+  fg.set(18, 18, p.heartDark);
+
+  // Middle log staggered slightly up-back (y = 15..16)
+  fg.rect(13, 15, 4, 2, p.barkMid);
+  fg.line(13, 15, 16, 15, p.barkLit);
+  fg.line(13, 16, 16, 16, p.barkDark);
+  fg.set(17, 15, p.heartLit);
+  fg.set(18, 15, p.heartMid);
+  fg.set(17, 16, p.heartMid);
+  fg.set(18, 16, p.heartDark);
+
+  // Top stacked log (y = 14)
+  fg.line(14, 14, 16, 14, p.barkLit);
+  fg.set(17, 14, p.heartLit);
+
+  // Cord strap binding the small bundle
+  fg.set(15, 14, twineLit);
+  fg.set(15, 15, twineLit);
+  fg.set(15, 16, twineDark);
+  fg.set(15, 17, twineLit);
+  fg.set(15, 18, twineDark);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// KINFIELD ITEM PACK (24x24 Individual Transparent Sprites, No Baked Shadows)
+// =============================================================================
+
+function drawItemRawGame(): HTMLCanvasElement {
+  // Extracted directly from food_raw_4x4 cell 0 (Raw Beef Steak) with no baked shadow, visually centered in 24x24
+  const fg = new PixelGrid(24, 24);
+  const outline = hex('#211717');
+  const dark = hex('#8c2029');
+  const mid = hex('#c4333d');
+  const lit = hex('#e35959');
+  const fat = hex('#fae8e3');
+  const bone = hex('#f2eadc');
+
+  fg.rect(8, 10, 8, 5, mid);
+  fg.rect(9, 9, 6, 1, lit);
+  fg.line(8, 14, 15, 14, dark);
+  fg.line(9, 11, 13, 11, fat);
+  fg.set(14, 12, fat);
+  fg.rect(13, 12, 2, 2, bone);
+
+  fg.outline(outline);
+  return fg.toCanvas();
+}
+
+function drawItemWoodLog(): HTMLCanvasElement {
+  // One short oak log with readable bark grain and concentric cut end, visually centered in 24x24
+  const fg = new PixelGrid(24, 24);
+  const p = WOOD_PALS.oak;
+
+  fg.rect(6, 10, 8, 3, p.barkMid);
+  fg.line(7, 9, 14, 9, p.barkLit);
+  fg.line(7, 13, 13, 13, p.barkDark);
+  fg.set(10, 9, p.barkMid);
+  fg.set(8, 10, p.barkLit);
+  fg.set(9, 10, p.barkLit);
+  fg.set(11, 10, p.barkDark);
+  fg.set(8, 11, p.barkDark);
+  fg.set(9, 11, p.barkDark);
+  fg.set(10, 12, p.barkDark);
+  fg.set(11, 12, p.barkDark);
+  fg.line(13, 10, 13, 12, p.barkDark);
+
+  // Readable cut end facing 3/4 right
+  fg.rect(14, 10, 3, 3, p.heartMid);
+  fg.line(14, 9, 15, 9, p.heartDark);
+  fg.line(14, 13, 15, 13, p.heartDark);
+  fg.line(17, 10, 17, 12, p.heartDark);
+  fg.set(14, 10, p.heartLit);
+  fg.set(15, 10, p.heartLit);
+  fg.set(14, 11, p.heartLit);
+  fg.set(15, 11, p.heartDark);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawPropWoodBundle(): HTMLCanvasElement {
+  // Three compact short oak logs bound with twine, sized to fit cleanly in front of an adult's torso
+  // Grip point (from top-left): (11, 13)
+  const fg = new PixelGrid(24, 24);
+  const p = WOOD_PALS.oak;
+  const twineLit = hex('#d4b475');
+  const twineDark = hex('#9e744b');
+
+  // Bottom-front log (y = 12..13)
+  fg.rect(8, 12, 4, 2, p.barkMid);
+  fg.line(8, 12, 11, 12, p.barkLit);
+  fg.line(8, 13, 11, 13, p.barkDark);
+  fg.set(12, 12, p.heartLit);
+  fg.set(13, 12, p.heartMid);
+  fg.set(12, 13, p.heartMid);
+  fg.set(13, 13, p.heartDark);
+
+  // Bottom-back log (y = 11..12, staggered 1px right & up)
+  fg.rect(9, 11, 4, 1, p.barkMid);
+  fg.set(13, 11, p.heartLit);
+  fg.set(14, 11, p.heartMid);
+  fg.set(14, 12, p.heartDark);
+
+  // Top stacked log (y = 9..10)
+  fg.rect(8, 9, 5, 2, p.barkMid);
+  fg.line(8, 9, 12, 9, p.barkLit);
+  fg.line(8, 10, 12, 10, p.barkDark);
+  fg.set(13, 9, p.heartLit);
+  fg.set(14, 9, p.heartMid);
+  fg.set(13, 10, p.heartMid);
+  fg.set(14, 10, p.heartDark);
+
+  // Twine binding cord
+  fg.set(10, 9, twineLit);
+  fg.set(10, 10, twineLit);
+  fg.set(10, 11, twineDark);
+  fg.set(10, 12, twineLit);
+  fg.set(10, 13, twineDark);
+
+  fg.outline(p.outline);
+  return fg.toCanvas();
+}
+
+function drawItemStoneHatchet(): HTMLCanvasElement {
+  // Compact stone-headed hatchet with short wooden handle
+  // Grip point (from top-left): (9, 14)
+  const fg = new PixelGrid(24, 24);
+  const outline = hex('#171315');
+  const haftDark = hex('#59391f');
+  const haftMid = hex('#875c36');
+  const haftLit = hex('#b58457');
+  const twineLit = hex('#d4b475');
+  const twineDark = hex('#9e744b');
+  const stoneDark = hex('#51596b');
+  const stoneMid = hex('#737d91');
+  const stoneLit = hex('#99a4b8');
+  const stoneHi = hex('#c7d0e0');
+
+  // Short 2px-thick wooden handle
+  fg.set(7, 16, haftDark);
+  fg.set(8, 16, haftMid);
+  fg.set(8, 15, haftMid);
+  fg.set(9, 15, haftDark);
+  fg.set(9, 14, haftLit);
+  fg.set(10, 14, haftDark);
+  fg.set(10, 13, haftMid);
+  fg.set(11, 13, haftDark);
+  fg.set(11, 12, haftLit);
+  fg.set(12, 12, haftDark);
+  fg.set(12, 11, haftMid);
+
+  // Compact chipped stone wedge head
+  fg.set(10, 9, stoneDark);
+  fg.set(11, 9, stoneMid);
+  fg.set(11, 10, stoneMid);
+  fg.set(12, 8, stoneMid);
+  fg.set(12, 9, stoneMid);
+  fg.set(13, 8, stoneLit);
+  fg.set(13, 9, stoneLit);
+  fg.set(13, 10, stoneMid);
+  fg.set(14, 8, stoneLit);
+  fg.set(14, 9, stoneLit);
+  fg.set(14, 10, stoneLit);
+  fg.set(14, 11, stoneDark);
+  fg.set(15, 7, stoneLit);
+  fg.set(15, 8, stoneHi);
+  fg.set(15, 9, stoneHi);
+  fg.set(15, 10, stoneLit);
+  fg.set(15, 11, stoneDark);
+  fg.set(16, 8, stoneHi);
+  fg.set(16, 9, stoneHi);
+  fg.set(16, 10, stoneHi);
+  fg.set(16, 11, stoneMid);
+
+  // Twine socket lashing
+  fg.set(11, 11, twineLit);
+  fg.set(12, 10, twineLit);
+  fg.set(12, 11, twineDark);
+  fg.set(13, 10, twineDark);
+
+  fg.outline(outline);
+  return fg.toCanvas();
+}
+
+function drawItemWoodenMallet(): HTMLCanvasElement {
+  // Chunky wooden mallet with wide T-block silhouette distinct from hatchet
+  // Grip point (from top-left): (11, 14)
+  const fg = new PixelGrid(24, 24);
+  const outline = hex('#171315');
+  const p = WOOD_PALS.oak;
+  const haftDark = hex('#59391f');
+  const haftMid = hex('#875c36');
+  const haftLit = hex('#b58457');
+  const twineLit = hex('#d4b475');
+  const twineDark = hex('#9e744b');
+
+  // Chunky cylindrical timber mallet head (x = 6..17, y = 6..10)
+  fg.rect(8, 6, 8, 5, p.barkMid);
+  fg.line(7, 6, 16, 6, p.barkLit);
+  fg.line(9, 7, 13, 7, p.barkLit);
+  fg.line(7, 10, 16, 10, p.barkDark);
+  fg.line(8, 9, 15, 9, p.barkDark);
+  fg.set(11, 6, p.heartMid);
+  fg.set(12, 6, p.heartMid);
+  fg.set(11, 8, p.barkDark);
+  fg.set(12, 8, p.barkDark);
+
+  // Left & right cut end-grain faces
+  fg.rect(6, 7, 2, 3, p.heartMid);
+  fg.set(6, 7, p.heartLit);
+  fg.set(7, 7, p.heartLit);
+  fg.set(6, 9, p.heartDark);
+  fg.set(7, 9, p.heartDark);
+
+  fg.rect(16, 7, 2, 3, p.heartMid);
+  fg.set(16, 7, p.heartLit);
+  fg.set(17, 8, p.heartDark);
+  fg.set(16, 9, p.heartDark);
+  fg.set(17, 9, p.heartDark);
+
+  // Central sturdy vertical handle
+  fg.line(11, 11, 11, 16, haftLit);
+  fg.line(12, 11, 12, 16, haftMid);
+  fg.set(11, 11, twineLit);
+  fg.set(12, 11, twineDark);
+  fg.set(10, 17, haftMid);
+  fg.set(11, 17, haftMid);
+  fg.set(12, 17, haftDark);
+  fg.set(13, 17, haftDark);
+
+  fg.outline(outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// TIERED HOUSES — 60° TOP-DOWN OBLIQUE PERSPECTIVE (32x32 Single Sprites)
+// Tier 1: Thatch Hut · Tier 2: Timber Cabin · Tier 3: Stone & Slate Homestead
+// Elevated ~60° top-down camera: foreshortened horizontal front walls (4–6 px),
+// deep rectangular ground footprints, and broad pitched roofs seen from above,
+// grounded at y=28 (outline y=29).
+// =============================================================================
+
+const HOUSE_TIER_PAL = {
+  ...WOOD_PALS.oak,
+  // Tier 1 golden straw thatch
+  thatchHi: hex('#f0b84a'),
+  thatchLit: hex('#d99532'),
+  thatchMid: hex('#b06e1e'),
+  thatchDark: hex('#7d4710'),
+  thatchShadow: hex('#522c09'),
+  // Tier 2 cedar shingles
+  cedarHi: hex('#cc8f4d'),
+  cedarLit: hex('#ad7036'),
+  cedarMid: hex('#875024'),
+  cedarDark: hex('#5e3415'),
+  // Dressed masonry & chimneys
+  stoneHi: hex('#cfd8e8'),
+  stoneLit: hex('#9aa5ba'),
+  stoneMid: hex('#727c91'),
+  stoneDark: hex('#4d5569'),
+  stoneMortar: hex('#363c4a'),
+  // Tier 3 half-timber plaster & slate-blue roof
+  plasterLit: hex('#e8dcc5'),
+  plasterMid: hex('#cbbba0'),
+  plasterDark: hex('#9e8d73'),
+  slateHi: hex('#789bc7'),
+  slateLit: hex('#5c7da8'),
+  slateMid: hex('#435e82'),
+  slateDark: hex('#2d405c'),
+  // Subtle mossy stone trim
+  mossLit: hex('#6d8c45'),
+  mossDark: hex('#49612d'),
+  // Shared openings & lashing
+  doorDeep: hex('#21140c'),
+  doorMid: hex('#422717'),
+  windowGlass: hex('#273447'),
+  windowGlint: hex('#4e688a'),
+  twineLit: hex('#d4b475'),
+  twineDark: hex('#9e744b'),
+};
+
+function drawPerspectiveStake(
+  fg: PixelGrid,
+  x: number,
+  yBottom: number,
+  lit = true
+): void {
+  const c = HOUSE_TIER_PAL;
+  fg.rect(x, yBottom - 2, 1, 3, lit ? c.barkMid : c.barkDark);
+  fg.set(x, yBottom - 3, lit ? c.heartLit : c.heartMid);
+}
+
+// -----------------------------------------------------------------------------
+// TIER 1: THATCH HUT (60° top-down footprint x=8..23, y=15..28)
+// -----------------------------------------------------------------------------
+
+function drawHouseTier1Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° top-down rectangular plot stakes & cord (x=8..23, y=15..28)
+  drawPerspectiveStake(fg, 8, 15, false);
+  drawPerspectiveStake(fg, 23, 15, false);
+
+  fg.line(8, 15, 23, 15, c.twineDark);
+  fg.line(8, 28, 23, 28, c.twineDark);
+  fg.line(8, 16, 8, 27, c.twineDark);
+  fg.line(23, 16, 23, 27, c.twineDark);
+
+  // Stacked oak poles in upper-left of deep plot (x=10..15, y=18..25)
+  fg.rect(10, 21, 6, 4, c.barkMid);
+  fg.line(10, 21, 14, 21, c.barkLit);
+  fg.line(10, 24, 15, 24, c.barkDark);
+  fg.set(15, 21, c.heartLit);
+  fg.set(15, 22, c.heartMid);
+  fg.set(15, 23, c.heartMid);
+
+  fg.rect(10, 18, 5, 3, c.barkMid);
+  fg.line(10, 18, 13, 18, c.barkLit);
+  fg.set(14, 18, c.heartLit);
+  fg.set(14, 19, c.heartMid);
+
+  // Bundled golden thatch sheaves on lower-right (x=16..22, y=19..27)
+  fg.rect(16, 22, 6, 4, c.thatchMid);
+  fg.line(16, 22, 21, 22, c.thatchLit);
+  fg.line(16, 25, 21, 25, c.thatchDark);
+  fg.set(18, 22, c.thatchHi);
+  fg.line(19, 22, 19, 25, c.twineLit);
+
+  fg.rect(17, 18, 4, 4, c.thatchLit);
+  fg.line(17, 18, 19, 18, c.thatchHi);
+  fg.line(19, 19, 19, 21, c.twineDark);
+
+  // Ridge pole laid diagonally across the plot
+  fg.line(10, 26, 20, 17, c.barkLit);
+  fg.line(11, 26, 21, 17, c.barkMid);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 8, 28, true);
+  drawPerspectiveStake(fg, 23, 28, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier1Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° rear sill & shorter rear wall frame (x=9..22, y=12..16)
+  fg.line(9, 16, 22, 16, c.barkDark);
+  fg.rect(9, 12, 1, 4, c.barkDark);
+  fg.rect(22, 12, 1, 4, c.barkDark);
+  fg.line(9, 12, 22, 12, c.barkDark);
+
+  // Top-down side ground sills & receding side wall-plates (y=16..28, y=12..23)
+  fg.line(8, 16, 8, 28, c.barkMid);
+  fg.line(23, 16, 23, 28, c.barkMid);
+  fg.line(8, 23, 9, 12, c.barkMid);
+  fg.line(23, 23, 22, 12, c.barkMid);
+
+  // Exposed overhead ridge & rafters seen steeply from above (ridge x=10..21, y=13..14)
+  fg.line(10, 13, 21, 13, c.barkLit);
+  fg.line(10, 14, 21, 14, c.barkMid);
+  fg.line(10, 13, 8, 23, c.barkLit);
+  fg.line(13, 14, 12, 23, c.barkMid);
+  fg.line(18, 14, 19, 23, c.barkMid);
+  fg.line(21, 13, 23, 23, c.barkDark);
+  fg.line(10, 13, 9, 12, c.barkDark);
+  fg.line(21, 13, 22, 12, c.barkDark);
+
+  // Foreshortened horizontal front sill & doorway frame (x=13..18, y=25..28)
+  fg.line(8, 28, 23, 28, c.barkDark);
+  fg.line(9, 27, 22, 27, c.barkMid);
+  fg.line(13, 25, 13, 28, c.barkLit);
+  fg.line(18, 25, 18, 28, c.barkMid);
+  fg.line(13, 25, 18, 25, c.barkLit);
+
+  // Short foreshortened front corner posts (y=23..28)
+  fg.rect(8, 23, 2, 6, c.barkMid);
+  fg.line(8, 23, 8, 28, c.barkDark);
+  fg.line(9, 24, 9, 28, c.barkLit);
+
+  fg.rect(22, 23, 2, 6, c.barkMid);
+  fg.line(22, 23, 22, 28, c.barkLit);
+  fg.line(23, 24, 23, 28, c.barkDark);
+
+  // Front horizontal eave plate
+  fg.line(8, 23, 23, 23, c.barkLit);
+  fg.set(9, 23, c.twineLit);
+  fg.set(22, 23, c.twineLit);
+  fg.set(15, 13, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier1Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // 1. Foreshortened horizontal front timber wall at 60° (x=8..23, y=24..28)
+  fg.rect(8, 24, 16, 5, c.heartMid);
+  fg.line(8, 24, 23, 24, c.barkDark);
+  fg.line(8, 26, 23, 26, c.barkDark);
+  fg.line(8, 28, 23, 28, c.barkDark);
+  fg.line(9, 25, 22, 25, c.heartLit);
+  fg.line(9, 27, 22, 27, c.heartLit);
+
+  // Corner posts
+  fg.line(8, 24, 8, 28, c.barkMid);
+  fg.line(23, 24, 23, 28, c.barkDark);
+
+  // Compact doorway (x=14..17, y=25..28) + small shutter windows (x=10..11 & x=20..21)
+  fg.rect(14, 25, 4, 4, c.doorDeep);
+  fg.rect(15, 26, 2, 3, c.doorMid);
+  fg.line(14, 25, 17, 25, c.barkMid);
+
+  fg.rect(10, 25, 2, 2, c.windowGlass);
+  fg.set(10, 25, c.windowGlint);
+  fg.rect(20, 25, 2, 2, c.windowGlass);
+  fg.set(20, 25, c.windowGlint);
+
+  // 2. Broad 60° top-down golden-straw thatch canopy (y=9..24, x=6..25)
+  // Upper-back thatch roof strip behind main ridge (y=9..11) for strong 60° tilt!
+  for (let y = 9; y <= 11; y++) {
+    const t = (11 - y) / 2;
+    const xLeft = Math.round(9 + t * 2);
+    const xRight = Math.round(22 - t * 2);
+    for (let x = xLeft; x <= xRight; x++) {
+      const col = y === 9 ? c.thatchDark : y === 10 ? c.thatchMid : c.thatchLit;
+      fg.set(x, y, col);
+    }
+  }
+
+  // Deep front-facing & hipped golden thatch slope sweeping down to y=24
+  for (let y = 12; y <= 24; y++) {
+    const t = (y - 12) / 12;
+    const xLeft = Math.round(9 - t * 3); // 9 -> 6
+    const xRight = Math.round(22 + t * 3); // 22 -> 25
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 15 ? c.thatchLit : c.thatchMid;
+      if (y <= 15 && x <= 16) col = c.thatchHi;
+      if (x <= xLeft + 2 && y <= 20) col = c.thatchHi;
+      if (x >= xRight - 1) col = c.thatchDark;
+      if ((x + (y % 2 === 0 ? 0 : 1)) % 3 === 0 && col === c.thatchMid) {
+        col = c.thatchDark;
+      }
+      if (x % 4 === 1 && y >= 16 && col === c.thatchLit) {
+        col = c.thatchHi;
+      }
+      fg.set(x, y, col);
+    }
+  }
+
+  // Compact foreshortened front gable peek at the lower eave (x=12..19, y=20..24)
+  for (let y = 20; y <= 23; y++) {
+    const hw = y - 19; // 1..4
+    for (let x = 15 - hw; x <= 16 + hw; x++) {
+      fg.set(x, y, y <= 21 ? c.barkDark : c.heartMid);
+    }
+  }
+  fg.rect(15, 22, 2, 2, c.doorDeep);
+  for (let i = 0; i <= 4; i++) {
+    fg.set(15 - i, 19 + i, c.thatchHi);
+    fg.set(16 + i, 19 + i, c.thatchDark);
+  }
+  // Ragged thatch lower eave shadow
+  fg.line(6, 24, 11, 24, c.thatchDark);
+  fg.line(20, 24, 25, 24, c.thatchShadow);
+  fg.set(7, 25, c.thatchDark);
+  fg.set(24, 25, c.thatchShadow);
+
+  // Wide horizontal ridge cap at y=11..12
+  fg.line(9, 11, 22, 11, c.thatchHi);
+  fg.line(9, 12, 22, 12, c.thatchLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// -----------------------------------------------------------------------------
+// TIER 2: TIMBER CABIN (60° top-down footprint x=5..26, y=13..28)
+// -----------------------------------------------------------------------------
+
+function drawTier2CornerFootings(fg: PixelGrid): void {
+  const c = HOUSE_TIER_PAL;
+  // Foreshortened front-left stone corner footing (x=5..8, y=26..28)
+  fg.rect(5, 26, 4, 3, c.stoneMid);
+  fg.line(5, 26, 8, 26, c.stoneLit);
+  fg.line(5, 28, 8, 28, c.stoneDark);
+  fg.set(5, 26, c.stoneHi);
+
+  // Foreshortened front-right stone corner footing (x=23..26, y=26..28)
+  fg.rect(23, 26, 4, 3, c.stoneMid);
+  fg.line(23, 26, 25, 26, c.stoneLit);
+  fg.line(23, 28, 26, 28, c.stoneDark);
+  fg.set(26, 27, c.stoneDark);
+}
+
+function drawHouseTier2Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° rectangular plot stakes & cord (x=5..26, y=13..28)
+  drawPerspectiveStake(fg, 5, 13, false);
+  drawPerspectiveStake(fg, 26, 13, false);
+
+  fg.line(5, 13, 26, 13, c.twineDark);
+  fg.line(5, 28, 26, 28, c.twineDark);
+  fg.line(5, 14, 5, 27, c.twineDark);
+  fg.line(26, 14, 26, 27, c.twineDark);
+
+  // Left pile: stacked sawn oak wall planks in deep plot (x=7..14, y=17..26)
+  fg.rect(7, 22, 8, 5, c.heartMid);
+  fg.line(7, 22, 13, 22, c.heartLit);
+  fg.line(7, 26, 14, 26, c.barkDark);
+  fg.rect(13, 22, 2, 5, c.heartLit);
+
+  fg.rect(8, 18, 6, 4, c.heartMid);
+  fg.line(8, 18, 12, 18, c.heartLit);
+  fg.set(13, 19, c.heartLit);
+
+  // Center pile: heavy squared timber beams & ridge log (x=14..21, y=15..25)
+  fg.rect(15, 21, 6, 4, c.barkMid);
+  fg.line(15, 21, 19, 21, c.barkLit);
+  fg.rect(19, 21, 2, 4, c.heartMid);
+  fg.rect(16, 17, 5, 4, c.barkMid);
+  fg.line(16, 17, 19, 17, c.barkLit);
+  fg.line(14, 16, 21, 14, c.barkLit);
+
+  // Right pile: cut granite footing & chimney blocks (x=21..25, y=18..26)
+  fg.rect(21, 21, 4, 5, c.stoneMid);
+  fg.line(21, 21, 24, 21, c.stoneLit);
+  fg.line(21, 24, 24, 24, c.stoneMortar);
+  fg.rect(22, 18, 3, 3, c.stoneLit);
+  fg.set(22, 18, c.stoneHi);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 5, 28, true);
+  drawPerspectiveStake(fg, 26, 28, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier2Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° rear sill & short rear wall frame (x=7..24, y=9..13)
+  fg.line(7, 13, 24, 13, c.barkDark);
+  fg.rect(7, 9, 1, 4, c.barkDark);
+  fg.rect(24, 9, 1, 4, c.barkDark);
+  fg.line(7, 9, 24, 9, c.barkDark);
+
+  // Side ground sills & side wall-plates receding deeply up (y=13..27, y=9..22)
+  fg.line(6, 13, 6, 27, c.barkMid);
+  fg.line(25, 13, 25, 27, c.barkMid);
+  fg.line(6, 22, 7, 9, c.barkMid);
+  fg.line(25, 22, 24, 9, c.barkMid);
+
+  // Broad overhead roof ridge & 60° rafters spanning down into floor frame
+  fg.rect(8, 8, 16, 2, c.barkMid);
+  fg.line(8, 8, 23, 8, c.barkLit);
+  fg.line(8, 8, 5, 22, c.barkLit);
+  fg.line(12, 9, 10, 22, c.barkMid);
+  fg.line(19, 9, 21, 22, c.barkMid);
+  fg.line(23, 8, 26, 22, c.barkDark);
+  fg.line(8, 8, 7, 9, c.barkDark);
+  fg.line(23, 8, 24, 9, c.barkDark);
+
+  // Foreshortened front cross-gable truss (x=11..20, peak y=16)
+  fg.line(15, 16, 11, 22, c.barkLit);
+  fg.line(16, 16, 20, 22, c.barkMid);
+  fg.line(15, 16, 15, 9, c.barkMid);
+
+  // Foreshortened front ground sill & stone corner footings
+  fg.line(9, 27, 22, 27, c.barkMid);
+  fg.line(9, 28, 22, 28, c.barkDark);
+  drawTier2CornerFootings(fg);
+
+  // Short upright front corner posts (y=22..28) & doorway frame (x=14..17, y=24..28)
+  fg.rect(5, 22, 2, 5, c.barkMid);
+  fg.line(5, 22, 5, 26, c.barkDark);
+  fg.line(6, 23, 6, 26, c.barkLit);
+
+  fg.rect(25, 22, 2, 5, c.barkMid);
+  fg.line(25, 22, 25, 26, c.barkLit);
+  fg.line(26, 23, 26, 26, c.barkDark);
+
+  fg.line(14, 24, 14, 28, c.barkLit);
+  fg.line(17, 24, 17, 28, c.barkMid);
+  fg.line(14, 24, 17, 24, c.barkLit);
+
+  // Front eave plate & joint markers
+  fg.line(5, 22, 26, 22, c.barkLit);
+  fg.set(6, 22, c.twineLit);
+  fg.set(25, 22, c.twineLit);
+  fg.set(15, 16, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier2Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // 1. Foreshortened horizontal front plank wall at 60° (x=6..25, y=23..28)
+  fg.rect(6, 23, 20, 6, c.heartMid);
+  for (const py of [23, 25, 27, 28]) {
+    fg.line(6, py, 25, py, c.barkDark);
+  }
+  fg.line(7, 24, 24, 24, c.heartLit);
+  fg.line(7, 26, 13, 26, c.heartLit);
+  fg.line(18, 26, 24, 26, c.heartLit);
+
+  // Short corner posts & stone footings
+  fg.rect(5, 23, 2, 4, c.barkMid);
+  fg.line(6, 23, 6, 26, c.barkLit);
+  fg.rect(25, 23, 2, 4, c.barkMid);
+  fg.line(25, 23, 25, 26, c.barkLit);
+  drawTier2CornerFootings(fg);
+
+  // Compact stone doorstep + recessed doorway (x=14..17, y=24..28)
+  fg.rect(13, 27, 6, 2, c.stoneLit);
+  fg.line(13, 28, 18, 28, c.stoneDark);
+  fg.rect(14, 24, 4, 4, c.doorDeep);
+  fg.rect(15, 25, 2, 3, c.doorMid);
+  fg.set(17, 26, c.heartLit);
+  fg.line(14, 24, 17, 24, c.barkMid);
+
+  // Compact wide windows (x=9..11 & x=20..22, y=24..25)
+  for (const wx of [9, 20]) {
+    fg.rect(wx, 24, 3, 2, c.windowGlass);
+    fg.set(wx, 24, c.windowGlint);
+    fg.line(wx, 26, wx + 2, 26, c.barkLit);
+  }
+
+  // 2. Expansive 60° top-down cedar-shingled roof (y=6..24, x=4..27)
+  // Visible upper-back cedar slope behind ridge (y=6..8) for unmistakable 60° pitch
+  for (let y = 6; y <= 8; y++) {
+    const inset = 8 - y;
+    for (let x = 7 + inset; x <= 24 - inset; x++) {
+      fg.set(x, y, y === 6 ? c.cedarDark : c.cedarMid);
+    }
+  }
+
+  // Deep front-facing cedar roof slope (y=9..23)
+  for (let y = 9; y <= 23; y++) {
+    const t = (y - 9) / 14;
+    const xLeft = Math.round(7 - t * 3); // 7 -> 4
+    const xRight = Math.round(24 + t * 3); // 24 -> 27
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 15 ? c.cedarLit : c.cedarMid;
+      if (y <= 12 && x <= 16) col = c.cedarHi;
+      if (x <= xLeft + 2 && y <= 19) col = c.cedarHi;
+      if (y >= 20) col = c.cedarDark;
+      if (y % 2 === 0 && (x + y) % 3 === 0) col = c.cedarDark;
+      if (x === xLeft || x === xRight) col = c.barkMid;
+      fg.set(x, y, col);
+    }
+  }
+
+  // Wide horizontal ridge beam cap (x=7..24, y=8..9)
+  fg.line(7, 8, 24, 8, c.cedarHi);
+  fg.line(7, 9, 24, 9, c.barkLit);
+
+  // Foreshortened front cross-gable at center eave (x=11..20, peak y=16, y=16..23)
+  for (let y = 17; y <= 23; y++) {
+    const hw = Math.min(5, y - 16);
+    for (let x = 15 - hw; x <= 16 + hw; x++) {
+      fg.set(x, y, y <= 18 ? c.barkDark : c.heartMid);
+    }
+  }
+  fg.rect(15, 20, 2, 2, c.doorDeep);
+  fg.line(11, 22, 20, 22, c.barkDark);
+  for (let i = 0; i <= 5; i++) {
+    fg.set(15 - i, 16 + i, c.heartLit);
+    fg.set(16 + i, 16 + i, c.barkMid);
+    if (i > 0 && i < 5) {
+      fg.set(15 - i, 17 + i, c.barkMid);
+      fg.set(16 + i, 17 + i, c.barkDark);
+    }
+  }
+  fg.line(4, 23, 10, 23, c.barkDark);
+  fg.line(21, 23, 27, 23, c.barkDark);
+
+  // 3. Stone chimney rising cleanly from upper-right roof slope (x=20..22, y=3..10)
+  fg.rect(20, 3, 3, 7, c.stoneMid);
+  fg.line(20, 3, 20, 9, c.stoneLit);
+  fg.line(22, 3, 22, 9, c.stoneDark);
+  fg.set(20, 3, c.stoneHi);
+  fg.set(21, 4, c.stoneMortar);
+  fg.set(21, 7, c.stoneMortar);
+  fg.line(20, 10, 22, 10, c.cedarDark);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// -----------------------------------------------------------------------------
+// TIER 3: STONE & SLATE HOMESTEAD (60° top-down twin-wing front homestead,
+// main left hall x=3..18 y=4..28 + attached right wing x=18..28 y=4..26)
+// -----------------------------------------------------------------------------
+
+function drawTier3StonePlinth(fg: PixelGrid): void {
+  const c = HOUSE_TIER_PAL;
+  // Foreshortened main left hall stone lower wall (x=3..18, y=24..28)
+  fg.rect(3, 24, 16, 5, c.stoneMid);
+  fg.line(3, 24, 18, 24, c.stoneLit);
+  fg.line(3, 28, 18, 28, c.stoneDark);
+  fg.set(4, 25, c.stoneHi);
+  fg.set(10, 25, c.stoneHi);
+  fg.set(16, 25, c.stoneHi);
+  fg.line(3, 26, 18, 26, c.stoneMortar);
+
+  // Subtle planter / mossy trim along main front edge (x=5..16, y=27..28)
+  fg.line(5, 27, 16, 27, c.mossLit);
+  fg.line(4, 28, 17, 28, c.plasterMid);
+
+  // Foreshortened right wing stone base (x=19..28, y=22..26) + courtyard box (x=21..26, y=26..28)
+  fg.rect(19, 22, 10, 4, c.stoneMid);
+  fg.line(19, 22, 28, 22, c.stoneLit);
+  fg.line(19, 25, 28, 25, c.stoneDark);
+  fg.line(23, 23, 23, 25, c.stoneMortar);
+
+  fg.rect(21, 26, 6, 3, c.stoneLit);
+  fg.line(21, 28, 26, 28, c.stoneDark);
+  fg.rect(22, 26, 4, 2, c.mossLit);
+  fg.set(24, 27, c.mossDark);
+}
+
+function drawHouseTier3Site(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° twin-wing perimeter stakes & cord (left hall y=12..28, right wing y=11..26)
+  drawPerspectiveStake(fg, 3, 12, false);
+  drawPerspectiveStake(fg, 28, 11, false);
+
+  fg.line(3, 12, 18, 12, c.twineDark);
+  fg.line(18, 11, 28, 11, c.twineDark);
+  fg.line(3, 13, 3, 27, c.twineDark);
+  fg.line(3, 28, 18, 28, c.twineDark);
+  fg.line(19, 26, 28, 26, c.twineDark);
+  fg.line(28, 12, 28, 25, c.twineDark);
+  fg.line(21, 28, 26, 28, c.twineDark);
+
+  // Left pile: dressed granite blocks inside deep plot (x=5..12, y=16..26)
+  fg.rect(5, 21, 8, 5, c.stoneMid);
+  fg.line(5, 21, 12, 21, c.stoneLit);
+  fg.line(5, 25, 12, 25, c.stoneDark);
+  fg.line(9, 21, 9, 25, c.stoneMortar);
+  fg.set(6, 21, c.stoneHi);
+
+  fg.rect(6, 17, 6, 4, c.stoneLit);
+  fg.line(6, 20, 11, 20, c.stoneMid);
+  fg.rect(7, 15, 4, 2, c.stoneLit);
+  fg.set(7, 15, c.stoneHi);
+
+  // Center pile: heavy squared oak timbers (x=13..20, y=15..25)
+  fg.rect(13, 20, 7, 5, c.barkMid);
+  fg.line(13, 20, 18, 20, c.barkLit);
+  fg.rect(18, 20, 2, 5, c.heartMid);
+  fg.rect(14, 16, 5, 4, c.heartMid);
+  fg.line(14, 16, 18, 16, c.heartLit);
+
+  // Right pile: blue slate roof tiles (x=21..26, y=15..24)
+  fg.rect(21, 18, 5, 5, c.slateMid);
+  fg.line(21, 18, 25, 18, c.slateLit);
+  fg.line(21, 22, 25, 22, c.slateDark);
+  fg.rect(22, 15, 3, 3, c.slateHi);
+
+  // Front stakes
+  drawPerspectiveStake(fg, 3, 28, true);
+  drawPerspectiveStake(fg, 18, 28, true);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier3Frame(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // Deep 60° rear wall frames for left hall & right wing (y=8..13)
+  fg.line(4, 12, 17, 12, c.barkDark);
+  fg.rect(4, 8, 1, 4, c.barkDark);
+  fg.rect(17, 8, 1, 4, c.barkDark);
+  fg.line(4, 8, 17, 8, c.barkDark);
+
+  fg.line(19, 10, 27, 10, c.barkDark);
+  fg.rect(27, 7, 1, 3, c.barkDark);
+  fg.line(19, 7, 27, 7, c.barkDark);
+
+  // Deep top-down roof rafters from broad ridges (left ridge x=6..15, y=6; right x=20..26, y=5)
+  fg.rect(6, 6, 10, 2, c.barkMid);
+  fg.line(6, 6, 15, 6, c.barkLit);
+  fg.line(6, 6, 3, 21, c.barkLit);
+  fg.line(10, 7, 9, 21, c.barkMid);
+  fg.line(15, 6, 18, 21, c.barkMid);
+  fg.line(6, 6, 4, 8, c.barkDark);
+  fg.line(15, 6, 17, 8, c.barkDark);
+
+  fg.rect(20, 5, 7, 2, c.barkMid);
+  fg.line(20, 5, 26, 5, c.barkLit);
+  fg.line(20, 5, 19, 19, c.barkLit);
+  fg.line(26, 5, 28, 19, c.barkDark);
+  fg.line(26, 5, 27, 7, c.barkDark);
+
+  // Foreshortened front gable trusses
+  fg.line(10, 15, 4, 21, c.barkLit);
+  fg.line(11, 15, 17, 21, c.barkMid);
+  fg.line(23, 13, 20, 19, c.barkLit);
+  fg.line(23, 13, 26, 19, c.barkMid);
+
+  // Stone plinth & courtyard
+  drawTier3StonePlinth(fg);
+
+  // Short upright timber posts on main hall (y=21..25) & doorway frame
+  fg.rect(3, 21, 2, 4, c.barkMid);
+  fg.line(4, 21, 4, 24, c.barkLit);
+  fg.rect(17, 21, 2, 4, c.barkMid);
+  fg.line(17, 21, 17, 24, c.barkLit);
+  fg.line(3, 21, 18, 21, c.barkLit);
+  fg.line(9, 24, 9, 28, c.barkLit);
+  fg.line(12, 24, 12, 28, c.barkMid);
+
+  // Right wing short posts & doorway frame (y=19..26)
+  fg.rect(27, 19, 2, 4, c.barkDark);
+  fg.line(18, 19, 28, 19, c.barkMid);
+  fg.line(22, 22, 22, 26, c.barkLit);
+  fg.line(25, 22, 25, 26, c.barkMid);
+
+  fg.set(10, 6, c.twineLit);
+  fg.set(23, 5, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawHouseTier3Complete(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = HOUSE_TIER_PAL;
+
+  // 1. Foreshortened stone lower walls & courtyard at 60° (main y=24..28, right y=22..26)
+  drawTier3StonePlinth(fg);
+
+  // Main hall compact wooden doorway (x=9..12, y=25..27) & windows
+  fg.rect(9, 25, 4, 3, c.doorDeep);
+  fg.rect(10, 26, 2, 2, c.doorMid);
+  fg.line(9, 25, 12, 25, c.barkMid);
+  fg.rect(5, 25, 2, 2, c.windowGlass);
+  fg.set(5, 25, c.windowGlint);
+  fg.rect(14, 25, 2, 2, c.windowGlass);
+  fg.set(14, 25, c.windowGlint);
+
+  // Right wing compact plaster/timber front wall (y=19..22) & arched doorway (y=22..25)
+  fg.rect(19, 19, 9, 3, c.plasterLit);
+  fg.line(19, 19, 27, 19, c.barkDark);
+  fg.line(19, 21, 27, 21, c.barkMid);
+  fg.line(27, 19, 27, 22, c.barkDark);
+  fg.rect(22, 22, 4, 4, c.doorDeep);
+  fg.rect(23, 23, 2, 3, c.doorMid);
+  fg.line(22, 22, 25, 22, c.barkMid);
+
+  // 2. Right wing broad 60° top-down slate-blue pitched roof (x=17..29, y=4..19)
+  // Top back slope strip (y=4..6) + broad front-facing slate roof slope (y=7..18)
+  for (let y = 4; y <= 6; y++) {
+    const inset = 6 - y;
+    for (let x = 20 + inset; x <= 26 - inset; x++) {
+      fg.set(x, y, y === 4 ? c.slateDark : c.slateMid);
+    }
+  }
+  for (let y = 7; y <= 18; y++) {
+    const t = (y - 7) / 11;
+    const xLeft = Math.max(17, Math.round(20 - t * 3)); // 20 -> 17
+    const xRight = Math.min(29, Math.round(26 + t * 3)); // 26 -> 29
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 23 ? c.slateHi : c.slateMid;
+      if (x <= 23 && y >= 13) col = c.slateLit;
+      if (x > 23 && y <= 10) col = c.slateLit;
+      if (y >= 16 && x > 23) col = c.slateDark;
+      if ((x + y) % 3 === 0 && col === c.slateMid) col = c.slateDark;
+      if (x === xLeft || x === xRight) col = c.barkMid;
+      fg.set(x, y, col);
+    }
+  }
+  fg.line(20, 6, 26, 6, c.heartLit);
+  fg.line(20, 7, 26, 7, c.barkMid);
+
+  // Right wing foreshortened front gable (x=20..26, peak y=13, y=13..19)
+  for (let y = 14; y <= 18; y++) {
+    const hw = Math.min(3, y - 13);
+    for (let x = 23 - hw; x <= 23 + hw; x++) {
+      fg.set(x, y, y <= 15 ? c.barkDark : c.plasterMid);
+    }
+  }
+  fg.rect(22, 15, 2, 2, c.doorDeep);
+  fg.line(20, 18, 27, 18, c.barkMid);
+  for (let i = 0; i <= 3; i++) {
+    fg.set(23 - i, 13 + i, c.heartLit);
+    fg.set(23 + i, 13 + i, c.barkMid);
+  }
+
+  // 3. Main left hall expansive 60° top-down slate-blue roof (x=2..19, y=4..21)
+  // Upper back slope behind ridge (y=4..6) so roof clearly pitches away at ~60°
+  for (let y = 4; y <= 6; y++) {
+    const inset = 6 - y;
+    for (let x = 6 + inset; x <= 15 - inset; x++) {
+      fg.set(x, y, y === 4 ? c.slateDark : c.slateMid);
+    }
+  }
+  // Wide front slate roof plane sweeping broadly down (y=7..20)
+  for (let y = 7; y <= 20; y++) {
+    const t = (y - 7) / 13;
+    const xLeft = Math.round(6 - t * 4); // 6 -> 2
+    const xRight = Math.round(15 + t * 4); // 15 -> 19
+    for (let x = xLeft; x <= xRight; x++) {
+      let col = x <= 10 ? c.slateHi : c.slateMid;
+      if (x <= 10 && y >= 14) col = c.slateLit;
+      if (x > 10 && y <= 11) col = c.slateLit;
+      if (x >= xRight - 2 && y >= 13) col = c.slateDark;
+      if ((x + y * 2) % 4 === 0 && col === c.slateMid) col = c.slateDark;
+      if (x === xLeft || x === xRight) col = c.barkMid;
+      fg.set(x, y, col);
+    }
+  }
+  // Wide horizontal timber ridge cap (x=6..15, y=6..7)
+  fg.line(6, 6, 15, 6, c.heartLit);
+  fg.line(6, 7, 15, 7, c.barkMid);
+
+  // 4. Foreshortened front-facing half-timber gable under main roof (x=4..17, peak y=15, y=15..24)
+  for (let y = 16; y <= 23; y++) {
+    const hw = Math.min(6, y - 15);
+    for (let x = 10 - hw; x <= 11 + hw; x++) {
+      const col = y <= 18 ? c.barkDark : y <= 20 ? c.plasterMid : c.plasterLit;
+      fg.set(x, y, col);
+    }
+  }
+  // Horizontal tie beam & compact attic window
+  fg.line(4, 23, 17, 23, c.barkMid);
+  fg.rect(10, 19, 2, 2, c.doorDeep);
+  fg.line(8, 22, 13, 22, c.stoneDark);
+
+  // Sloping brown timber gable trim framing the foreshortened front triangle
+  for (let i = 0; i <= 5; i++) {
+    fg.set(10 - i, 15 + i, c.heartLit);
+    fg.set(11 + i, 15 + i, c.barkMid);
+    if (i > 0 && i < 5) {
+      fg.set(10 - i, 16 + i, c.barkMid);
+      fg.set(11 + i, 16 + i, c.barkDark);
+    }
+  }
+  // Subtle mossy vine accent on right gable trim
+  fg.set(14, 18, c.mossLit);
+  fg.set(15, 19, c.mossLit);
+  fg.set(15, 20, c.mossDark);
+
+  // Lower eave dark trim
+  fg.line(2, 21, 5, 21, c.barkDark);
+  fg.line(16, 21, 19, 21, c.barkDark);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// ROUGH WOODEN SHEEP-PEN FENCES (32x32 Edge-Aligned Seamless Sprites)
+// Shared edge rail seams:
+//   North: y=2 upper rail, y=6 lower rail (posts y=1..6, outline y=0..7)
+//   South: y=26 upper rail, y=30 lower rail (posts y=25..30, outline y=24..31)
+//   West:  x=2..3 vertical rail (posts x=1..3, outline x=0..4)
+//   East:  x=28..29 vertical rail (posts x=28..30, outline x=27..31)
+// =============================================================================
+
+const FENCE_PAL = {
+  ...WOOD_PALS.oak,
+  twineLit: hex('#d4b475'),
+  twineDark: hex('#9e744b'),
+};
+
+function drawRoughHorizRails(
+  fg: PixelGrid,
+  x0: number,
+  x1: number,
+  upperY: number,
+  lowerY: number,
+  isSouth: boolean
+): void {
+  const c = FENCE_PAL;
+  for (let x = x0; x <= x1; x++) {
+    // Subtle natural split-rail grain variation (deterministic by x so seams match smoothly)
+    const notch = (x + (isSouth ? 2 : 0)) % 7 === 0;
+    const knot = x % 11 === 5;
+    fg.set(x, upperY, knot ? c.heartMid : notch ? c.barkMid : c.barkLit);
+    fg.set(x, lowerY, isSouth ? (notch ? c.barkDark : c.barkMid) : (knot ? c.barkMid : c.barkDark));
+  }
+}
+
+function drawRoughVertRail(
+  fg: PixelGrid,
+  xLeft: number,
+  y0: number,
+  y1: number,
+  isEast: boolean
+): void {
+  const c = FENCE_PAL;
+  for (let y = y0; y <= y1; y++) {
+    const notch = (y + (isEast ? 3 : 1)) % 6 === 0;
+    const knot = y % 13 === 6;
+    if (!isEast) {
+      fg.set(xLeft, y, knot ? c.heartMid : notch ? c.barkMid : c.barkLit);
+      fg.set(xLeft + 1, y, notch ? c.barkDark : c.barkMid);
+    } else {
+      fg.set(xLeft, y, knot ? c.heartMid : notch ? c.barkMid : c.barkLit);
+      fg.set(xLeft + 1, y, notch ? c.barkDark : c.barkDark);
+    }
+  }
+}
+
+function drawHorizFencePost(
+  fg: PixelGrid,
+  cx: number,
+  topY: number,
+  height: number,
+  isSouth: boolean,
+  isGatePost = false
+): void {
+  const c = FENCE_PAL;
+  const x0 = cx - 1;
+  fg.rect(x0, topY, 3, height, c.barkMid);
+  // Left-lit vertical bark shading
+  fg.line(x0, topY + 1, x0, topY + height - 1, c.barkLit);
+  fg.line(x0 + 2, topY + 1, x0 + 2, topY + height - 1, c.barkDark);
+  // Cut top end-grain cap
+  fg.set(x0, topY, c.heartLit);
+  fg.set(x0 + 1, topY, c.heartMid);
+  fg.set(x0 + 2, topY, c.heartDark);
+
+  if (isGatePost) {
+    // Slightly beefier gate post top + wooden peg / twine lashing
+    fg.set(x0 + 1, topY + 2, isSouth ? c.heartLit : c.twineLit);
+    fg.set(x0 + 1, topY + height - 2, isSouth ? c.twineDark : c.twineLit);
+  } else {
+    // Rail mortise / twine tie on front face
+    fg.set(x0 + 1, topY + 1, isSouth ? c.heartMid : c.twineLit);
+    fg.set(x0 + 1, topY + height - 1, c.barkDark);
+  }
+}
+
+function drawVertFencePost(
+  fg: PixelGrid,
+  xLeft: number,
+  topY: number,
+  height: number,
+  isEast: boolean,
+  isGatePost = false
+): void {
+  const c = FENCE_PAL;
+  fg.rect(xLeft, topY, 3, height, c.barkMid);
+  fg.line(xLeft, topY + 1, xLeft, topY + height - 1, isEast ? c.barkLit : c.barkLit);
+  fg.line(xLeft + 2, topY + 1, xLeft + 2, topY + height - 1, c.barkDark);
+  // Cut end-grain cap at top of post
+  fg.set(xLeft, topY, c.heartLit);
+  fg.set(xLeft + 1, topY, c.heartMid);
+  fg.set(xLeft + 2, topY, c.heartDark);
+  fg.set(xLeft + 1, topY + height - 1, c.barkDark);
+
+  if (isGatePost) {
+    fg.set(xLeft + 1, topY + 2, c.twineLit);
+    fg.set(xLeft + 1, topY + 4, c.twineDark);
+  } else {
+    fg.set(xLeft + 1, topY + 2, c.twineDark);
+  }
+}
+
+function drawFenceNorth(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 0, 31, 2, 6, false);
+  drawHorizFencePost(fg, 8, 1, 6, false);
+  drawHorizFencePost(fg, 24, 1, 6, false);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceSouth(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 0, 31, 26, 30, true);
+  drawHorizFencePost(fg, 8, 25, 6, true);
+  drawHorizFencePost(fg, 24, 25, 6, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceWest(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughVertRail(fg, 2, 0, 31, false);
+  drawVertFencePost(fg, 1, 6, 6, false);
+  drawVertFencePost(fg, 1, 22, 6, false);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceEast(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughVertRail(fg, 28, 0, 31, true);
+  drawVertFencePost(fg, 28, 6, 6, true);
+  drawVertFencePost(fg, 28, 22, 6, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceCornerNW(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 3, 31, 2, 6, false);
+  drawRoughVertRail(fg, 2, 5, 31, false);
+  drawHorizFencePost(fg, 20, 1, 6, false);
+  drawVertFencePost(fg, 1, 17, 6, false);
+  // Corner junction post (x=1..3, y=1..6)
+  drawHorizFencePost(fg, 2, 1, 6, false, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceCornerNE(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 0, 28, 2, 6, false);
+  drawRoughVertRail(fg, 28, 5, 31, true);
+  drawHorizFencePost(fg, 11, 1, 6, false);
+  drawVertFencePost(fg, 28, 17, 6, true);
+  // Corner junction post (x=28..30, y=1..6)
+  drawHorizFencePost(fg, 29, 1, 6, false, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceCornerSW(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 3, 31, 26, 30, true);
+  drawRoughVertRail(fg, 2, 0, 26, false);
+  drawHorizFencePost(fg, 20, 25, 6, true);
+  drawVertFencePost(fg, 1, 9, 6, false);
+  // Corner junction post (x=1..3, y=25..30)
+  drawHorizFencePost(fg, 2, 25, 6, true, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceCornerSE(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawRoughHorizRails(fg, 0, 28, 26, 30, true);
+  drawRoughVertRail(fg, 28, 0, 26, true);
+  drawHorizFencePost(fg, 11, 25, 6, true);
+  drawVertFencePost(fg, 28, 9, 6, true);
+  // Corner junction post (x=28..30, y=25..30)
+  drawHorizFencePost(fg, 29, 25, 6, true, true);
+  fg.outline(FENCE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceGateNorth(open: boolean): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = FENCE_PAL;
+  // Neighboring rail stubs
+  drawRoughHorizRails(fg, 0, 5, 2, 6, false);
+  drawRoughHorizRails(fg, 26, 31, 2, 6, false);
+
+  if (!open) {
+    // Closed gate leaf spanning x=8..23 between identical posts
+    fg.line(8, 2, 23, 2, c.heartMid);
+    fg.line(8, 5, 23, 5, c.barkMid);
+    fg.rect(8, 2, 2, 4, c.barkLit);
+    fg.rect(22, 2, 2, 4, c.barkMid);
+    fg.line(10, 5, 19, 2, c.heartLit); // diagonal gate brace
+    fg.set(15, 3, c.barkLit);
+    fg.set(15, 4, c.barkDark);
+    fg.set(23, 3, c.twineLit); // latch pin
+  } else {
+    // Gate leaf swung inward (down-right into pen) from hinge pivot (7, 2..5)
+    fg.line(7, 3, 14, 12, c.heartLit);
+    fg.line(7, 4, 14, 13, c.heartMid);
+    fg.line(7, 6, 14, 15, c.barkDark);
+    fg.rect(8, 4, 2, 3, c.barkLit);
+    fg.rect(13, 12, 2, 4, c.barkMid);
+    fg.line(9, 5, 13, 13, c.heartLit);
+  }
+
+  // Identical left hinge post (cx=6, x=5..7) and right latch post (cx=25, x=24..26)
+  drawHorizFencePost(fg, 6, 1, 6, false, true);
+  drawHorizFencePost(fg, 25, 1, 6, false, true);
+  // Identical hinge pivot pin on left post & latch notch on right post
+  fg.set(7, 2, c.twineLit);
+  fg.set(7, 5, c.twineDark);
+  fg.set(24, 3, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceGateSouth(open: boolean): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = FENCE_PAL;
+  // Neighboring rail stubs
+  drawRoughHorizRails(fg, 0, 5, 26, 30, true);
+  drawRoughHorizRails(fg, 26, 31, 26, 30, true);
+
+  if (!open) {
+    // Closed gate leaf spanning x=8..23 between identical posts
+    fg.line(8, 26, 23, 26, c.heartMid);
+    fg.line(8, 29, 23, 29, c.barkMid);
+    fg.rect(8, 26, 2, 4, c.barkLit);
+    fg.rect(22, 26, 2, 4, c.barkMid);
+    fg.line(10, 29, 19, 26, c.heartLit); // diagonal brace
+    fg.set(15, 27, c.barkLit);
+    fg.set(15, 28, c.barkDark);
+    fg.set(23, 27, c.twineLit); // latch pin
+  } else {
+    // Gate leaf swung inward (up-right into pen interior) from hinge pivot (7, 26..29)
+    fg.line(7, 26, 14, 16, c.heartLit);
+    fg.line(7, 27, 14, 17, c.heartMid);
+    fg.line(7, 29, 14, 19, c.barkDark);
+    fg.rect(8, 25, 2, 3, c.barkLit);
+    fg.rect(13, 16, 2, 4, c.barkMid);
+    fg.line(9, 27, 13, 18, c.heartLit);
+  }
+
+  // Identical left hinge post (cx=6, x=5..7) and right latch post (cx=25, x=24..26)
+  drawHorizFencePost(fg, 6, 24, 7, true, true);
+  drawHorizFencePost(fg, 25, 24, 7, true, true);
+  fg.set(7, 26, c.twineLit);
+  fg.set(7, 29, c.twineDark);
+  fg.set(24, 27, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceGateWest(open: boolean): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = FENCE_PAL;
+  // Top and bottom continuous rail stubs
+  drawRoughVertRail(fg, 2, 0, 5, false);
+  drawRoughVertRail(fg, 2, 26, 31, false);
+
+  if (!open) {
+    // Closed vertical gate leaf spanning y=10..21 between top/bottom posts
+    fg.line(2, 11, 2, 20, c.heartLit);
+    fg.line(3, 11, 3, 20, c.heartMid);
+    fg.set(1, 13, c.heartMid);
+    fg.set(1, 16, c.heartMid);
+    fg.set(1, 19, c.barkLit);
+    fg.set(3, 14, c.barkDark);
+    fg.set(3, 17, c.barkDark);
+    fg.set(3, 20, c.twineLit); // bottom latch pin
+  } else {
+    // Gate leaf swung inward (rightward into pen interior) from top hinge pivot (3, 9)
+    fg.line(3, 9, 14, 12, c.heartLit);
+    fg.line(3, 10, 14, 13, c.heartMid);
+    fg.line(3, 12, 14, 15, c.barkMid);
+    fg.line(3, 13, 14, 16, c.barkDark);
+    fg.rect(14, 12, 1, 5, c.barkMid);
+    fg.line(5, 11, 12, 14, c.heartLit);
+  }
+
+  // Identical top hinge gate post (x=1..3, y=5..10) and bottom latch gate post (x=1..3, y=21..26)
+  drawVertFencePost(fg, 1, 5, 6, false, true);
+  drawVertFencePost(fg, 1, 21, 6, false, true);
+  fg.set(3, 9, c.twineLit);
+  fg.set(3, 22, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+function drawFenceGateEast(open: boolean): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  const c = FENCE_PAL;
+  // Top and bottom continuous rail stubs
+  drawRoughVertRail(fg, 28, 0, 5, true);
+  drawRoughVertRail(fg, 28, 26, 31, true);
+
+  if (!open) {
+    // Closed vertical gate leaf spanning y=10..21 between top/bottom posts
+    fg.line(28, 11, 28, 20, c.heartLit);
+    fg.line(29, 11, 29, 20, c.heartMid);
+    fg.set(30, 13, c.heartMid);
+    fg.set(30, 16, c.heartMid);
+    fg.set(30, 19, c.barkDark);
+    fg.set(29, 14, c.barkDark);
+    fg.set(29, 17, c.barkDark);
+    fg.set(28, 20, c.twineLit);
+  } else {
+    // Gate leaf swung inward (leftward into pen interior) from top hinge pivot (28, 9)
+    fg.line(28, 9, 17, 12, c.heartLit);
+    fg.line(28, 10, 17, 13, c.heartMid);
+    fg.line(28, 12, 17, 15, c.barkMid);
+    fg.line(28, 13, 17, 16, c.barkDark);
+    fg.rect(17, 12, 1, 5, c.barkMid);
+    fg.line(26, 11, 19, 14, c.heartLit);
+  }
+
+  // Identical top hinge gate post (x=28..30, y=5..10) and bottom latch gate post (x=28..30, y=21..26)
+  drawVertFencePost(fg, 28, 5, 6, true, true);
+  drawVertFencePost(fg, 28, 21, 6, true, true);
+  fg.set(28, 9, c.twineLit);
+  fg.set(28, 22, c.twineLit);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
+// =============================================================================
+// COOKING CAMPFIRE (32x32 Unlit + 192x32 6x1 Lit Loop, Ground Anchor = (16, 20))
+// Stones, split logs, and wooden cooking support remain pixel-identical across all states
+// =============================================================================
+
+const CAMPFIRE_PAL = {
+  outline: hex('#1c1716'),
+  stoneDark: hex('#51596b'),
+  stoneMid: hex('#737d91'),
+  stoneLit: hex('#99a4b8'),
+  stoneHi: hex('#c7d0e0'),
+  ashDark: hex('#2b2423'),
+  ashMid: hex('#423937'),
+  ashLit: hex('#5c514e'),
+  barkDark: hex('#4f311f'),
+  barkMid: hex('#734a30'),
+  barkLit: hex('#996745'),
+  heartMid: hex('#cca06c'),
+  heartLit: hex('#edd09d'),
+  twineLit: hex('#d4b475'),
+  twineDark: hex('#9e744b'),
+  emberDark: hex('#9e2918'),
+  emberLit: hex('#db4f1f'),
+  flameRed: hex('#d64720'),
+  flameOrange: hex('#eb7e26'),
+  flameGold: hex('#f5bc42'),
+  flameCore: hex('#fff1a8'),
+};
+
+function drawCampfireRearRingAndHearth(fg: PixelGrid): void {
+  const c = CAMPFIRE_PAL;
+
+  // Hearth ash bed centered on ground-contact point (16, 20)
+  fg.ellipse(16, 20, 6, 3, c.ashDark);
+  fg.ellipse(16, 20, 4, 2, c.ashMid);
+  fg.set(14, 19, c.ashLit);
+  fg.set(17, 20, c.ashLit);
+
+  // Rear & side stones of the fire ring (centered around (16, 20))
+  // Back-left stone (x=10..12, y=16..17)
+  fg.rect(10, 16, 3, 2, c.stoneMid);
+  fg.line(10, 16, 12, 16, c.stoneLit);
+  fg.set(10, 16, c.stoneHi);
+  fg.set(12, 17, c.stoneDark);
+
+  // Back-center stone (x=14..18, y=15..17)
+  fg.rect(14, 15, 5, 2, c.stoneMid);
+  fg.line(14, 15, 17, 15, c.stoneLit);
+  fg.set(15, 15, c.stoneHi);
+  fg.line(14, 16, 18, 16, c.stoneDark);
+
+  // Back-right stone (x=20..22, y=16..17)
+  fg.rect(20, 16, 3, 2, c.stoneMid);
+  fg.line(20, 16, 21, 16, c.stoneLit);
+  fg.set(22, 17, c.stoneDark);
+
+  // Far-left outer ring stone (x=8..10, y=18..20)
+  fg.rect(8, 18, 3, 3, c.stoneMid);
+  fg.line(8, 18, 9, 18, c.stoneLit);
+  fg.set(8, 18, c.stoneHi);
+  fg.line(8, 20, 10, 20, c.stoneDark);
+
+  // Far-right outer ring stone (x=22..24, y=18..20)
+  fg.rect(22, 18, 3, 3, c.stoneMid);
+  fg.line(22, 18, 23, 18, c.stoneLit);
+  fg.line(22, 20, 24, 20, c.stoneDark);
+}
+
+function drawCampfireLogsAndFrontRing(fg: PixelGrid): void {
+  const c = CAMPFIRE_PAL;
+
+  // Crossed split oak logs resting on (16, 20)
+  // Left-to-center log (11, 21) -> (18, 18)
+  fg.line(11, 21, 18, 18, c.barkDark);
+  fg.line(11, 20, 18, 17, c.barkMid);
+  fg.line(12, 19, 17, 17, c.barkLit);
+  // Split heartwood cut end on left log
+  fg.set(11, 20, c.heartLit);
+  fg.set(11, 21, c.heartMid);
+
+  // Right-to-center log (20, 21) -> (13, 18)
+  fg.line(14, 18, 21, 21, c.barkDark);
+  fg.line(14, 17, 21, 20, c.barkMid);
+  fg.line(15, 17, 20, 19, c.heartMid);
+  fg.set(21, 20, c.heartLit);
+  fg.set(21, 21, c.barkDark);
+
+  // Front-left stone (x=9..12, y=21..23)
+  fg.rect(9, 21, 4, 3, c.stoneMid);
+  fg.line(9, 21, 11, 21, c.stoneLit);
+  fg.set(10, 21, c.stoneHi);
+  fg.line(9, 23, 12, 23, c.stoneDark);
+
+  // Front-center stone (x=14..18, y=22..24)
+  fg.rect(14, 22, 5, 3, c.stoneMid);
+  fg.line(14, 22, 17, 22, c.stoneLit);
+  fg.set(15, 22, c.stoneHi);
+  fg.line(14, 24, 18, 24, c.stoneDark);
+
+  // Front-right stone (x=20..23, y=21..23)
+  fg.rect(20, 21, 4, 3, c.stoneMid);
+  fg.line(20, 21, 22, 21, c.stoneLit);
+  fg.set(20, 21, c.stoneHi);
+  fg.line(20, 23, 23, 23, c.stoneDark);
+}
+
+function drawCampfireCookingSupport(fg: PixelGrid): void {
+  const c = CAMPFIRE_PAL;
+
+  // Left forked upright wooden stake grounded beside ring (x=5..6, y=7..21)
+  fg.rect(5, 7, 2, 15, c.barkMid);
+  fg.line(5, 7, 5, 21, c.barkLit);
+  fg.line(6, 8, 6, 21, c.barkDark);
+  fg.set(5, 7, c.heartLit);
+  fg.set(7, 7, c.barkMid); // small Y-fork prong
+  fg.set(7, 6, c.heartMid);
+
+  // Right forked upright wooden stake grounded beside ring (x=25..26, y=7..21)
+  fg.rect(25, 7, 2, 15, c.barkMid);
+  fg.line(25, 7, 25, 21, c.barkLit);
+  fg.line(26, 8, 26, 21, c.barkDark);
+  fg.set(26, 7, c.heartLit);
+  fg.set(24, 7, c.barkMid); // small Y-fork prong
+  fg.set(24, 6, c.heartMid);
+
+  // Horizontal wooden cooking crossbar spanning forked posts (x=4..27, y=8..9)
+  fg.rect(4, 8, 24, 2, c.barkMid);
+  fg.line(4, 8, 26, 8, c.barkLit);
+  fg.line(5, 9, 27, 9, c.barkDark);
+  fg.set(4, 8, c.heartLit);
+  fg.set(27, 8, c.heartLit);
+  // Central twine wrap on crossbar (kept clear above rising flames/sparks)
+  fg.set(15, 8, c.twineLit);
+  fg.set(16, 9, c.twineDark);
+
+  // Twine lashings tying crossbar to stakes
+  fg.set(6, 8, c.twineLit);
+  fg.set(6, 9, c.twineDark);
+  fg.set(25, 8, c.twineLit);
+  fg.set(25, 9, c.twineDark);
+}
+
+function drawCampfireUnlit(): HTMLCanvasElement {
+  const fg = new PixelGrid(32, 32);
+  drawCampfireRearRingAndHearth(fg);
+  drawCampfireLogsAndFrontRing(fg);
+  drawCampfireCookingSupport(fg);
+  fg.outline(CAMPFIRE_PAL.outline);
+  return fg.toCanvas();
+}
+
+function drawCampfireLitFrame(index: number): HTMLCanvasElement {
+  const f = ((index % 6) + 6) % 6;
+  const fg = new PixelGrid(32, 32);
+  const c = CAMPFIRE_PAL;
+
+  // 1. Fixed rear stones & hearth
+  drawCampfireRearRingAndHearth(fg);
+
+  // 2. Glowing ember bed strictly inside stone ring (never moves stones/logs/support)
+  const emberShift = f % 2;
+  fg.set(13 + emberShift, 19, c.emberDark);
+  fg.set(15, 19, c.emberLit);
+  fg.set(16, 19, c.emberLit);
+  fg.set(18 - emberShift, 19, c.emberDark);
+  fg.set(14, 20, c.emberLit);
+  fg.set(17, 20, c.emberDark);
+
+  // 3. Fixed front split logs & front stones
+  drawCampfireLogsAndFrontRing(fg);
+
+  // 4. Animated flames licking upward from center of logs (y=12..19, strictly below crossbar outline y=10)
+  // Smooth 6-frame swaying silhouette (returns seamlessly from f=5 to f=0)
+  const sway = [0, 1, 1, 0, -1, -1][f];
+  const tipH = [13, 12, 13, 14, 13, 12][f];
+  const sideY = [15, 14, 15, 14, 15, 16][f];
+
+  // Outer flame red/orange body
+  fg.rect(14, 16, 4, 3, c.flameRed);
+  fg.rect(13, 17, 6, 2, c.flameRed);
+  fg.set(13, 16, sway <= 0 ? c.flameOrange : c.flameRed);
+  fg.set(18, 16, sway >= 0 ? c.flameOrange : c.flameRed);
+
+  // Mid flame orange plume
+  fg.rect(14 + sway, 14, 3, 3, c.flameOrange);
+  fg.line(15 + sway, tipH + 1, 15 + sway, 16, c.flameOrange);
+  fg.set(15 + sway, tipH, c.flameGold);
+  // Secondary flickering side lick
+  const secX = sway >= 0 ? 13 : 18;
+  fg.set(secX, sideY, c.flameOrange);
+  fg.set(secX, sideY + 1, c.flameRed);
+
+  // Inner bright golden-yellow & white-gold core
+  fg.rect(15, 16, 2, 2, c.flameGold);
+  fg.set(15 + (f % 2 === 0 ? 0 : sway), 14, c.flameGold);
+  fg.set(15, 17, c.flameCore);
+  if (f % 2 === 0) fg.set(16, 17, c.flameCore);
+
+  // Two subtle wrapping 1px ember sparks drifting strictly inside tile & below crossbar (x=13..18, y=12..14)
+  const sparkA = [
+    { x: 14, y: 13, col: c.flameGold },
+    { x: 14, y: 12, col: c.flameOrange },
+    { x: 15, y: 12, col: c.flameRed },
+    null,
+    null,
+    { x: 14, y: 14, col: c.flameCore },
+  ][f];
+  const sparkB = [
+    null,
+    null,
+    { x: 18, y: 14, col: c.flameCore },
+    { x: 18, y: 13, col: c.flameGold },
+    { x: 17, y: 12, col: c.flameOrange },
+    { x: 17, y: 12, col: c.flameRed },
+  ][f];
+  if (sparkA) fg.set(sparkA.x, sparkA.y, sparkA.col);
+  if (sparkB) fg.set(sparkB.x, sparkB.y, sparkB.col);
+
+  // 5. Fixed wooden cooking support drawn last so crossbar & stakes never shift
+  drawCampfireCookingSupport(fg);
+
+  fg.outline(c.outline);
+  return fg.toCanvas();
+}
+
 interface StonePal {
   outline: RGBA;
   dark: RGBA;
@@ -19980,968 +23821,13 @@ function drawResStoneQuarry(index: number): HTMLCanvasElement {
   return res;
 }
 
-// =============================================================================
-// FOOD — RAW, COOKED & FRUITS (Static 4x4 Sprite Sheets)
-// =============================================================================
-
-function drawFoodRaw(index: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const outline = hex('#211717');
-  out.ellipse(8, 12.8, 4.6, 1.3, [16, 14, 14, 78], true);
-
-  const bone = hex('#f2eadc');
-  const boneShade = hex('#cfc2ad');
-  const fat = hex('#fae8e3');
-
-  switch (index) {
-    case 0: {
-      // Raw Beef Steak
-      const dark = hex('#8c2029');
-      const mid = hex('#c4333d');
-      const lit = hex('#e35959');
-      fg.rect(4, 6, 8, 5, mid);
-      fg.rect(5, 5, 6, 1, lit);
-      fg.line(4, 10, 11, 10, dark);
-      fg.line(5, 7, 9, 7, fat);
-      fg.set(10, 8, fat);
-      fg.rect(9, 8, 2, 2, bone);
-      break;
-    }
-    case 1: {
-      // Raw Porkchop
-      const dark = hex('#b84f5e');
-      const mid = hex('#e37885');
-      const lit = hex('#ffa8b2');
-      fg.rect(5, 5, 7, 6, mid);
-      fg.line(5, 5, 10, 5, lit);
-      fg.line(5, 10, 11, 10, dark);
-      fg.line(4, 8, 5, 11, bone);
-      fg.set(4, 11, boneShade);
-      fg.set(8, 7, fat);
-      break;
-    }
-    case 2: {
-      // Raw Chicken Drumstick
-      const dark = hex('#ba6c6e');
-      const mid = hex('#e69595');
-      const lit = hex('#ffbfc0');
-      fg.rect(4, 5, 6, 5, mid);
-      fg.line(5, 5, 8, 5, lit);
-      fg.line(4, 9, 9, 9, dark);
-      fg.line(9, 9, 12, 11, bone);
-      fg.set(12, 12, boneShade);
-      break;
-    }
-    case 3: {
-      // Raw Mutton Cut
-      const dark = hex('#7a1c2b');
-      const mid = hex('#ab2c3d');
-      const lit = hex('#d64f5e');
-      fg.rect(4, 6, 7, 5, mid);
-      fg.line(5, 6, 9, 6, lit);
-      fg.line(4, 10, 10, 10, dark);
-      fg.line(10, 5, 11, 7, bone);
-      fg.set(7, 8, fat);
-      break;
-    }
-    case 4: {
-      // Raw Bacon Strips
-      const meat = hex('#c93c46');
-      const dark = hex('#8f232c');
-      fg.rect(3, 5, 9, 2, meat);
-      fg.line(4, 6, 11, 6, fat);
-      fg.rect(4, 8, 9, 2, meat);
-      fg.line(5, 9, 12, 9, fat);
-      fg.set(3, 6, dark);
-      fg.set(4, 9, dark);
-      break;
-    }
-    case 5: {
-      // Raw Fish (salmon-blue)
-      const dark = hex('#3c5c75');
-      const mid = hex('#5c8aa8');
-      const lit = hex('#9ec7db');
-      const belly = hex('#f2b8a2');
-      fg.rect(4, 6, 7, 4, mid);
-      fg.line(5, 6, 9, 6, lit);
-      fg.line(5, 9, 9, 9, belly);
-      fg.line(11, 6, 12, 5, dark);
-      fg.line(11, 9, 12, 10, dark);
-      fg.set(11, 7, mid);
-      fg.set(11, 8, mid);
-      fg.set(5, 7, hex('#1a1e26'));
-      fg.set(7, 5, dark);
-      break;
-    }
-    case 6: {
-      // Raw Egg
-      const dark = hex('#cfc2ab');
-      const mid = hex('#f2eadc');
-      const lit = hex('#ffffff');
-      fg.rect(6, 5, 4, 6, mid);
-      fg.rect(5, 7, 6, 3, mid);
-      fg.set(7, 5, lit);
-      fg.set(6, 6, lit);
-      fg.line(6, 10, 9, 10, dark);
-      break;
-    }
-    case 7: {
-      // Fresh Milk Bottle
-      const glass = hex('#d9eef7');
-      const milk = hex('#ffffff');
-      const band = hex('#4f8fd4');
-      const cork = hex('#9e6840');
-      fg.rect(6, 6, 4, 6, milk);
-      fg.rect(7, 4, 2, 2, glass);
-      fg.line(7, 3, 8, 3, cork);
-      fg.line(6, 9, 9, 9, band);
-      fg.line(9, 7, 9, 11, glass);
-      break;
-    }
-    case 8: {
-      // Raw Potato
-      const dark = hex('#855b33');
-      const mid = hex('#b8844b');
-      const lit = hex('#deb073');
-      fg.rect(4, 6, 8, 5, mid);
-      fg.line(5, 6, 10, 6, lit);
-      fg.line(5, 10, 11, 10, dark);
-      fg.set(6, 8, dark);
-      fg.set(9, 9, dark);
-      break;
-    }
-    case 9: {
-      // Raw Carrot
-      const dark = hex('#bd4719');
-      const mid = hex('#eb6f26');
-      const lit = hex('#ffa34d');
-      const leaf = hex('#4da63f');
-      fg.line(4, 11, 10, 5, mid);
-      fg.line(5, 11, 10, 6, dark);
-      fg.line(7, 7, 9, 5, lit);
-      fg.rect(9, 5, 2, 2, mid);
-      fg.line(10, 4, 12, 3, leaf);
-      fg.set(11, 5, leaf);
-      break;
-    }
-    case 10: {
-      // Raw Corn Cob
-      const cob = hex('#f2c844');
-      const cobHi = hex('#ffeb8a');
-      const husk = hex('#489639');
-      const huskDark = hex('#2a6125');
-      fg.rect(6, 5, 4, 6, cob);
-      fg.line(7, 5, 7, 9, cobHi);
-      fg.line(5, 8, 6, 11, husk);
-      fg.line(10, 8, 9, 11, huskDark);
-      fg.rect(6, 10, 4, 2, husk);
-      break;
-    }
-    case 11: {
-      // Raw Wheat Sheaf
-      const gold = hex('#e6bc40');
-      const goldDark = hex('#a67821');
-      const tie = hex('#9e4c2b');
-      fg.line(5, 4, 7, 11, gold);
-      fg.line(8, 4, 8, 11, gold);
-      fg.line(11, 4, 9, 11, goldDark);
-      fg.line(6, 8, 10, 8, tie);
-      fg.set(5, 5, hex('#fff09e'));
-      fg.set(8, 5, hex('#fff09e'));
-      break;
-    }
-    case 12: {
-      // Raw Sugar Cane Stalk
-      const cane = hex('#63b84b');
-      const caneDark = hex('#34732d');
-      const node = hex('#dcf7aa');
-      fg.line(4, 11, 11, 4, cane);
-      fg.line(5, 11, 11, 5, caneDark);
-      fg.set(6, 9, node);
-      fg.set(8, 7, node);
-      fg.set(10, 5, node);
-      break;
-    }
-    case 13: {
-      // Golden Honeycomb
-      const dark = hex('#b86d16');
-      const mid = hex('#eb9f26');
-      const lit = hex('#ffd854');
-      fg.rect(4, 5, 8, 6, mid);
-      fg.line(5, 5, 10, 5, lit);
-      fg.line(5, 10, 11, 10, dark);
-      fg.set(6, 7, dark);
-      fg.set(9, 7, dark);
-      fg.set(7, 9, dark);
-      fg.set(10, 9, dark);
-      break;
-    }
-    case 14: {
-      // Forest Mushroom
-      const cap = hex('#d93434');
-      const capDark = hex('#961d22');
-      const spot = hex('#fff7ed');
-      fg.rect(4, 5, 8, 4, cap);
-      fg.line(5, 4, 10, 4, cap);
-      fg.line(4, 8, 11, 8, capDark);
-      fg.set(6, 6, spot);
-      fg.set(9, 5, spot);
-      fg.rect(6, 9, 4, 3, bone);
-      fg.line(9, 9, 9, 11, boneShade);
-      break;
-    }
-    default: {
-      // Flour Sack
-      const dark = hex('#9e8767');
-      const mid = hex('#d9c5a3');
-      const lit = hex('#f5ead5');
-      const tie = hex('#855132');
-      fg.rect(5, 6, 6, 6, mid);
-      fg.line(6, 7, 8, 7, lit);
-      fg.line(5, 11, 10, 11, dark);
-      fg.rect(6, 4, 4, 2, lit);
-      fg.line(6, 6, 9, 6, tie);
-      break;
-    }
-  }
-
-  fg.outline(outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawFoodCooked(index: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const outline = hex('#211512');
-  out.ellipse(8, 12.8, 4.8, 1.3, [16, 12, 10, 82], true);
-
-  const bone = hex('#f2eadc');
-  const boneShade = hex('#cfc2ad');
-
-  switch (index) {
-    case 0: {
-      // Grilled Steak
-      const sear = hex('#4d241c');
-      const mid = hex('#7d3c2b');
-      const lit = hex('#ab5c41');
-      fg.rect(4, 6, 8, 5, mid);
-      fg.line(5, 5, 10, 5, lit);
-      fg.line(4, 10, 11, 10, sear);
-      fg.line(6, 6, 8, 9, sear);
-      fg.line(9, 6, 11, 9, sear);
-      break;
-    }
-    case 1: {
-      // Roasted Porkchop
-      const dark = hex('#7a3e23');
-      const mid = hex('#b86839');
-      const lit = hex('#e39559');
-      fg.rect(5, 5, 7, 6, mid);
-      fg.line(6, 5, 10, 5, lit);
-      fg.line(5, 10, 11, 10, dark);
-      fg.line(4, 8, 5, 11, bone);
-      fg.set(4, 11, boneShade);
-      break;
-    }
-    case 2: {
-      // Roast Chicken Drumstick
-      const dark = hex('#8a4319');
-      const mid = hex('#c96e28');
-      const lit = hex('#f09d46');
-      fg.rect(4, 5, 6, 5, mid);
-      fg.line(5, 5, 8, 5, lit);
-      fg.line(4, 9, 9, 9, dark);
-      fg.line(9, 9, 12, 11, bone);
-      fg.set(12, 12, boneShade);
-      break;
-    }
-    case 3: {
-      // Crispy Smoked Bacon
-      const dark = hex('#5c231b');
-      const mid = hex('#963b28');
-      const fat = hex('#ebd094');
-      fg.rect(3, 5, 9, 2, mid);
-      fg.line(4, 6, 11, 6, fat);
-      fg.rect(4, 8, 9, 2, mid);
-      fg.line(5, 9, 12, 9, fat);
-      fg.set(3, 6, dark);
-      fg.set(12, 9, dark);
-      break;
-    }
-    case 4: {
-      // Grilled Fish
-      const dark = hex('#6b4123');
-      const mid = hex('#b8793d');
-      const lit = hex('#ebb367');
-      const lemon = hex('#ffe659');
-      fg.rect(4, 6, 7, 4, mid);
-      fg.line(5, 6, 9, 6, lit);
-      fg.line(4, 9, 10, 9, dark);
-      fg.set(7, 7, dark);
-      fg.set(9, 7, dark);
-      fg.line(11, 6, 12, 5, dark);
-      fg.line(11, 9, 12, 10, dark);
-      fg.set(6, 10, lemon);
-      fg.set(7, 10, lemon);
-      break;
-    }
-    case 5: {
-      // Fried Egg
-      const white = hex('#ffffff');
-      const whiteShade = hex('#dce3ed');
-      const yolk = hex('#ffbf2e');
-      const yolkHi = hex('#fff28c');
-      fg.rect(4, 6, 8, 5, white);
-      fg.rect(5, 5, 6, 7, white);
-      fg.line(5, 11, 10, 11, whiteShade);
-      fg.rect(6, 7, 4, 3, yolk);
-      fg.set(7, 7, yolkHi);
-      break;
-    }
-    case 6: {
-      // Hearty Stew Bowl
-      const bowl = hex('#754a2b');
-      const bowlDark = hex('#4a2d18');
-      const broth = hex('#9e4c21');
-      const chunk = hex('#e8782c');
-      const herb = hex('#5cb043');
-      fg.rect(4, 8, 8, 4, bowl);
-      fg.line(5, 11, 10, 11, bowlDark);
-      fg.rect(4, 6, 8, 2, broth);
-      fg.set(6, 6, chunk);
-      fg.set(9, 7, chunk);
-      fg.set(8, 6, herb);
-      break;
-    }
-    case 7: {
-      // Artisan Bread Loaf
-      const dark = hex('#8f5424');
-      const mid = hex('#cf863c');
-      const lit = hex('#f2b663');
-      fg.rect(3, 6, 10, 5, mid);
-      fg.line(4, 5, 11, 5, lit);
-      fg.line(3, 10, 12, 10, dark);
-      fg.line(6, 6, 5, 8, dark);
-      fg.line(9, 6, 8, 8, dark);
-      break;
-    }
-    case 8: {
-      // Butter Croissant
-      const dark = hex('#9e5c23');
-      const mid = hex('#de943c');
-      const lit = hex('#ffd06e');
-      fg.rect(5, 6, 6, 4, mid);
-      fg.line(6, 5, 9, 5, lit);
-      fg.rect(3, 8, 2, 3, dark);
-      fg.rect(11, 8, 2, 3, dark);
-      fg.set(7, 6, dark);
-      fg.set(9, 7, dark);
-      break;
-    }
-    case 9: {
-      // Golden Cheese Wedge
-      const dark = hex('#c48416');
-      const mid = hex('#f2b92e');
-      const lit = hex('#ffe66b');
-      for (let y = 5; y <= 11; y++) {
-        const w = y - 4;
-        for (let x = 4; x <= 4 + w; x++) {
-          fg.set(x, y, y < 7 ? lit : y > 9 ? dark : mid);
-        }
-      }
-      fg.set(6, 9, dark);
-      fg.set(8, 10, dark);
-      break;
-    }
-    case 10: {
-      // Baked Potato with Butter
-      const skin = hex('#8c572b');
-      const skinDark = hex('#5c361a');
-      const flesh = hex('#f7e8a6');
-      const butter = hex('#ffdb4d');
-      fg.rect(4, 6, 8, 5, skin);
-      fg.line(4, 10, 11, 10, skinDark);
-      fg.rect(5, 6, 6, 2, flesh);
-      fg.rect(7, 5, 2, 2, butter);
-      break;
-    }
-    case 11: {
-      // Berry Fruit Pie
-      const crust = hex('#d99341');
-      const crustDark = hex('#995f21');
-      const filling = hex('#b8233c');
-      fg.rect(4, 8, 8, 4, crustDark);
-      fg.rect(3, 6, 10, 3, crust);
-      fg.rect(5, 6, 6, 2, filling);
-      fg.set(6, 6, crust);
-      fg.set(9, 7, crust);
-      break;
-    }
-    case 12: {
-      // Frosted Sweet Cake
-      const sponge = hex('#d99b52');
-      const icing = hex('#ffffff');
-      const icingShade = hex('#e3d7eb');
-      const berry = hex('#e02d42');
-      fg.rect(4, 7, 8, 5, sponge);
-      fg.rect(4, 6, 8, 2, icing);
-      fg.set(5, 8, icingShade);
-      fg.set(9, 8, icingShade);
-      fg.rect(7, 4, 2, 2, berry);
-      break;
-    }
-    case 13: {
-      // Roasted Corn on Stick
-      const stick = hex('#754b2c');
-      const cob = hex('#f0b62e');
-      const char = hex('#6e3b1c');
-      fg.rect(6, 5, 4, 6, cob);
-      fg.set(7, 6, char);
-      fg.set(8, 9, char);
-      fg.set(6, 8, hex('#ffe97a'));
-      fg.line(8, 11, 8, 13, stick);
-      break;
-    }
-    case 14: {
-      // Honey Biscuit / Cookie
-      const dark = hex('#8f5a29');
-      const mid = hex('#cc8c47');
-      const lit = hex('#f0ba73');
-      const chip = hex('#4a291a');
-      fg.rect(4, 6, 8, 5, mid);
-      fg.rect(5, 5, 6, 7, mid);
-      fg.line(6, 5, 9, 5, lit);
-      fg.line(5, 11, 10, 11, dark);
-      fg.set(6, 7, chip);
-      fg.set(9, 8, chip);
-      fg.set(7, 10, chip);
-      break;
-    }
-    default: {
-      // Hot Broth Mug
-      const mug = hex('#8a5a38');
-      const mugDark = hex('#5c3821');
-      const broth = hex('#eb9c34');
-      const steam = hex('#e8f2fc');
-      fg.rect(5, 6, 6, 6, mug);
-      fg.line(5, 11, 10, 11, mugDark);
-      fg.rect(11, 7, 2, 3, mugDark);
-      fg.line(6, 6, 9, 6, broth);
-      out.blend(7, 4, [steam[0], steam[1], steam[2], 180]);
-      out.blend(8, 3, [steam[0], steam[1], steam[2], 150]);
-      break;
-    }
-  }
-
-  fg.outline(outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-function drawFoodFruits(index: number): HTMLCanvasElement {
-  const out = new PixelGrid(16, 16);
-  const fg = new PixelGrid(16, 16);
-  const outline = hex('#1d1717');
-  out.ellipse(8, 12.8, 4.4, 1.3, [16, 14, 14, 78], true);
-
-  const stem = hex('#6b4428');
-  const leaf = hex('#4ea83e');
-  const leafDark = hex('#2c6b26');
-
-  switch (index) {
-    case 0: {
-      // Red Apple
-      const dark = hex('#8f1822');
-      const mid = hex('#d92935');
-      const hi = hex('#ff9999');
-      fg.rect(5, 6, 6, 6, mid);
-      fg.rect(4, 7, 8, 4, mid);
-      fg.set(6, 7, hi);
-      fg.line(5, 11, 10, 11, dark);
-      fg.line(8, 4, 8, 5, stem);
-      fg.line(9, 4, 11, 4, leaf);
-      break;
-    }
-    case 1: {
-      // Green Apple
-      const dark = hex('#347824');
-      const mid = hex('#63ba38');
-      const hi = hex('#bdf279');
-      fg.rect(5, 6, 6, 6, mid);
-      fg.rect(4, 7, 8, 4, mid);
-      fg.set(6, 7, hi);
-      fg.line(5, 11, 10, 11, dark);
-      fg.line(8, 4, 8, 5, stem);
-      fg.line(9, 4, 11, 4, leafDark);
-      break;
-    }
-    case 2: {
-      // Golden Pear
-      const dark = hex('#8f8c1d');
-      const mid = hex('#c9bf34');
-      const hi = hex('#f7ef7e');
-      fg.rect(6, 5, 4, 4, mid);
-      fg.rect(5, 8, 6, 4, mid);
-      fg.set(7, 6, hi);
-      fg.set(6, 9, hi);
-      fg.line(6, 11, 9, 11, dark);
-      fg.set(8, 4, stem);
-      fg.set(9, 4, leaf);
-      break;
-    }
-    case 3: {
-      // Velvet Peach
-      const dark = hex('#bd4c31');
-      const mid = hex('#f27b4b');
-      const lit = hex('#ffbd78');
-      fg.rect(5, 6, 6, 6, mid);
-      fg.rect(4, 7, 8, 4, mid);
-      fg.rect(5, 6, 3, 2, lit);
-      fg.line(5, 11, 10, 11, dark);
-      fg.set(8, 6, dark);
-      fg.set(8, 4, stem);
-      fg.line(9, 5, 11, 4, leaf);
-      break;
-    }
-    case 4: {
-      // Tangerine Orange
-      const dark = hex('#bd5b11');
-      const mid = hex('#f2851d');
-      const hi = hex('#ffc457');
-      fg.rect(5, 5, 6, 7, mid);
-      fg.rect(4, 6, 8, 5, mid);
-      fg.set(6, 6, hi);
-      fg.line(5, 11, 10, 11, dark);
-      fg.set(8, 4, leaf);
-      fg.set(9, 4, leafDark);
-      break;
-    }
-    case 5: {
-      // Sunny Lemon
-      const dark = hex('#b89a16');
-      const mid = hex('#f2d635');
-      const hi = hex('#fff899');
-      fg.rect(4, 6, 8, 5, mid);
-      fg.set(3, 8, mid);
-      fg.set(12, 8, mid);
-      fg.line(5, 6, 9, 6, hi);
-      fg.line(5, 10, 10, 10, dark);
-      break;
-    }
-    case 6: {
-      // Curved Banana
-      const dark = hex('#b8931a');
-      const mid = hex('#f7d53b');
-      const hi = hex('#fff59e');
-      fg.line(4, 10, 10, 5, mid);
-      fg.line(5, 11, 11, 6, mid);
-      fg.line(6, 11, 11, 7, dark);
-      fg.line(6, 8, 9, 6, hi);
-      fg.set(4, 10, stem);
-      fg.set(11, 4, stem);
-      break;
-    }
-    case 7: {
-      // Twin Cherries
-      const dark = hex('#7d1122');
-      const mid = hex('#cf1f35');
-      const hi = hex('#ff8a98');
-      fg.rect(4, 8, 3, 3, mid);
-      fg.set(4, 9, hi);
-      fg.set(6, 10, dark);
-      fg.rect(9, 9, 3, 3, mid);
-      fg.set(9, 10, hi);
-      fg.set(11, 11, dark);
-      fg.line(5, 7, 8, 4, leaf);
-      fg.line(10, 8, 8, 4, leafDark);
-      break;
-    }
-    case 8: {
-      // Strawberry
-      const dark = hex('#991727');
-      const mid = hex('#e32d3d');
-      const seed = hex('#ffe67a');
-      fg.rect(5, 6, 6, 3, mid);
-      fg.rect(6, 9, 4, 2, mid);
-      fg.rect(7, 11, 2, 1, dark);
-      fg.set(6, 7, seed);
-      fg.set(9, 8, seed);
-      fg.set(7, 9, seed);
-      fg.line(5, 5, 10, 5, leaf);
-      fg.set(8, 4, leafDark);
-      break;
-    }
-    case 9: {
-      // Purple Grapes
-      const dark = hex('#4a1f66');
-      const mid = hex('#79389e');
-      const hi = hex('#b878db');
-      fg.rect(5, 5, 6, 2, mid);
-      fg.rect(6, 7, 4, 2, mid);
-      fg.rect(7, 9, 2, 2, dark);
-      fg.set(6, 5, hi);
-      fg.set(9, 5, hi);
-      fg.set(7, 7, hi);
-      fg.set(8, 4, stem);
-      fg.set(9, 4, leaf);
-      break;
-    }
-    case 10: {
-      // Blueberries
-      const dark = hex('#24336e');
-      const mid = hex('#3d57a8');
-      const hi = hex('#7ea2eb');
-      fg.rect(4, 8, 4, 4, mid);
-      fg.set(5, 9, hi);
-      fg.rect(8, 7, 4, 4, mid);
-      fg.set(9, 8, hi);
-      fg.set(11, 10, dark);
-      fg.line(6, 6, 9, 5, leaf);
-      break;
-    }
-    case 11: {
-      // Watermelon Slice
-      const rind = hex('#347a2d');
-      const pith = hex('#d4f0c0');
-      const flesh = hex('#eb3849');
-      const seed = hex('#1f191a');
-      for (let y = 6; y <= 11; y++) {
-        const half = y - 6;
-        for (let x = 8 - half; x <= 8 + half; x++) {
-          fg.set(x, y, y === 11 ? rind : y === 10 ? pith : flesh);
-        }
-      }
-      fg.set(7, 8, seed);
-      fg.set(9, 9, seed);
-      break;
-    }
-    case 12: {
-      // Pineapple
-      const dark = hex('#a66619');
-      const mid = hex('#e39c29');
-      const lit = hex('#ffd454');
-      fg.rect(5, 7, 6, 5, mid);
-      fg.set(6, 8, lit);
-      fg.set(9, 9, lit);
-      fg.set(7, 10, dark);
-      fg.line(8, 3, 8, 6, leaf);
-      fg.line(6, 5, 8, 6, leafDark);
-      fg.line(10, 5, 8, 6, leaf);
-      break;
-    }
-    case 13: {
-      // Tropical Mango
-      const dark = hex('#bd3c24');
-      const mid = hex('#f27829');
-      const lit = hex('#ffd247');
-      fg.rect(5, 5, 6, 6, mid);
-      fg.rect(4, 7, 7, 4, mid);
-      fg.line(6, 9, 9, 10, lit);
-      fg.line(5, 6, 8, 5, dark);
-      fg.set(8, 4, stem);
-      break;
-    }
-    case 14: {
-      // Coconut Half
-      const shell = hex('#694329');
-      const shellDark = hex('#422716');
-      const meat = hex('#ffffff');
-      const center = hex('#cfdbe6');
-      fg.rect(4, 6, 8, 6, shell);
-      fg.line(5, 11, 10, 11, shellDark);
-      fg.rect(5, 6, 6, 3, meat);
-      fg.rect(6, 7, 4, 1, center);
-      break;
-    }
-    default: {
-      // Cantaloupe Melon
-      const dark = hex('#78874b');
-      const mid = hex('#b0b872');
-      const lit = hex('#dedeb0');
-      fg.rect(5, 5, 6, 7, mid);
-      fg.rect(4, 6, 8, 5, mid);
-      fg.line(6, 6, 6, 10, dark);
-      fg.line(9, 6, 9, 10, dark);
-      fg.set(7, 7, lit);
-      fg.set(8, 4, stem);
-      fg.set(9, 4, leaf);
-      break;
-    }
-  }
-
-  fg.outline(outline);
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  return res;
-}
-
-// =============================================================================
-// TREES GETTING CHOPPED (16-Frame Synced with Human 'chop')
-// =============================================================================
-
-type ChopTreeSpecies = 'oak' | 'pine' | 'autumn' | 'savanna';
-
-function drawChoppedTree(
-  species: ChopTreeSpecies,
-  frame: number
-): HTMLCanvasElement {
-  const out = new PixelGrid(24, 24);
-  const fg = new PixelGrid(24, 24);
-  const upper = new PixelGrid(24, 24);
-
-  const px = 8;
-  const py = 16;
-
-  const barkDark =
-    species === 'pine'
-      ? PAL.pine.barkDark
-      : species === 'autumn'
-      ? PAL.autumn.birchShade
-      : species === 'savanna'
-      ? PAL.savannaTree.barkDark
-      : PAL.oak.barkDark;
-  const barkMid =
-    species === 'pine'
-      ? PAL.pine.bark
-      : species === 'autumn'
-      ? PAL.autumn.birch
-      : species === 'savanna'
-      ? PAL.savannaTree.bark
-      : PAL.oak.bark;
-  const barkHi =
-    species === 'pine'
-      ? PAL.pine.bark
-      : species === 'autumn'
-      ? PAL.autumn.birch
-      : species === 'savanna'
-      ? PAL.savannaTree.barkHi
-      : PAL.oak.barkHi;
-  const outline =
-    species === 'pine'
-      ? PAL.pine.outline
-      : species === 'autumn'
-      ? PAL.autumn.outline
-      : species === 'savanna'
-      ? PAL.savannaTree.outline
-      : PAL.oak.outline;
-  const heartLit = hex('#edd09d');
-  const heartMid = hex('#b8834b');
-
-  // Synced timeline: impacts at 3, 7, 11; fall progression 12..15
-  const isImpact = frame === 3 || frame === 7 || frame === 11;
-  const isRecoil = frame === 4 || frame === 8;
-  const joltX = isImpact ? 1 : isRecoil ? -1 : frame === 10 ? 1 : 0;
-  const fallAngles = [0.42, 0.94, 1.4, 1.54];
-  const angle = frame >= 12 ? fallAngles[frame - 12] : 0;
-
-  // Ground shadow shifts slightly as tree topples right
-  if (frame >= 14) {
-    out.ellipse(14, 20.5, 8.5, 2.0, [14, 20, 12, 90], true);
-  } else if (frame >= 12) {
-    out.ellipse(11, 20.5, 7.0, 2.0, [14, 20, 12, 90], true);
-  } else {
-    out.ellipse(px + joltX, 20.5, 6.0, 2.1, [14, 20, 12, 95], true);
-  }
-
-  // Remaining grounded stump (y = 17..19)
-  const stumpShift = frame < 12 ? joltX : 0;
-  for (let y = 17; y <= 19; y++) {
-    fg.set(px - 1 + stumpShift, y, barkHi);
-    fg.set(px + stumpShift, y, species === 'autumn' && y === 18 ? PAL.autumn.birchSpot : barkMid);
-    fg.set(px + 1 + stumpShift, y, barkDark);
-  }
-  fg.set(px - 2 + stumpShift, 19, barkMid);
-  fg.set(px + 2 + stumpShift, 19, barkDark);
-  if (frame >= 12) {
-    // Fresh pale heartwood cut face exposed on stump top
-    fg.set(px - 1, 17, heartLit);
-    fg.set(px, 17, heartMid);
-    fg.set(px + 1, 17, heartMid);
-  }
-
-  // Paint upright upper tree (y = 3..16) into `upper` around pivot (px, py)
-  const rng = mulberry32(
-    species === 'oak' ? 2025 : species === 'autumn' ? 7711 : 4103
-  );
-
-  if (species === 'pine') {
-    for (let y = 13; y <= 16; y++) {
-      upper.set(px - 1, y, barkMid);
-      upper.set(px, y, barkMid);
-      upper.set(px + 1, y, barkDark);
-    }
-    const tiers = [
-      { topY: 10, h: 5, maxW: 5 },
-      { topY: 6, h: 5, maxW: 4 },
-      { topY: 3, h: 4, maxW: 3 },
-    ];
-    for (const tr of tiers) {
-      for (let dy = 0; dy <= tr.h; dy++) {
-        const w = Math.max(0, Math.round((dy / tr.h) * tr.maxW));
-        for (let dx = -w; dx <= w; dx++) {
-          let col = PAL.pine.mid;
-          if (dx < -w * 0.3 && dy < tr.h * 0.7) col = PAL.pine.hi;
-          else if (dx < 0) col = PAL.pine.lit;
-          else if (dx > w * 0.35 || dy === tr.h) col = PAL.pine.dark;
-          upper.set(px + dx, tr.topY + dy, col);
-        }
-      }
-    }
-  } else if (species === 'savanna') {
-    const sp = PAL.savannaTree;
-    for (let y = 11; y <= 16; y++) {
-      upper.set(px - 1, y, barkHi);
-      upper.set(px, y, barkMid);
-      upper.set(px + 1, y, barkDark);
-    }
-    upper.line(px, 11, px - 4, 9, barkMid);
-    upper.line(px + 1, 11, px + 4, 9, barkDark);
-    upper.blob(px, 8.5, 6.2, 2.0, sp, rng);
-    upper.blob(px - 3.5, 8.3, 3.0, 1.5, sp, rng);
-    upper.blob(px + 3.5, 8.3, 3.0, 1.5, sp, rng);
-    upper.blob(px, 6.8, 4.4, 1.5, sp, rng);
-  } else {
-    const leafPal = species === 'autumn' ? PAL.autumn : PAL.oak;
-    for (let y = 11; y <= 16; y++) {
-      upper.set(px - 1, y, barkHi);
-      upper.set(
-        px,
-        y,
-        species === 'autumn' && y % 3 === 0 ? PAL.autumn.birchSpot : barkMid
-      );
-      upper.set(px + 1, y, barkDark);
-    }
-    upper.blob(px, 10, 5.2, 3.6, leafPal, rng);
-    upper.blob(px - 2.5, 8.8, 3.4, 2.8, leafPal, rng);
-    upper.blob(px + 2.5, 9.2, 3.2, 2.6, leafPal, rng);
-    upper.blob(px, 7.2, 3.8, 3.0, leafPal, rng);
-  }
-
-  // Carve axe chop notch on left side of trunk at pivot height (y = 15..16)
-  if (frame >= 3 && frame < 7) {
-    upper.set(px - 1, 16, [0, 0, 0, 0]);
-    upper.set(px, 16, heartLit);
-  } else if (frame >= 7 && frame < 11) {
-    upper.set(px - 1, 15, [0, 0, 0, 0]);
-    upper.set(px - 1, 16, [0, 0, 0, 0]);
-    upper.set(px, 15, heartLit);
-    upper.set(px, 16, heartMid);
-  } else if (frame === 11) {
-    upper.set(px - 1, 15, [0, 0, 0, 0]);
-    upper.set(px - 1, 16, [0, 0, 0, 0]);
-    upper.set(px, 16, heartLit);
-    upper.set(px + 1, 16, heartLit);
-  } else if (frame >= 12) {
-    // Exposed pale wood butt on bottom of felled trunk
-    upper.set(px - 1, 16, heartLit);
-    upper.set(px, 16, heartLit);
-    upper.set(px + 1, 16, heartMid);
-  }
-
-  // Composite upper tree into fg (shifted by joltX if upright, or rotated CW if falling)
-  if (angle === 0) {
-    for (let y = 0; y < 24; y++) {
-      for (let x = 0; x < 24; x++) {
-        const idx = (y * 24 + x) * 4;
-        if (upper.data[idx + 3] > 0) {
-          fg.set(x + joltX, y, [
-            upper.data[idx],
-            upper.data[idx + 1],
-            upper.data[idx + 2],
-            upper.data[idx + 3],
-          ]);
-        }
-      }
-    }
-  } else {
-    const cosA = Math.cos(angle);
-    const sinA = Math.sin(angle);
-    for (let fy = 0; fy < 24; fy++) {
-      for (let fx = 0; fx < 24; fx++) {
-        const rx = fx - px;
-        const ry = fy - py;
-        const sx = Math.round(px + rx * cosA + ry * sinA);
-        const sy = Math.round(py - rx * sinA + ry * cosA);
-        if (sx >= 0 && sx < 24 && sy >= 0 && sy <= py) {
-          const idx = (sy * 24 + sx) * 4;
-          if (upper.data[idx + 3] > 0) {
-            fg.set(fx, fy, [
-              upper.data[idx],
-              upper.data[idx + 1],
-              upper.data[idx + 2],
-              upper.data[idx + 3],
-            ]);
-          }
-        }
-      }
-    }
-  }
-
-  fg.outline(outline);
-
-  // Un-outlined wood chips, shaken leaves & landing dust motes
-  const fx = new PixelGrid(24, 24);
-  const leafCol =
-    species === 'pine'
-      ? PAL.pine.hi
-      : species === 'autumn'
-      ? PAL.autumn.hi
-      : species === 'savanna'
-      ? PAL.savannaTree.hi
-      : PAL.oak.hi;
-
-  if (frame === 3 || frame === 4 || frame === 7 || frame === 8 || frame === 11 || frame === 12) {
-    const step = frame === 4 || frame === 8 || frame === 12 ? 1 : 0;
-    fx.set(px - 3 - step, 14 - step, heartLit);
-    fx.set(px - 2 - step, 17 + step, heartMid);
-    fx.set(px + 3 + step, 14 - step, heartLit);
-    if (frame === 11 || frame === 12) {
-      fx.set(px + 1, 13 - step * 2, heartLit);
-      fx.set(px - 4, 15 + step, heartMid);
-    }
-  }
-
-  if (frame >= 3 && frame <= 5) {
-    const drop = frame - 3;
-    fx.set(px + 4, 11 + drop * 2, leafCol);
-    fx.set(px - 4, 12 + drop * 2, leafCol);
-  } else if (frame >= 7 && frame <= 9) {
-    const drop = frame - 7;
-    fx.set(px + 5, 10 + drop * 2, leafCol);
-    fx.set(px - 3, 11 + drop * 2, leafCol);
-  } else if (frame === 12 || frame === 13) {
-    const drop = frame - 12;
-    fx.set(px + 8, 9 + drop * 2, leafCol);
-    fx.set(px + 11, 12 + drop * 2, leafCol);
-  }
-
-  if (frame === 14 || frame === 15) {
-    const dustAlpha = frame === 14 ? 190 : 120;
-    out.blend(13, 20, [235, 224, 198, dustAlpha]);
-    out.blend(18, 20, [235, 224, 198, dustAlpha]);
-    if (frame === 14) {
-      out.blend(16, 19, [235, 224, 198, 165]);
-      out.blend(20, 19, [212, 198, 170, 150]);
-    }
-  }
-
-  const res = out.toCanvas();
-  res.getContext('2d')!.drawImage(fg.toCanvas(), 0, 0);
-  res.getContext('2d')!.drawImage(fx.toCanvas(), 0, 0);
-  return res;
-}
-
 export const WORLD_SECTIONS: SpriteSectionDef[] = [
   {
     id: 'sec-terrain',
     short: 'Terrain',
-    title: 'Environment — Ground, Rounded Edges, Water & Terraces',
+    title: 'Environment — Ground, Rounded Edges, Water, Terraces & Stairs',
     description:
-      '3-tier elevation palettes (Low, Normal, High) for every biome ground, rounded-edge mask, and connected terrace kit, paired with static water tiers and animated subtle ripples.',
+      '3-tier elevation palettes (Low, Normal, High) for every biome ground, rounded-edge mask, connected terrace kit, 60° top-down wood stairs, tilled soil, settlement paths, and animated water.',
     items: [
       // Plains (Ground, Rounded Edges, Terrace Kit — Low / Normal / High)
       {
@@ -21192,6 +24078,89 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         frameLabels: TERRACE_FRAME_LABELS,
       },
 
+      // Beach (Ground, Rounded Edges, Terrace Kit — Low / Normal / High)
+      {
+        name: 'terrain_biome_beach_low',
+        label: 'Beach — Ground · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('beach', i, 'low'),
+      },
+      {
+        name: 'terrain_biome_beach',
+        label: 'Beach — Ground · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('beach', i, 'normal'),
+      },
+      {
+        name: 'terrain_biome_beach_high',
+        label: 'Beach — Ground · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('beach', i, 'high'),
+      },
+      {
+        name: 'terrain_edges_beach_low_4x4',
+        label: 'Beach — Rounded Edges · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('beach', i, { elevation: 'low' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_beach_4x4',
+        label: 'Beach — Rounded Edges · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('beach', i, { elevation: 'normal' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_beach_high_4x4',
+        label: 'Beach — Rounded Edges · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('beach', i, { elevation: 'high' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_terrace_beach_low_4x4',
+        label: 'Beach — Terrace Kit · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('beach', i, { elevation: 'low' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_beach_4x4',
+        label: 'Beach — Terrace Kit · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('beach', i, { elevation: 'normal' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_beach_high_4x4',
+        label: 'Beach — Terrace Kit · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('beach', i, { elevation: 'high' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+
       // Snow & Tundra (Ground, Rounded Edges, Terrace Kit — Low / Normal / High)
       {
         name: 'terrain_biome_snow_low',
@@ -21275,6 +24244,153 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         frameLabels: TERRACE_FRAME_LABELS,
       },
 
+      // Mountain Rock (High-Elevation Stepped Slate Ground, Rounded Cliff Edges, Terrace Kit — Low / Normal / High)
+      {
+        name: 'terrain_biome_mountain_low',
+        label: 'Mountain Rock — Ground · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('mountain', i, 'low'),
+      },
+      {
+        name: 'terrain_biome_mountain',
+        label: 'Mountain Rock — Ground · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('mountain', i, 'normal'),
+      },
+      {
+        name: 'terrain_biome_mountain_high',
+        label: 'Mountain Rock — Ground · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawBiomeGroundVariant('mountain', i, 'high'),
+      },
+      {
+        name: 'terrain_edges_mountain_low_4x4',
+        label: 'Mountain Rock — Rounded Cliff Edges · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain', i, { elevation: 'low' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_mountain_4x4',
+        label: 'Mountain Rock — Rounded Cliff Edges · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain', i, { elevation: 'normal' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_edges_mountain_high_4x4',
+        label: 'Mountain Rock — Rounded Cliff Edges · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedGroundEdgeTile('mountain', i, { elevation: 'high' }),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_terrace_mountain_low_4x4',
+        label: 'Mountain Rock — Terrace Cliff Kit · Low Elevation (Lighter)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'low' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_mountain_4x4',
+        label: 'Mountain Rock — Terrace Cliff Kit · Normal Elevation',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'normal' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+      {
+        name: 'terrain_terrace_mountain_high_4x4',
+        label: 'Mountain Rock — Terrace Cliff Kit · High Elevation (Darker)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTerraceKitTile('mountain', i, { elevation: 'high' }),
+        frameLabels: TERRACE_FRAME_LABELS,
+      },
+
+      // Tilled Ground Soil for Crops (Seamless Full Tiles + Rounded-Edge Plot Kit)
+      {
+        name: 'terrain_tilled_soil',
+        label: 'Tilled Soil — Crop Furrows (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawTilledSoilTile(i),
+      },
+      {
+        name: 'terrain_edges_tilled_4x4',
+        label: 'Tilled Soil — Rounded Plot Edges (4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawRoundedTilledEdgeTile(i),
+        frameLabels: ROUNDED_EDGE_FRAME_LABELS,
+        frameRowLabels: ROUNDED_EDGE_ROW_SUMMARY,
+      },
+
+      // Settlement Paths (Plains, Savanna, Tundra — 16×16 4×4 Autotile Kits)
+      {
+        name: 'terrain_path_plains_4x4',
+        label: 'Plains — Settlement Path (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawSettlementPathTile('plains', i),
+        frameLabels: PATH_FRAME_LABELS,
+        frameRowLabels: PATH_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_path_savanna_4x4',
+        label: 'Savanna — Settlement Path (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawSettlementPathTile('savanna', i),
+        frameLabels: PATH_FRAME_LABELS,
+        frameRowLabels: PATH_ROW_SUMMARY,
+      },
+      {
+        name: 'terrain_path_tundra_4x4',
+        label: 'Tundra — Settlement Path (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawSettlementPathTile('tundra', i),
+        frameLabels: PATH_FRAME_LABELS,
+        frameRowLabels: PATH_ROW_SUMMARY,
+      },
+
+      // Top-Down Wood Stairs & Boardwalks (16×16 · 4×4 Kit connecting ground to terraces)
+      {
+        name: 'terrain_wood_stairs_4x4',
+        label: 'Terrace Access — Top-Down Wood Stairs (16×16 · 4×4)',
+        cellW: 16,
+        cellH: 16,
+        animated: false,
+        fn: (i) => drawWoodStairsTile(i),
+        frameLabels: WOOD_STAIRS_FRAME_LABELS,
+        frameRowLabels: WOOD_STAIRS_ROW_SUMMARY,
+      },
+
       // 3-Tier Static Water + 3-Tier Animated Subtle Ripples (Shallow / Deep / Very Deep)
       {
         name: 'terrain_water_shallow_4x4',
@@ -21331,7 +24447,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
     short: 'Vegetation',
     title: 'Vegetation — Trees, Bushes, Grass & Groundcover',
     description:
-      'Swaying trees, bushes, leaf piles, and low-contrast ground vegetation (meadow grass, bunchgrass, woodland ferns, wildflowers, desert stems, and tundra tussocks) exported with explicit hex fills.',
+      'Swaying trees, bushes, and low-contrast 60° top-down grass, tall grass, and groundcover (meadow tufts, bunchgrass, woodland ferns, wildflowers, desert stems, and tundra tussocks) exported with explicit hex fills.',
     items: [
       {
         name: 'veg_trees_oak_4x4',
@@ -21342,6 +24458,22 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawOakTree(i),
       },
       {
+        name: 'veg_trees_oak_chop_hit_4x4',
+        label: 'Oak Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawOakChopHit(i),
+      },
+      {
+        name: 'veg_trees_oak_fall_4x4',
+        label: 'Oak Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawOakFall(i),
+      },
+      {
         name: 'veg_trees_oak_ancient_4x4',
         label: 'Ancient Gnarled Oak (4×4)',
         cellW: 24,
@@ -21350,12 +24482,20 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawOakAncient(i),
       },
       {
-        name: 'veg_trees_oak_sapling_4x4',
-        label: 'Young Sapling Oak (4×4)',
+        name: 'veg_trees_oak_ancient_chop_hit_4x4',
+        label: 'Ancient Gnarled Oak — Chop Hit (Synced 4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: (i) => drawOakSapling(i),
+        fn: (i) => drawOakAncientChopHit(i),
+      },
+      {
+        name: 'veg_trees_oak_ancient_fall_4x4',
+        label: 'Ancient Gnarled Oak — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawOakAncientFall(i),
       },
       {
         name: 'veg_trees_oak_apple_4x4',
@@ -21366,12 +24506,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawOakApple(i),
       },
       {
+        name: 'veg_trees_oak_apple_chop_hit_4x4',
+        label: 'Apple Oak — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawOakAppleChopHit(i),
+      },
+      {
+        name: 'veg_trees_oak_apple_fall_4x4',
+        label: 'Apple Oak — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawOakAppleFall(i),
+      },
+      {
         name: 'veg_trees_pine_4x4',
         label: 'Pine Tree Sway (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
         fn: (i) => drawPineTree(i),
+      },
+      {
+        name: 'veg_trees_pine_chop_hit_4x4',
+        label: 'Pine Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawPineChopHit(i),
+      },
+      {
+        name: 'veg_trees_pine_fall_4x4',
+        label: 'Pine Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawPineFall(i),
       },
       {
         name: 'veg_trees_pine_snow_4x4',
@@ -21382,6 +24554,22 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawPineSnow(i),
       },
       {
+        name: 'veg_trees_pine_snow_chop_hit_4x4',
+        label: 'Snowy Alpine Pine — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawPineSnowChopHit(i),
+      },
+      {
+        name: 'veg_trees_pine_snow_fall_4x4',
+        label: 'Snowy Alpine Pine — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawPineSnowFall(i),
+      },
+      {
         name: 'veg_trees_pine_tall_4x4',
         label: 'Tall Slender Spruce (4×4)',
         cellW: 24,
@@ -21390,12 +24578,20 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawPineTall(i),
       },
       {
-        name: 'veg_trees_pine_sapling_4x4',
-        label: 'Young Pine Sapling (4×4)',
+        name: 'veg_trees_pine_tall_chop_hit_4x4',
+        label: 'Tall Slender Spruce — Chop Hit (Synced 4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: (i) => drawPineSapling(i),
+        fn: (i) => drawPineTallChopHit(i),
+      },
+      {
+        name: 'veg_trees_pine_tall_fall_4x4',
+        label: 'Tall Slender Spruce — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawPineTallFall(i),
       },
       {
         name: 'veg_trees_autumn_4x4',
@@ -21406,12 +24602,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawAutumnTree(i),
       },
       {
+        name: 'veg_trees_autumn_chop_hit_4x4',
+        label: 'Autumn Birch — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawAutumnChopHit(i),
+      },
+      {
+        name: 'veg_trees_autumn_fall_4x4',
+        label: 'Autumn Birch — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawAutumnFall(i),
+      },
+      {
         name: 'veg_trees_autumn_golden_4x4',
         label: 'Golden Aspen Birch (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
         fn: (i) => drawAutumnGolden(i),
+      },
+      {
+        name: 'veg_trees_autumn_golden_chop_hit_4x4',
+        label: 'Golden Aspen Birch — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawAutumnGoldenChopHit(i),
+      },
+      {
+        name: 'veg_trees_autumn_golden_fall_4x4',
+        label: 'Golden Aspen Birch — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawAutumnGoldenFall(i),
       },
       {
         name: 'veg_trees_autumn_crimson_4x4',
@@ -21422,12 +24650,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawAutumnCrimson(i),
       },
       {
+        name: 'veg_trees_autumn_crimson_chop_hit_4x4',
+        label: 'Crimson Maple Birch — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawAutumnCrimsonChopHit(i),
+      },
+      {
+        name: 'veg_trees_autumn_crimson_fall_4x4',
+        label: 'Crimson Maple Birch — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawAutumnCrimsonFall(i),
+      },
+      {
         name: 'veg_trees_autumn_twin_4x4',
         label: 'Twin-Trunk Birch Grove (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
         fn: (i) => drawAutumnTwin(i),
+      },
+      {
+        name: 'veg_trees_autumn_twin_chop_hit_4x4',
+        label: 'Twin-Trunk Birch Grove — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawAutumnTwinChopHit(i),
+      },
+      {
+        name: 'veg_trees_autumn_twin_fall_4x4',
+        label: 'Twin-Trunk Birch Grove — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawAutumnTwinFall(i),
       },
       {
         name: 'veg_trees_palm_4x4',
@@ -21438,12 +24698,44 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawPalmTree(i),
       },
       {
+        name: 'veg_trees_palm_chop_hit_4x4',
+        label: 'Palm Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawPalmChopHit(i),
+      },
+      {
+        name: 'veg_trees_palm_fall_4x4',
+        label: 'Palm Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawPalmFall(i),
+      },
+      {
         name: 'veg_trees_savanna_acacia_4x4',
         label: 'Savanna Umbrella Acacia (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
         fn: (i) => drawSavannaAcacia(i),
+      },
+      {
+        name: 'veg_trees_savanna_acacia_chop_hit_4x4',
+        label: 'Savanna Umbrella Acacia — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawSavannaAcaciaChopHit(i),
+      },
+      {
+        name: 'veg_trees_savanna_acacia_fall_4x4',
+        label: 'Savanna Umbrella Acacia — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawSavannaAcaciaFall(i),
       },
       {
         name: 'veg_trees_savanna_baobab_4x4',
@@ -21454,6 +24746,22 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawSavannaBaobab(i),
       },
       {
+        name: 'veg_trees_savanna_baobab_chop_hit_4x4',
+        label: 'Savanna Baobab Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawSavannaBaobabChopHit(i),
+      },
+      {
+        name: 'veg_trees_savanna_baobab_fall_4x4',
+        label: 'Savanna Baobab Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawSavannaBaobabFall(i),
+      },
+      {
         name: 'veg_trees_savanna_thorn_4x4',
         label: 'Savanna Fever Thorn Tree (4×4)',
         cellW: 24,
@@ -21462,36 +24770,92 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawSavannaThorn(i),
       },
       {
-        name: 'veg_tree_chop_oak_4x4',
-        label: 'Oak Tree — Getting Chopped (Synced 4×4)',
+        name: 'veg_trees_savanna_thorn_chop_hit_4x4',
+        label: 'Savanna Fever Thorn Tree — Chop Hit (Synced 4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: (i) => drawChoppedTree('oak', i),
+        fn: (i) => drawSavannaThornChopHit(i),
       },
       {
-        name: 'veg_tree_chop_pine_4x4',
-        label: 'Pine Tree — Getting Chopped (Synced 4×4)',
-        cellW: 24,
-        cellH: 24,
+        name: 'veg_trees_savanna_thorn_fall_4x4',
+        label: 'Savanna Fever Thorn Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
         animated: true,
-        fn: (i) => drawChoppedTree('pine', i),
+        fn: (i) => drawSavannaThornFall(i),
       },
       {
-        name: 'veg_tree_chop_autumn_4x4',
-        label: 'Autumn Birch — Getting Chopped (Synced 4×4)',
+        name: 'veg_trees_desert_date_palm_4x4',
+        label: 'Desert Date Palm (4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: (i) => drawChoppedTree('autumn', i),
+        fn: (i) => drawDesertDatePalm(i),
       },
       {
-        name: 'veg_tree_chop_savanna_4x4',
-        label: 'Savanna Acacia — Getting Chopped (Synced 4×4)',
+        name: 'veg_trees_desert_date_palm_chop_hit_4x4',
+        label: 'Desert Date Palm — Chop Hit (Synced 4×4)',
         cellW: 24,
         cellH: 24,
         animated: true,
-        fn: (i) => drawChoppedTree('savanna', i),
+        fn: (i) => drawDesertDatePalmChopHit(i),
+      },
+      {
+        name: 'veg_trees_desert_date_palm_fall_4x4',
+        label: 'Desert Date Palm — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawDesertDatePalmFall(i),
+      },
+      {
+        name: 'veg_trees_desert_joshua_4x4',
+        label: 'Desert Joshua Tree (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawDesertJoshua(i),
+      },
+      {
+        name: 'veg_trees_desert_joshua_chop_hit_4x4',
+        label: 'Desert Joshua Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawDesertJoshuaChopHit(i),
+      },
+      {
+        name: 'veg_trees_desert_joshua_fall_4x4',
+        label: 'Desert Joshua Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawDesertJoshuaFall(i),
+      },
+      {
+        name: 'veg_trees_desert_mesquite_4x4',
+        label: 'Desert Sage Mesquite Tree (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawDesertMesquite(i),
+      },
+      {
+        name: 'veg_trees_desert_mesquite_chop_hit_4x4',
+        label: 'Desert Sage Mesquite Tree — Chop Hit (Synced 4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawDesertMesquiteChopHit(i),
+      },
+      {
+        name: 'veg_trees_desert_mesquite_fall_4x4',
+        label: 'Desert Sage Mesquite Tree — Final Hit & Fall (Synced 4×4)',
+        cellW: 32,
+        cellH: 32,
+        animated: true,
+        fn: (i) => drawDesertMesquiteFall(i),
       },
       {
         name: 'veg_desert_cactus_saguaro_4x4',
@@ -21582,44 +24946,52 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         fn: (i) => drawBiomeBush('autumn', i),
       },
       {
-        name: 'veg_leaf_pile_plains_4x4',
-        label: 'Plains — Meadow Leaf Pile (4×4)',
+        name: 'veg_grass_plains_sway_4x4',
+        label: 'Plains — Grass Sway (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: (i) => drawBiomeLeafPile('plains', i),
+        fn: (i) => drawBiomeGrassSway('plains', i),
       },
       {
-        name: 'veg_leaf_pile_savanna_4x4',
-        label: 'Savanna — Acacia Leaf Pile (4×4)',
+        name: 'veg_grass_savanna_sway_4x4',
+        label: 'Savanna — Golden Grass Sway (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: (i) => drawBiomeLeafPile('savanna', i),
+        fn: (i) => drawBiomeGrassSway('savanna', i),
       },
       {
-        name: 'veg_leaf_pile_desert_4x4',
-        label: 'Desert — Scrub & Sand Pile (4×4)',
+        name: 'veg_grass_tundra_sway_4x4',
+        label: 'Tundra — Frosted Grass Sway (4×4)',
         cellW: 16,
         cellH: 16,
         animated: true,
-        fn: (i) => drawBiomeLeafPile('desert', i),
+        fn: (i) => drawBiomeGrassSway('tundra', i),
       },
       {
-        name: 'veg_leaf_pile_snow_4x4',
-        label: 'Snow — Frosted Needle Pile (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'veg_grass_plains_tall_4x4',
+        label: 'Plains — Tall Grass Sway (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: (i) => drawBiomeLeafPile('snow', i),
+        fn: (i) => drawBiomeTallGrassSway('plains', i),
       },
       {
-        name: 'veg_leaf_pile_autumn_4x4',
-        label: 'Autumn — Maple Leaf Pile (4×4)',
-        cellW: 16,
-        cellH: 16,
+        name: 'veg_grass_savanna_tall_4x4',
+        label: 'Savanna — Tall Grass Sway (4×4)',
+        cellW: 24,
+        cellH: 24,
         animated: true,
-        fn: (i) => drawBiomeLeafPile('autumn', i),
+        fn: (i) => drawBiomeTallGrassSway('savanna', i),
+      },
+      {
+        name: 'veg_grass_tundra_tall_4x4',
+        label: 'Tundra — Tall Grass Sway (4×4)',
+        cellW: 24,
+        cellH: 24,
+        animated: true,
+        fn: (i) => drawBiomeTallGrassSway('tundra', i),
       },
       {
         name: 'veg_grass_plains_meadow_4x4',
@@ -21672,332 +25044,11 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
     ],
   },
   {
-    id: 'sec-ambiance',
-    short: 'Ambiance',
-    title: 'Ambiance — Biome Weather, Wind, Tumbleweeds & Snowfall',
-    items: [
-      {
-        name: 'amb_wind_breeze_4x4',
-        label: 'Wind — Gentle Breeze (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawWindAnim(false, i),
-      },
-      {
-        name: 'amb_wind_gust_4x4',
-        label: 'Wind — Strong Gust (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawWindAnim(true, i),
-      },
-      {
-        name: 'amb_leaves_flying_green_4x4',
-        label: 'Plains — Flying Green Leaves (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawFlyingLeaves(false, i),
-      },
-      {
-        name: 'amb_leaves_flying_autumn_4x4',
-        label: 'Autumn — Flying Maple Leaves (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawFlyingLeaves(true, i),
-      },
-      {
-        name: 'amb_plains_fireflies_4x4',
-        label: 'Plains — Fireflies & Pollen Glow (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawPlainsFireflies(i),
-      },
-      {
-        name: 'amb_savanna_dust_4x4',
-        label: 'Savanna — Warm Dust & Chaff Drift (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawSavannaDust(i),
-      },
-      {
-        name: 'amb_desert_tumbleweed_4x4',
-        label: 'Desert — Rolling Tumbleweed (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawDesertTumbleweed(i),
-      },
-      {
-        name: 'amb_desert_sandstorm_4x4',
-        label: 'Desert — Swirling Sand Gusts (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawDesertSandstorm(i),
-      },
-      {
-        name: 'amb_snow_falling_4x4',
-        label: 'Snow — Gentle Snowfall (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawSnowFalling(i),
-      },
-      {
-        name: 'amb_snow_blizzard_4x4',
-        label: 'Snow — Blizzard Gusts (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawSnowBlizzard(i),
-      },
-    ],
-  },
-  {
-    id: 'sec-weather',
-    short: 'Weather',
-    title: 'Weather — Clouds, Biome Rain Overlays & Droughts',
-    description:
-      'Animated sky clouds, biome-specific storm nimbus rain overlays, and scorching drought hazard effects.',
-    items: [
-      {
-        name: 'weather_cloud_cumulus_4x4',
-        label: 'Cloud — Cumulus Drift (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawWeatherCloud('cumulus', i),
-      },
-      {
-        name: 'weather_cloud_nimbus_4x4',
-        label: 'Cloud — Storm Nimbus (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawWeatherCloud('nimbus', i),
-      },
-      {
-        name: 'weather_rain_plains_4x4',
-        label: 'Plains — Nimbus Rain Overlay (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeRainOverlay('plains', i),
-      },
-      {
-        name: 'weather_rain_savanna_4x4',
-        label: 'Savanna — Monsoon Storm Overlay (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeRainOverlay('savanna', i),
-      },
-      {
-        name: 'weather_rain_desert_4x4',
-        label: 'Desert — Flash Rain & Heat Mist (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeRainOverlay('desert', i),
-      },
-      {
-        name: 'weather_rain_snow_4x4',
-        label: 'Snow — Freezing Sleet & Ice Rain (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeRainOverlay('snow', i),
-      },
-      {
-        name: 'weather_drought_heat_4x4',
-        label: 'Drought — Scorching Heat Haze (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawDroughtOverlay('heat', i),
-      },
-      {
-        name: 'weather_drought_cracks_4x4',
-        label: 'Drought — Parched Earth & Steam (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawDroughtOverlay('cracks', i),
-      },
-    ],
-  },
-  {
-    id: 'sec-buildings',
-    short: 'Buildings',
-    title: 'Buildings — Biome Houses, Tents, Campfires & Construction',
-    description:
-      'Three distinct house tiers (Cottage, Homestead, Manor) with biome-specific architecture, camp tents, roaring campfires, and 16-frame construction sequences.',
-    items: [
-      {
-        name: 'bld_house_cottage_plains_4x4',
-        label: 'Cottage — Plains Timber (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('cottage', 'plains', i),
-      },
-      {
-        name: 'bld_house_cottage_savanna_4x4',
-        label: 'Cottage — Savanna Thatch (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('cottage', 'savanna', i),
-      },
-      {
-        name: 'bld_house_cottage_desert_4x4',
-        label: 'Cottage — Desert Adobe (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('cottage', 'desert', i),
-      },
-      {
-        name: 'bld_house_cottage_snow_4x4',
-        label: 'Cottage — Snow Hearth (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('cottage', 'snow', i),
-      },
-      {
-        name: 'bld_house_homestead_plains_4x4',
-        label: 'Homestead — Plains Lodge (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('homestead', 'plains', i),
-      },
-      {
-        name: 'bld_house_homestead_savanna_4x4',
-        label: 'Homestead — Savanna Veranda (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('homestead', 'savanna', i),
-      },
-      {
-        name: 'bld_house_homestead_desert_4x4',
-        label: 'Homestead — Desert Courtyard (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('homestead', 'desert', i),
-      },
-      {
-        name: 'bld_house_homestead_snow_4x4',
-        label: 'Homestead — Nordic Timber (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('homestead', 'snow', i),
-      },
-      {
-        name: 'bld_house_manor_plains_4x4',
-        label: 'Manor — Plains Guildhall (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('manor', 'plains', i),
-      },
-      {
-        name: 'bld_house_manor_savanna_4x4',
-        label: 'Manor — Savanna Great Lodge (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('manor', 'savanna', i),
-      },
-      {
-        name: 'bld_house_manor_desert_4x4',
-        label: 'Manor — Desert Citadel Hall (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('manor', 'desert', i),
-      },
-      {
-        name: 'bld_house_manor_snow_4x4',
-        label: 'Manor — Snow Longhall (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawBiomeHouse('manor', 'snow', i),
-      },
-      {
-        name: 'bld_construct_cottage_4x4',
-        label: 'Cottage — Constructing (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawHouseConstructing('cottage', i),
-      },
-      {
-        name: 'bld_construct_homestead_4x4',
-        label: 'Homestead — Constructing (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawHouseConstructing('homestead', i),
-      },
-      {
-        name: 'bld_construct_manor_4x4',
-        label: 'Manor — Constructing (4×4)',
-        cellW: 32,
-        cellH: 32,
-        animated: true,
-        fn: (i) => drawHouseConstructing('manor', i),
-      },
-      {
-        name: 'bld_tent_traveler_4x4',
-        label: 'Tent — Traveler Ridge (4×4)',
-        cellW: 24,
-        cellH: 24,
-        animated: true,
-        fn: (i) => drawTent('traveler', i),
-      },
-      {
-        name: 'bld_tent_nomad_4x4',
-        label: 'Tent — Nomad Pavilion (4×4)',
-        cellW: 24,
-        cellH: 24,
-        animated: true,
-        fn: (i) => drawTent('nomad', i),
-      },
-      {
-        name: 'bld_campfire_stone_4x4',
-        label: 'Campfire — Stone Ring (4×4)',
-        cellW: 24,
-        cellH: 24,
-        animated: true,
-        fn: (i) => drawCampfire('stone', i),
-      },
-      {
-        name: 'bld_campfire_cooking_4x4',
-        label: 'Campfire — Tripod Cauldron (4×4)',
-        cellW: 24,
-        cellH: 24,
-        animated: true,
-        fn: (i) => drawCampfire('cooking', i),
-      },
-    ],
-  },
-  {
     id: 'sec-crops',
     short: 'Crops',
     title: 'Crops — Farm Plots, Harvestables & Sugar Cane',
     description:
-      'Animated 4×4 swaying farm crops (Wheat, Corn, Carrots, Pumpkins, Tomatoes) plus lush and plumed Sugar Cane stalks.',
+      'Animated 4×4 swaying transparent farm crops (Wheat, Corn, Carrots, Pumpkins, Tomatoes) plus lush and plumed Sugar Cane in 60° top-down front-facing perspective for layering over tilled ground tiles.',
     items: [
       {
         name: 'crop_wheat_4x4',
@@ -22112,14 +25163,86 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: false,
         fn: (i) => drawResStoneQuarry(i),
       },
+      {
+        name: 'stockpile_base',
+        label: 'Stockpile — Base Rack (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawStockpileBase(),
+      },
+      {
+        name: 'stockpile_food_overlay',
+        label: 'Stockpile — Food Overlay (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawStockpileFoodOverlay(),
+      },
+      {
+        name: 'stockpile_wood_overlay',
+        label: 'Stockpile — Wood Overlay (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawStockpileWoodOverlay(),
+      },
+      {
+        name: 'item_raw_game',
+        label: 'Item — Raw Game (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawItemRawGame(),
+      },
+      {
+        name: 'item_wood_log',
+        label: 'Item — Wood Log (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawItemWoodLog(),
+      },
+      {
+        name: 'prop_wood_bundle',
+        label: 'Prop — Wood Bundle (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawPropWoodBundle(),
+      },
+      {
+        name: 'item_stone_hatchet',
+        label: 'Tool — Stone Hatchet (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawItemStoneHatchet(),
+      },
+      {
+        name: 'item_wooden_mallet',
+        label: 'Tool — Wooden Mallet (24×24 Single)',
+        cellW: 24,
+        cellH: 24,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawItemWoodenMallet(),
+      },
     ],
   },
   {
     id: 'sec-food',
     short: 'Food',
-    title: 'Food — Wild Forage, Raw, Cooked & Fruits (Static)',
+    title: 'Food — Wild Forage Patches (Static)',
     description:
-      'Static 4×4 food sprite sheets featuring 16-variant wild animal forage patches (clover, seeds, roots, berries) plus raw ingredients, cooked meals, and fruits.',
+      'Static 4×4 food sprite sheets featuring 16-variant wild animal forage patches (clover, seeds, roots, and berries).',
     items: [
       {
         name: 'food_forage_clover_4x4',
@@ -22152,30 +25275,6 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         cellH: 16,
         animated: false,
         fn: (i) => drawForageBerries(i),
-      },
-      {
-        name: 'food_raw_4x4',
-        label: 'Raw Foods — Meats, Fish & Ingredients (16 Static)',
-        cellW: 16,
-        cellH: 16,
-        animated: false,
-        fn: (i) => drawFoodRaw(i),
-      },
-      {
-        name: 'food_cooked_4x4',
-        label: 'Cooked Foods — Roasts, Breads & Meals (16 Static)',
-        cellW: 16,
-        cellH: 16,
-        animated: false,
-        fn: (i) => drawFoodCooked(i),
-      },
-      {
-        name: 'food_fruits_4x4',
-        label: 'Fruits — Orchard, Berry & Tropical (16 Static)',
-        cellW: 16,
-        cellH: 16,
-        animated: false,
-        fn: (i) => drawFoodFruits(i),
       },
     ],
   },
@@ -22224,6 +25323,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalPigIdle,
       },
+      ...PIGLET_ITEMS,
       {
         name: 'livestock_cow_walk_4x4',
         label: 'Cow — Heavy Walk (4×4)',
@@ -22264,6 +25364,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalCowFlee,
       },
+      ...CALF_ITEMS,
       {
         name: 'animal_chicken_roam_4x4',
         label: 'Chicken — Roam Walk (4×4)',
@@ -22304,6 +25405,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalChickenIdle,
       },
+      ...CHICK_ITEMS,
       {
         name: 'animal_sheep_roam_4x4',
         label: 'Sheep — Roam Walk (4×4)',
@@ -22344,6 +25446,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalSheepIdle,
       },
+      ...LAMB_ITEMS,
     ],
   },
   {
@@ -22399,6 +25502,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalSongbirdLand,
       },
+      ...SONGBIRD_FLEDGLING_ITEMS,
       {
         name: 'animal_robin_idle_4x4',
         label: 'Robin — Idle Alert (4×4)',
@@ -22447,6 +25551,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalRobinLand,
       },
+      ...ROBIN_FLEDGLING_ITEMS,
       {
         name: 'animal_bunny_snow_idle_4x4',
         label: 'Snow Bunny — Idle Alert (4×4)',
@@ -22487,6 +25592,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBunnyFlee,
       },
+      ...BUNNY_SNOW_KIT_ITEMS,
       {
         name: 'animal_bunny_meadow_idle_4x4',
         label: 'Meadow Bunny — Idle Alert (4×4)',
@@ -22527,6 +25633,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBunnyMeadowFlee,
       },
+      ...BUNNY_MEADOW_KIT_ITEMS,
       {
         name: 'animal_bunny_sand_idle_4x4',
         label: 'Sand Bunny — Idle Alert (4×4)',
@@ -22567,6 +25674,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBunnySandFlee,
       },
+      ...BUNNY_SAND_KIT_ITEMS,
       {
         name: 'animal_deer_stag_roam_4x4',
         label: 'Stag — Roam Walk (4×4)',
@@ -22647,6 +25755,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalDeerDoeIdle,
       },
+      ...FAWN_ITEMS,
       {
         name: 'animal_duck_mallard_idle_4x4',
         label: 'Mallard Duck — Land Idle (4×4)',
@@ -22703,6 +25812,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalDuckMallardFlee,
       },
+      ...DUCK_MALLARD_DUCKLING_ITEMS,
       {
         name: 'animal_duck_white_idle_4x4',
         label: 'White Duck — Land Idle (4×4)',
@@ -22759,6 +25869,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalDuckWhiteFlee,
       },
+      ...DUCK_WHITE_DUCKLING_ITEMS,
       {
         name: 'animal_wolf_gray_idle_4x4',
         label: 'Gray Wolf — Idle Alert (4×4)',
@@ -22831,6 +25942,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalWolfGrayHowl,
       },
+      ...WOLF_PUP_ITEMS,
       {
         name: 'animal_bear_brown_idle_4x4',
         label: 'Brown Bear — Idle (4×4)',
@@ -22887,6 +25999,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBearBrownAttack,
       },
+      ...BEAR_BROWN_CUB_ITEMS,
       {
         name: 'animal_bear_polar_idle_4x4',
         label: 'Polar Bear — Idle (4×4)',
@@ -22943,6 +26056,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBearPolarAttack,
       },
+      ...BEAR_POLAR_CUB_ITEMS,
       {
         name: 'animal_bear_black_idle_4x4',
         label: 'Black Bear — Idle (4×4)',
@@ -22999,6 +26113,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalBearBlackAttack,
       },
+      ...BEAR_BLACK_CUB_ITEMS,
       {
         name: 'animal_butterfly_monarch_roam_4x4',
         label: 'Monarch Butterfly — Roam Flight (4×4)',
@@ -23191,6 +26306,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalLionSavannahRoar,
       },
+      ...LION_CUB_ITEMS,
       {
         name: 'animal_gazelle_idle_4x4',
         label: 'Gazelle — Idle (4×4)',
@@ -23231,6 +26347,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalGazelleFlee,
       },
+      ...GAZELLE_CALF_ITEMS,
       {
         name: 'animal_camel_arabian_idle_4x4',
         label: 'Arabian Camel — Idle (4×4)',
@@ -23271,6 +26388,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalCamelArabianFlee,
       },
+      ...CAMEL_ARABIAN_CALF_ITEMS,
       {
         name: 'animal_camel_bactrian_idle_4x4',
         label: 'Bactrian Camel — Idle (4×4)',
@@ -23311,6 +26429,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalCamelBactrianFlee,
       },
+      ...CAMEL_BACTRIAN_CALF_ITEMS,
       {
         name: 'animal_scorpion_idle_4x4',
         label: 'Scorpion — Idle (4×4)',
@@ -23359,6 +26478,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalScorpionAttack,
       },
+      ...SCORPION_NYMPH_ITEMS,
       {
         name: 'animal_penguin_idle_4x4',
         label: 'Penguin — Idle (4×4)',
@@ -23415,6 +26535,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalPenguinSwim,
       },
+      ...PENGUIN_CHICK_ITEMS,
       {
         name: 'animal_fox_snow_idle_4x4',
         label: 'Snow Fox — Idle (4×4)',
@@ -23463,6 +26584,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalFoxSnowPounce,
       },
+      ...FOX_SNOW_KIT_ITEMS,
       {
         name: 'animal_fox_red_idle_4x4',
         label: 'Red Fox — Idle (4×4)',
@@ -23511,6 +26633,7 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         animated: true,
         fn: drawAnimalFoxRedPounce,
       },
+      ...FOX_RED_KIT_ITEMS,
       {
         name: 'animal_fox_fennec_idle_4x4',
         label: 'Fennec Fox — Idle (4×4)',
@@ -23558,6 +26681,270 @@ export const WORLD_SECTIONS: SpriteSectionDef[] = [
         cellH: 16,
         animated: true,
         fn: drawAnimalFoxFennecPounce,
+      },
+      ...FOX_FENNEC_KIT_ITEMS,
+      ...ANIMAL_EGGS_ITEMS,
+    ],
+  },
+  {
+    id: 'sec-buildings',
+    short: 'Houses',
+    title: 'Tiered Houses — Tiers 1–3 Construction Stages (32×32 Single)',
+    description:
+      'WorldBox-inspired top-down front-oblique 3-tier housing progression (Tier 1 Thatch Hut, Tier 2 Timber Cabin, Tier 3 Stone & Slate Homestead) with Site, Frame, and Complete stages grounded at y=28.',
+    items: [
+      {
+        name: 'house_tier_1_site',
+        label: 'House Tier 1 — Thatch Hut Site (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier1Site(),
+      },
+      {
+        name: 'house_tier_1_frame',
+        label: 'House Tier 1 — Thatch Hut Frame (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier1Frame(),
+      },
+      {
+        name: 'house_tier_1_complete',
+        label: 'House Tier 1 — Thatch Hut Complete (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier1Complete(),
+      },
+      {
+        name: 'house_tier_2_site',
+        label: 'House Tier 2 — Timber Cabin Site (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier2Site(),
+      },
+      {
+        name: 'house_tier_2_frame',
+        label: 'House Tier 2 — Timber Cabin Frame (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier2Frame(),
+      },
+      {
+        name: 'house_tier_2_complete',
+        label: 'House Tier 2 — Timber Cabin Complete (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier2Complete(),
+      },
+      {
+        name: 'house_tier_3_site',
+        label: 'House Tier 3 — Stone Homestead Site (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier3Site(),
+      },
+      {
+        name: 'house_tier_3_frame',
+        label: 'House Tier 3 — Stone Homestead Frame (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier3Frame(),
+      },
+      {
+        name: 'house_tier_3_complete',
+        label: 'House Tier 3 — Stone Homestead Complete (32×32 Single)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawHouseTier3Complete(),
+      },
+    ],
+  },
+  {
+    id: 'sec-fences-campfires',
+    short: 'Fences & Fire',
+    title: 'Sheep-Pen Fences & Cooking Campfire (32×32 Native)',
+    description:
+      'Edge-aligned rough timber sheep-pen fences (4 straights, 4 corners, 8 open/closed gates) plus unlit 32×32 and 6-frame 192×32 cooking campfire anchored at (16, 20).',
+    items: [
+      {
+        name: 'fence_north',
+        label: 'Fence — North Edge (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceNorth(),
+      },
+      {
+        name: 'fence_east',
+        label: 'Fence — East Edge (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceEast(),
+      },
+      {
+        name: 'fence_south',
+        label: 'Fence — South Edge (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceSouth(),
+      },
+      {
+        name: 'fence_west',
+        label: 'Fence — West Edge (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceWest(),
+      },
+      {
+        name: 'fence_corner_nw',
+        label: 'Fence — Corner NW (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceCornerNW(),
+      },
+      {
+        name: 'fence_corner_ne',
+        label: 'Fence — Corner NE (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceCornerNE(),
+      },
+      {
+        name: 'fence_corner_se',
+        label: 'Fence — Corner SE (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceCornerSE(),
+      },
+      {
+        name: 'fence_corner_sw',
+        label: 'Fence — Corner SW (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceCornerSW(),
+      },
+      {
+        name: 'fence_gate_closed_north',
+        label: 'Fence Gate — Closed North (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateNorth(false),
+      },
+      {
+        name: 'fence_gate_open_north',
+        label: 'Fence Gate — Open North (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateNorth(true),
+      },
+      {
+        name: 'fence_gate_closed_east',
+        label: 'Fence Gate — Closed East (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateEast(false),
+      },
+      {
+        name: 'fence_gate_open_east',
+        label: 'Fence Gate — Open East (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateEast(true),
+      },
+      {
+        name: 'fence_gate_closed_south',
+        label: 'Fence Gate — Closed South (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateSouth(false),
+      },
+      {
+        name: 'fence_gate_open_south',
+        label: 'Fence Gate — Open South (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateSouth(true),
+      },
+      {
+        name: 'fence_gate_closed_west',
+        label: 'Fence Gate — Closed West (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateWest(false),
+      },
+      {
+        name: 'fence_gate_open_west',
+        label: 'Fence Gate — Open West (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawFenceGateWest(true),
+      },
+      {
+        name: 'campfire_unlit',
+        label: 'Campfire — Unlit (32×32)',
+        cellW: 32,
+        cellH: 32,
+        animated: false,
+        singleSprite: true,
+        fn: () => drawCampfireUnlit(),
+      },
+      {
+        name: 'campfire_lit_6x1',
+        label: 'Campfire — Lit Loop (6×1 · 192×32 · 6 FPS)',
+        cellW: 32,
+        cellH: 32,
+        cols: 6,
+        rows: 1,
+        animated: true,
+        fn: (i) => drawCampfireLitFrame(i),
       },
     ],
   },

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Palette } from 'lucide-react';
 import { downloadCanvas, makeSheet } from '../pixel/core';
-import { HumanAppearance, HumanArchetype } from '../pixel/humans';
 import { SvgExportResult, canvasToSvg, downloadSvg } from '../pixel/svgExport';
 import { SpriteAssetDef } from '../pixel/worldSuite';
 
@@ -10,7 +9,6 @@ export type StageBackdrop = 'checker' | 'grass' | 'sand' | 'snow';
 interface SpriteCardProps {
   item: SpriteAssetDef;
   sheetKey: string;
-  humanContext?: { archetype: HumanArchetype; appearance: HumanAppearance };
   frame: number;
   showGrid: boolean;
   backdrop: StageBackdrop;
@@ -30,7 +28,6 @@ interface SpriteCardProps {
 export const SpriteCard: React.FC<SpriteCardProps> = ({
   item,
   sheetKey,
-  humanContext,
   frame,
   showGrid,
   backdrop,
@@ -41,22 +38,39 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
   const sheetDisplayRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const animPreviewRef = useRef<HTMLCanvasElement | null>(null);
+  const nativePreviewRef = useRef<HTMLCanvasElement | null>(null);
   const [hoveredCell, setHoveredCell] = useState<number | null>(null);
 
+  const cols = item.cols ?? 4;
+  const rows = item.rows ?? 4;
+  const totalFrames = item.singleSprite ? 1 : cols * rows;
+  const activeFrame = frame % totalFrames;
+
   const sheetCanvas = useMemo(() => {
-    return makeSheet(item.cellW, item.cellH, item.fn);
+    if (item.singleSprite) {
+      return item.fn(0, 0, 0);
+    }
+    return makeSheet(item.cellW, item.cellH, item.fn, cols, rows);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.name, item.cellW, item.cellH, sheetKey]);
+  }, [item.name, item.cellW, item.cellH, item.singleSprite, cols, rows, sheetKey]);
 
   const svgData = useMemo(() => {
-    return canvasToSvg(sheetCanvas, item.name, humanContext);
-  }, [sheetCanvas, item.name, humanContext]);
+    return canvasToSvg(sheetCanvas, item.name);
+  }, [sheetCanvas, item.name]);
 
   useEffect(() => {
     onSheetReady?.(item.name, sheetCanvas, svgData.svgText);
   }, [item.name, sheetCanvas, svgData.svgText, onSheetReady]);
 
-  const displayScale = item.cellW <= 16 ? 2.5 : item.cellW <= 24 ? 1.85 : 1.35;
+  const displayScale = item.singleSprite
+    ? 4
+    : rows === 1 && cols > 4
+    ? 1.5
+    : item.cellW <= 16
+    ? 2.5
+    : item.cellW <= 24
+    ? 1.85
+    : 1.35;
   const dispW = Math.round(sheetCanvas.width * displayScale);
   const dispH = Math.round(sheetCanvas.height * displayScale);
 
@@ -81,17 +95,19 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
     if (!ctx) return;
     ctx.clearRect(0, 0, dispW, dispH);
 
-    if (!showGrid) return;
+    if (!showGrid || item.singleSprite) return;
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
     ctx.lineWidth = 1;
-    for (let i = 1; i < 4; i++) {
-      const x = Math.round((dispW / 4) * i) + 0.5;
-      const y = Math.round((dispH / 4) * i) + 0.5;
+    for (let i = 1; i < cols; i++) {
+      const x = Math.round((dispW / cols) * i) + 0.5;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, dispH);
       ctx.stroke();
+    }
+    for (let j = 1; j < rows; j++) {
+      const y = Math.round((dispH / rows) * j) + 0.5;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(dispW, y);
@@ -99,14 +115,14 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
     }
 
     if (item.frameLabels && item.frameLabels.length > 0) {
-      const cellDispW = dispW / 4;
-      const cellDispH = dispH / 4;
+      const cellDispW = dispW / cols;
+      const cellDispH = dispH / rows;
       ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      for (let i = 0; i < 16; i++) {
-        const c = i % 4;
-        const r = Math.floor(i / 4);
+      for (let i = 0; i < totalFrames; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
         const cx = Math.round(c * cellDispW);
         const cy = Math.round(r * cellDispH);
         const tag = String(i).padStart(2, '0');
@@ -116,8 +132,8 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
         ctx.fillText(tag, cx + 3, cy + 3);
       }
       if (hoveredCell !== null) {
-        const c = hoveredCell % 4;
-        const r = Math.floor(hoveredCell / 4);
+        const c = hoveredCell % cols;
+        const r = Math.floor(hoveredCell / cols);
         ctx.strokeStyle = 'rgba(127, 212, 78, 0.9)';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(
@@ -130,10 +146,10 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
     }
 
     if (item.animated) {
-      const col = frame % 4;
-      const row = Math.floor(frame / 4) % 4;
-      const cellDispW = dispW / 4;
-      const cellDispH = dispH / 4;
+      const col = activeFrame % cols;
+      const row = Math.floor(activeFrame / cols) % rows;
+      const cellDispW = dispW / cols;
+      const cellDispH = dispH / rows;
       ctx.strokeStyle = 'rgba(104, 201, 88, 0.85)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(
@@ -143,38 +159,39 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
         Math.round(cellDispH) - 2
       );
     }
-  }, [dispW, dispH, showGrid, frame, item.animated, item.frameLabels, hoveredCell]);
+  }, [dispW, dispH, showGrid, activeFrame, cols, rows, totalFrames, item.animated, item.singleSprite, item.frameLabels, hoveredCell]);
 
   useEffect(() => {
     if (!item.animated) return;
-    const ac = animPreviewRef.current;
-    if (!ac) return;
-    const ctx = ac.getContext('2d');
-    if (!ctx) return;
-    const col = frame % 4;
-    const row = Math.floor(frame / 4) % 4;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, item.cellW, item.cellH);
-    ctx.drawImage(
-      sheetCanvas,
-      col * item.cellW,
-      row * item.cellH,
-      item.cellW,
-      item.cellH,
-      0,
-      0,
-      item.cellW,
-      item.cellH
-    );
-  }, [sheetCanvas, frame, item.animated, item.cellW, item.cellH]);
+    const col = activeFrame % cols;
+    const row = Math.floor(activeFrame / cols) % rows;
+    for (const target of [animPreviewRef.current, nativePreviewRef.current]) {
+      if (!target) continue;
+      const ctx = target.getContext('2d');
+      if (!ctx) continue;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, item.cellW, item.cellH);
+      ctx.drawImage(
+        sheetCanvas,
+        col * item.cellW,
+        row * item.cellH,
+        item.cellW,
+        item.cellH,
+        0,
+        0,
+        item.cellW,
+        item.cellH
+      );
+    }
+  }, [sheetCanvas, activeFrame, cols, rows, item.animated, item.cellW, item.cellH]);
 
   const getCellIndexFromPointer = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const col = Math.min(3, Math.max(0, Math.floor((x / rect.width) * 4)));
-    const row = Math.min(3, Math.max(0, Math.floor((y / rect.height) * 4)));
-    return row * 4 + col;
+    const col = Math.min(cols - 1, Math.max(0, Math.floor((x / rect.width) * cols)));
+    const row = Math.min(rows - 1, Math.max(0, Math.floor((y / rect.height) * rows)));
+    return row * cols + col;
   };
 
   const handleSheetClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -256,15 +273,38 @@ export const SpriteCard: React.FC<SpriteCardProps> = ({
 
         {item.animated && (
           <div className="flex flex-col items-center justify-center gap-1.5 min-w-[88px] ml-auto">
-            <canvas
-              ref={animPreviewRef}
-              width={item.cellW}
-              height={item.cellH}
-              style={{ width: prevW, height: prevH }}
-              className="pixel-canvas block"
-            />
+            <div className="flex items-end gap-2">
+              {item.cellW <= 24 && (
+                <div className="flex flex-col items-center gap-1">
+                  <canvas
+                    ref={nativePreviewRef}
+                    width={item.cellW}
+                    height={item.cellH}
+                    style={{ width: item.cellW, height: item.cellH }}
+                    className="pixel-canvas block"
+                  />
+                  <span className="text-[10px] text-[#9aa6be] font-mono-tabular">
+                    1×
+                  </span>
+                </div>
+              )}
+              <div className="flex flex-col items-center gap-1">
+                <canvas
+                  ref={animPreviewRef}
+                  width={item.cellW}
+                  height={item.cellH}
+                  style={{ width: prevW, height: prevH }}
+                  className="pixel-canvas block"
+                />
+                {item.cellW <= 24 && (
+                  <span className="text-[10px] text-[#9aa6be] font-mono-tabular">
+                    {previewScale}×
+                  </span>
+                )}
+              </div>
+            </div>
             <span className="text-[11px] text-[#9aa6be] font-mono-tabular bg-[#131720]/75 px-1.5 py-0.5 rounded">
-              F{String(frame + 1).padStart(2, '0')}/16
+              F{String(activeFrame + 1).padStart(2, '0')}/{String(totalFrames).padStart(2, '0')}
             </span>
           </div>
         )}

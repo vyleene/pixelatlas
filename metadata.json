@@ -1,6 +1,6 @@
 {
   "name": "PixelAtlas — 2D Pixel Art & 4x4 Sprite Sheet Suite",
-  "description": "WorldBox-inspired 2D pixel art and 4x4 sprite sheet generator featuring male and female human walk/run cycles, terrain tiles, vegetation, ambiance, and wildlife.",
+  "description": "WorldBox-inspired 2D pixel art and 4x4 sprite sheet generator featuring adult human animations, terrain tiles, vegetation, ambiance, weather, buildings, crops, resources, food, livestock, and wildlife.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

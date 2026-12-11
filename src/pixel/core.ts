@@ -181,15 +181,21 @@ export class PixelGrid {
 
 export type CellDrawFn = (index: number, row: number, col: number) => HTMLCanvasElement;
 
-export function makeSheet(cellW: number, cellH: number, drawCellFn: CellDrawFn): HTMLCanvasElement {
+export function makeSheet(
+  cellW: number,
+  cellH: number,
+  drawCellFn: CellDrawFn,
+  cols = 4,
+  rows = 4
+): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = cellW * 4;
-  c.height = cellH * 4;
+  c.width = cellW * cols;
+  c.height = cellH * rows;
   const ctx = c.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) {
-      ctx.drawImage(drawCellFn(row * 4 + col, row, col), col * cellW, row * cellH);
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      ctx.drawImage(drawCellFn(row * cols + col, row, col), col * cellW, row * cellH);
     }
   }
   return c;

@@ -1,6 +1,5 @@
 import JSZip from 'jszip';
 import { makeSheet } from './core';
-import { HumanAppearance, HumanArchetype } from './humans';
 import { canvasToSvg } from './svgExport';
 import { SpriteSectionDef } from './worldSuite';
 
@@ -70,10 +69,6 @@ export async function downloadSectionsAsSvgZip(
   options: {
     filename: string;
     getCached: (name: string) => CachedSheetEntry | undefined;
-    getHumanContext?: (
-      sectionId: string,
-      itemName: string
-    ) => { archetype: HumanArchetype; appearance: HumanAppearance } | undefined;
   }
 ): Promise<void> {
   const zip = new JSZip();
@@ -88,9 +83,17 @@ export async function downloadSectionsAsSvgZip(
       let svgText = cached?.svgText;
       if (!svgText) {
         const canvas =
-          cached?.canvas ?? makeSheet(item.cellW, item.cellH, item.fn);
-        const humanCtx = options.getHumanContext?.(sec.id, item.name);
-        svgText = canvasToSvg(canvas, item.name, humanCtx).svgText;
+          cached?.canvas ??
+          (item.singleSprite
+            ? item.fn(0, 0, 0)
+            : makeSheet(
+                item.cellW,
+                item.cellH,
+                item.fn,
+                item.cols ?? 4,
+                item.rows ?? 4
+              ));
+        svgText = canvasToSvg(canvas, item.name).svgText;
       }
       folder.file(`${item.name}.svg`, svgText);
     }
@@ -123,7 +126,16 @@ export async function downloadSectionsAsPngZip(
     for (const item of sec.items) {
       const cached = options.getCached(item.name);
       const canvas =
-        cached?.canvas ?? makeSheet(item.cellW, item.cellH, item.fn);
+        cached?.canvas ??
+        (item.singleSprite
+          ? item.fn(0, 0, 0)
+          : makeSheet(
+              item.cellW,
+              item.cellH,
+              item.fn,
+              item.cols ?? 4,
+              item.rows ?? 4
+            ));
       const pngBlob = await canvasToPngBlob(canvas, options.scale);
       folder.file(`${item.name}${suffix}`, pngBlob);
     }

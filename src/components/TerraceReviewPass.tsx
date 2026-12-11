@@ -1,14 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { HUMAN_SECTION } from '../pixel/humans';
 import {
   BiomeId,
   ElevationTier,
+  PathBiomeId,
   ROUNDED_EDGE_FRAME_LABELS,
   TERRACE_FRAME_LABELS,
   drawBiomeGroundTile,
   drawRoundedGroundEdgeTile,
   drawRoundedGroundNotchTile,
+  drawSettlementPathTile,
   drawShallowWaterTile,
   drawTerraceKitTile,
+  drawWoodStairsTile,
 } from '../pixel/worldSuite';
 
 const MAP_W = 12;
@@ -116,7 +120,9 @@ const BIOME_OPTIONS: Array<{ id: BiomeId; label: string }> = [
   { id: 'plains', label: 'Plains' },
   { id: 'savanna', label: 'Savanna' },
   { id: 'desert', label: 'Desert' },
+  { id: 'beach', label: 'Beach' },
   { id: 'snow', label: 'Tundra' },
+  { id: 'mountain', label: 'Mountain' },
 ];
 
 const ELEVATION_OPTIONS: Array<{ id: ElevationTier; label: string }> = [
@@ -125,15 +131,20 @@ const ELEVATION_OPTIONS: Array<{ id: ElevationTier; label: string }> = [
   { id: 'high', label: 'High' },
 ];
 
-export const TerraceReviewPass: React.FC = () => {
+interface TerraceReviewPassProps {
+  frame?: number;
+}
+
+export const TerraceReviewPass: React.FC<TerraceReviewPassProps> = ({ frame = 0 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
 
   const [biome, setBiome] = useState<BiomeId>('plains');
   const [elevation, setElevation] = useState<ElevationTier>('normal');
-  const [edgeStyle, setEdgeStyle] = useState<'rounded' | 'terrace'>('rounded');
+  const [edgeStyle, setEdgeStyle] = useState<'rounded' | 'terrace'>('terrace');
   const [baseLayer, setBaseLayer] = useState<'ground' | 'water'>('ground');
   const [hillShading, setHillShading] = useState<boolean>(false);
+  const [showStairs, setShowStairs] = useState<boolean>(true);
   const [stepsCount, setStepsCount] = useState<1 | 2>(1);
   const [zoom, setZoom] = useState<1 | 2 | 3 | 4>(3);
   const [showTileGrid, setShowTileGrid] = useState<boolean>(false);
@@ -263,14 +274,101 @@ export const TerraceReviewPass: React.FC = () => {
       }
     };
 
+    // 2.5 Optional ground-level settlement paths leading to L1 stairs
+    const pathBiome: PathBiomeId =
+      biome === 'snow' || biome === 'mountain'
+        ? 'tundra'
+        : biome === 'plains'
+        ? 'plains'
+        : 'savanna';
+    if (showStairs) {
+      const groundPaths: Array<{ x: number; y: number; idx: number }> = [
+        { x: 0, y: 3, idx: 5 }, // West entry path -> West stair (1,3)
+        { x: 11, y: 3, idx: 5 }, // East entry path -> East stair (10,3)
+        { x: 5, y: 0, idx: 6 }, // North notch path -> North stair (5,2)
+        { x: 5, y: 1, idx: 6 },
+        { x: 9, y: 6, idx: 6 }, // South single stair approach (9,5)
+        { x: 9, y: 7, idx: 6 },
+        { x: 2, y: 7, idx: 10 }, // Wide South stair approach -> (2..3, 6)
+        { x: 3, y: 7, idx: 11 },
+      ];
+      for (const gp of groundPaths) {
+        const tile =
+          baseLayer === 'water'
+            ? drawWoodStairsTile(gp.idx === 5 ? 14 : 15)
+            : drawSettlementPathTile(pathBiome, gp.idx);
+        ctx.drawImage(tile, gp.x * TILE_PX, gp.y * TILE_PX);
+      }
+    }
+
     // 3. Tier 1 plateau
     drawPlateauLayer(PLATEAU_L1, baseLayer === 'water');
+
+    // 3.5 Wood stairs bridging ground <-> Tier 1 plateau
+    if (showStairs) {
+      const l1Stairs: Array<{ x: number; y: number; slot: number }> = [
+        { x: 1, y: 3, slot: 2 }, // West climb (W->E)
+        { x: 10, y: 3, slot: 3 }, // East climb (E->W)
+        { x: 5, y: 2, slot: 1 }, // North climb (N->S)
+        { x: 2, y: 6, slot: 4 }, // Wide South left cap
+        { x: 3, y: 6, slot: 6 }, // Wide South right cap
+        { x: 9, y: 5, slot: 0 }, // Single South climb (S->N)
+      ];
+      for (const st of l1Stairs) {
+        ctx.drawImage(drawWoodStairsTile(st.slot), st.x * TILE_PX, st.y * TILE_PX);
+      }
+    }
 
     // 4. Optional Tier 2 stacked step reusing the exact same kit
     if (stepsCount === 2) {
       drawPlateauLayer(PLATEAU_L2, false);
+      if (showStairs) {
+        ctx.drawImage(drawWoodStairsTile(0), 4 * TILE_PX, 4 * TILE_PX); // South Tier 1->2
+        ctx.drawImage(drawWoodStairsTile(3), 5 * TILE_PX, 3 * TILE_PX); // East Tier 1->2
+      }
     }
-  }, [biome, elevation, edgeStyle, baseLayer, hillShading, stepsCount, rawW, rawH]);
+
+    // 5. Reference animated humans walking along stairs & terraces
+    if (showStairs) {
+      const maleWalk = HUMAN_SECTION.items.find((i) => i.name === 'human_male_walk_4x4');
+      const femaleWalk = HUMAN_SECTION.items.find((i) => i.name === 'human_female_walk_4x4');
+      const boyRoam = HUMAN_SECTION.items.find((i) => i.name === 'human_boy_roam_4x4');
+
+      // Animated climb progression across stair spans
+      const climbPhase = (frame % 16) / 16;
+      const maleSprite = maleWalk?.fn(frame % 16, Math.floor((frame % 16) / 4), frame % 4);
+      const femaleSprite = femaleWalk?.fn((frame + 4) % 16, Math.floor(((frame + 4) % 16) / 4), (frame + 4) % 4);
+      const boySprite = boyRoam?.fn((frame + 8) % 16, Math.floor(((frame + 8) % 16) / 4), (frame + 8) % 4);
+
+      const actors: Array<{ sprite?: HTMLCanvasElement; footX: number; footY: number }> = [
+        // Female crossing West stair (tx=1, ty=3) onto terrace
+        {
+          sprite: femaleSprite,
+          footX: Math.round(14 + climbPhase * 12),
+          footY: 56 - Math.round(climbPhase * 2),
+        },
+        // Boy patrolling near North/Tier-2 terrace
+        {
+          sprite: boySprite,
+          footX: Math.round(78 + Math.sin(climbPhase * Math.PI * 2) * 5),
+          footY: stepsCount === 2 ? 56 : 48,
+        },
+        // Male climbing single South stair (tx=9, ty=5) from path onto terrace
+        {
+          sprite: maleSprite,
+          footX: 152,
+          footY: Math.round(98 - climbPhase * 12),
+        },
+      ];
+
+      actors.sort((a, b) => a.footY - b.footY);
+      for (const act of actors) {
+        if (act.sprite) {
+          ctx.drawImage(act.sprite, act.footX - 12, act.footY - 20);
+        }
+      }
+    }
+  }, [biome, elevation, edgeStyle, baseLayer, hillShading, showStairs, stepsCount, frame, rawW, rawH]);
 
   useEffect(() => {
     const ov = overlayRef.current;
@@ -437,6 +535,19 @@ export const TerraceReviewPass: React.FC = () => {
             Over Water
           </button>
         </div>
+
+        <button
+          type="button"
+          aria-pressed={showStairs}
+          onClick={() => setShowStairs((v) => !v)}
+          className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            showStairs
+              ? 'bg-[#24422a] text-[#8ee69c] border-[#3c7046]'
+              : 'bg-[#131720] text-[#98a4be] border-[#262e40] hover:text-white'
+          }`}
+        >
+          Wood Stairs &amp; Humans: {showStairs ? 'On' : 'Off'}
+        </button>
 
         <button
           type="button"
